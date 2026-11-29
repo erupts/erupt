@@ -330,6 +330,11 @@ cube.report.config.chart.tiny_area,迷你面积图,迷你面積圖,Tiny area,Min
 cube.report.config.chart.tiny_column,迷你柱状图,迷你柱狀圖,Tiny column,Mini colonne,ミニ縦棒グラフ,미니 막대형,Мини-столбец,Mini columna,Mini-Säule,Mini coluna,Mini kolom,عمود مصغر
 cube.report.config.chart.progress,进度条,進度條,Progress bar,Barre de progression,プログレスバー,진행 막대,Прогресс-бар,Barra de progreso,Fortschrittsbalken,Barra de progresso,Bilah kemajuan,شريط التقدم
 cube.report.config.chart.ring_progress,进度环,進度環,Ring progress,Anneau de progression,プログレスリング,진행 링,Кольцо прогресса,Anillo de progreso,Fortschrittsring,Anel de progresso,Cincin kemajuan,حلقة التقدم
+cube.report.config.chart.liquid,水球图,水球圖,Liquid chart,Jauge liquide,水球チャート,물방울 차트,Жидкостная диаграмма,Gráfico de líquido,Flüssigkeitsdiagramm,Gráfico de líquido,Grafik cairan,مخطط السائل
+cube.report.config.chart.kpi_group,指标卡组,指標卡組,KPI group,Groupe de KPI,KPI グループ,KPI 그룹,Группа KPI,Grupo de KPI,KPI-Gruppe,Grupo de KPI,Grup KPI,مجموعة مؤشرات
+cube.report.config.chart.flip,翻牌器,翻牌器,Flip counter,Compteur à volets,フリップカウンター,플립 카운터,Перекидной счётчик,Contador de paletas,Fallblattzähler,Contador de palhetas,Penghitung balik,عداد قلّاب
+cube.report.config.chart.ranking,排行榜,排行榜,Ranking,Classement,ランキング,순위,Рейтинг,Clasificación,Rangliste,Classificação,Peringkat,الترتيب
+cube.report.config.top,显示条数,顯示條數,Rows shown,Lignes affichées,表示件数,표시 행 수,Число строк,Filas mostradas,Angezeigte Zeilen,Linhas exibidas,Baris ditampilkan,عدد الصفوف
 cube.report.config.other_charts,其他,其他,Others,Autres,その他,기타,Другие,Otros,Andere,Outros,Lainnya,أخرى
 cube.report.config.chart.pivot_table,透视表,透視表,Pivot table,Tableau croisé,ピボットテーブル,피벗 테이블,Сводная таблица,Tabla dinámica,Pivot-Tabelle,Tabela dinâmica,Tabel pivot,جدول محوري
 cube.report.config.chart.table,表格,表格,Table,Tableau,テーブル,테이블,Таблица,Tabla,Tabelle,Tabela,Tabel,جدول
@@ -356,6 +361,8 @@ cube.report.config.data_source,数据源,數據源,Data source,Source de donnée
 cube.report.config.main_model,主模型（默认）,主模型（預設）,Main model (default),Modèle principal (défaut),メインモデル（デフォルト）,주 모델(기본),Основная модель (по умолчанию),Modelo principal (predeterminado),Hauptmodell (Standard),Modelo principal (padrão),Model utama (default),النموذج الرئيسي (الافتراضي)
 cube.report.config.custom,自定义配置,自定義配置,Custom config,Configuration personnalisée,カスタム設定,사용자 정의 설정,Пользовательские настройки,Configuración personalizada,Benutzerdefinierte Konfiguration,Configuração personalizada,Konfigurasi kustom,الإعداد المخصص
 cube.report.config.font_size,字体大小,字體大小,Font size,Taille de police,フォントサイズ,글꼴 크기,Размер шрифта,Tamaño de fuente,Schriftgröße,Tamanho da fonte,Ukuran font,حجم الخط
+cube.report.config.auto_scroll,自动滚动,自動滾動,Auto scroll,Défilement automatique,自動スクロール,자동 스크롤,Автопрокрутка,Desplazamiento automático,Automatisch scrollen,Deslocamento automático,Gulir otomatis,تمرير تلقائي
+cube.report.config.auto_scroll_hint,行数超出时自动向下滚动，到底后回到顶部；鼠标悬停时暂停,行數超出時自動向下滾動，到底後回到頂部；滑鼠懸停時暫停,Scrolls the rows when they overflow and starts over at the end; pauses under the mouse,Fait défiler les lignes qui débordent et recommence à la fin ; s'arrête sous la souris,行があふれると自動でスクロールし、最後まで行くと先頭に戻ります。マウスを乗せると一時停止します,행이 넘치면 자동으로 스크롤하고 끝에서 처음으로 돌아갑니다. 마우스를 올리면 멈춥니다,Прокручивает не помещающиеся строки и начинает сначала в конце; останавливается под курсором,Desplaza las filas que no caben y vuelve al inicio al final; se detiene bajo el ratón,Scrollt überlaufende Zeilen und beginnt am Ende von vorn; hält unter der Maus an,Desloca as linhas que não cabem e recomeça no fim; pára sob o rato,Menggulir baris yang meluap dan mulai lagi di akhir; berhenti saat kursor di atasnya,يمرر الصفوف الزائدة ويبدأ من جديد عند النهاية؛ يتوقف تحت مؤشر الفأرة
 cube.report.config.text_color,文本颜色,文本顏色,Text color,Couleur du texte,テキスト色,글자 색,Цвет текста,Color de texto,Textfarbe,Cor do texto,Warna teks,لون النص
 cube.report.config.smooth_curve,平滑曲线,平滑曲線,Smooth curve,Courbe lissée,スムーズ曲線,부드러운 곡선,Сглаженная кривая,Curva suavizada,Glatte Kurve,Curva suavizada,Kurva halus,منحنى ناعم
 cube.report.config.step_line,阶梯折线图,階梯折線圖,Step line,Ligne en escalier,ステップ折れ線グラフ,계단형 꺾은선,Ступенчатая линия,Línea escalonada,Treppenliniendiagramm,Linha escalonada,Garis bertahap,خط متدرج
@@ -459,6 +466,7 @@ cube.report.config.compare.type,对比类型,對比類型,Comparison Type,Type d
 cube.report.config.compare.yoy,同比（年）,同比（年）,YoY (Year),Comparaison annuelle,前年比（年）,전년 동기(연),Год к году,Año a año,Jahresvergleich,Ano a ano,Perbandingan tahunan,مقارنة سنوية
 cube.report.config.compare.mom,环比（月）,環比（月）,MoM (Month),Comparaison mensuelle,前月比（月）,전월 대비(월),Месяц к месяцу,Mes a mes,Monatsvergleich,Mês a mês,Perbandingan bulanan,مقارنة شهرية
 cube.report.config.compare.filter_field,日期过滤字段,日期過濾字段,Date Filter Field,Champ de filtre date,日付フィルターフィールド,날짜 필터 필드,Поле фильтра даты,Campo de filtro de fecha,Datumfilterfeld,Campo de filtro de data,Bidang filter tanggal,حقل فلتر التاريخ
+cube.report.config.compare.idle,该筛选器还没有选择日期范围，选定起止日期后才会显示对比,該篩選器還沒有選擇日期範圍，選定起止日期後才會顯示對比,This filter has no date range yet; the comparison shows once both ends are picked,Ce filtre n'a pas encore de plage de dates ; la comparaison s'affiche une fois les deux bornes choisies,このフィルターには日付範囲がまだありません。開始日と終了日を選ぶと比較が表示されます,이 필터에 아직 날짜 범위가 없습니다. 시작일과 종료일을 선택하면 비교가 표시됩니다,У этого фильтра ещё нет диапазона дат; сравнение появится после выбора обеих границ,Este filtro aún no tiene un rango de fechas; la comparación aparece al elegir ambos extremos,Dieser Filter hat noch keinen Datumsbereich; der Vergleich erscheint nach Auswahl beider Grenzen,Este filtro ainda não tem um intervalo de datas; a comparação aparece ao escolher os dois extremos,Filter ini belum memiliki rentang tanggal; perbandingan muncul setelah kedua batas dipilih,لا يحتوي هذا الفلتر على نطاق تاريخ بعد؛ تظهر المقارنة بعد اختيار الحدّين
 cube.report.config.compare.filter_placeholder,请选择 BETWEEN 类型的日期过滤器,請選擇 BETWEEN 類型的日期過濾器,Select a date filter (BETWEEN),Sélectionner un filtre de date,日付フィルターを選択,날짜 필터 선택,Выберите фильтр даты,Seleccionar filtro de fecha,Datumsfilter auswählen,Selecionar filtro de data,Pilih filter tanggal,اختر فلتر التاريخ
 cube.report.config.compare.current_label,当期标签,當期標籤,Current Period Label,Étiquette période actuelle,当期ラベル,현재 기간 레이블,Метка текущего периода,Etiqueta período actual,Aktuelle Periodenbezeichnung,Rótulo período atual,Label periode saat ini,تسمية الفترة الحالية
 cube.report.config.compare.compare_label,对比期标签,對比期標籤,Compare Period Label,Étiquette période comparée,比較期ラベル,비교 기간 레이블,Метка периода сравнения,Etiqueta período comparado,Vergleichsperiodenbezeichnung,Rótulo período comparado,Label periode pembanding,تسمية فترة المقارنة
@@ -1123,6 +1131,15 @@ flow.modal.transfer_approval_title,转交审批,轉交審批,Transfer Approval,T
 flow.modal.add_sign_approval_title,加签审批,加簽審批,Countersign Approval,Approbation de signature,承認加署,승인 서명 추가,Подписание одобрения,Aprobación de firma,Unterzeichnungs-Genehmigung,Aprovação de assinatura,Persetujuan Tanda Tangan,توقيع الموافقة
 flow.modal.return_approval_title,退回审批,退回審批,Return Approval,Retour d'approbation,承認差し戻し,승인 반려,Возврат одобрения,Devolución de aprobación,Rückgabe-Genehmigung,Devolução de aprovação,Pengembalian Persetujuan,إرجاع الموافقة
 flow.empty.no_comments,暂无评论内容,暫無評論內容,No comments,Aucun commentaire,コメントなし,댓글 없음,Нет комментариев,Sin comentarios,Keine Kommentare,Sem comentários,Tidak ada komentar,لا توجد تعليقات
+flow.empty.select_instance,选择一条审批查看详情,選擇一條審批查看詳情,Select an approval to see its details,Sélectionnez une approbation pour voir ses détails,承認を選択すると詳細が表示されます,승인을 선택하면 상세 내용이 표시됩니다,Выберите согласование для просмотра деталей,Seleccione una aprobación para ver sus detalles,Wählen Sie eine Genehmigung für die Details,Selecione uma aprovação para ver os detalhes,Pilih persetujuan untuk melihat detailnya,اختر موافقة لعرض تفاصيلها
+flow.search.placeholder,搜索编号、发起人、内容,搜尋編號、發起人、內容,Search number / initiator / content,Rechercher numéro / initiateur / contenu,番号・起票者・内容を検索,번호 · 기안자 · 내용 검색,Поиск: номер / инициатор / содержание,Buscar número / iniciador / contenido,Nummer / Initiator / Inhalt suchen,Pesquisar número / iniciador / conteúdo,Cari nomor / pemohon / isi,بحث: الرقم / المُنشئ / المحتوى
+flow.batch.title,批量审批,批量審批,Batch approval,Approbation par lot,一括承認,일괄 승인,Пакетное согласование,Aprobación por lotes,Stapelgenehmigung,Aprovação em lote,Persetujuan massal,موافقة مجمّعة
+flow.batch.selected,已选,已選,Selected,Sélectionnés,選択済み,선택됨,Выбрано,Seleccionados,Ausgewählt,Selecionados,Dipilih,المحدد
+flow.batch.single,此项需单独处理,此項需單獨處理,This one needs to be handled on its own,Celui-ci doit être traité séparément,この項目は個別に処理が必要です,이 항목은 개별 처리가 필요합니다,Этот пункт нужно обработать отдельно,Este debe tratarse por separado,Dieser Eintrag muss einzeln bearbeitet werden,Este item deve ser tratado separadamente,Item ini harus ditangani tersendiri,يجب معالجة هذا العنصر على حدة
+flow.batch.done,已处理,已處理,Handled,Traités,処理済み,처리됨,Обработано,Procesados,Bearbeitet,Processados,Diproses,تمت المعالجة
+flow.wait.day,天,天, d, j,日,일, д, d, T, d, hr, ي
+flow.wait.hour,小时,小時, h, h,時間,시간, ч, h, Std, h, j, س
+flow.wait.minute,分钟,分鐘, min, min,分,분, мин, min, Min, min, mnt, د
 flow.action.modify,修改,修改,Modify,Modifier,修正,수정,Изменить,Modificar,Ändern,Modificar,Ubah,تعديل
 flow.action.add_branch,添加分支,添加分支,Add Branch,Ajouter une branche,分岐追加,분기 추가,Добавить ветку,Añadir rama,Zweig hinzufügen,Adicionar ramo,Tambah Cabang,إضافة فرع
 flow.dashboard.available_flows,可用流程,可用流程,Available Flows,Flux disponibles,利用可能なフロー,사용 가능한 흐름,Доступные потоки,Flujos disponibles,Verfügbare Flows,Fluxos disponíveis,Alur Tersedia,التدفقات المتاحة
@@ -1788,6 +1805,38 @@ cube.widget.loop,循环播放,循環播放,Loop,Boucle,ループ,반복,Повт
 cube.widget.muted,静音,靜音,Muted,Muet,ミュート,음소거,Без звука,Silenciado,Stumm,Sem som,Bisu,كتم الصوت
 cube.screen.zoom.fit,适应画布,適應畫布,Fit to view,Ajuster à la vue,全体表示,화면에 맞추기,По размеру окна,Ajustar a la vista,An Ansicht anpassen,Ajustar à vista,Sesuaikan tampilan,ملاءمة العرض
 cube.screen.redo,重做,重做,Redo,Rétablir,やり直す,다시 실행,Повторить,Rehacer,Wiederholen,Refazer,Ulangi,إعادة
+cube.dashboard.saved,已保存,已儲存,Saved,Enregistré,保存しました,저장됨,Сохранено,Guardado,Gespeichert,Guardado,Tersimpan,تم الحفظ
+cube.dashboard.unsaved.title,离开设计器？,離開設計器？,Leave the designer?,Quitter l'éditeur ?,デザイナーを離れますか？,디자이너를 떠나시겠습니까?,Покинуть редактор?,¿Salir del diseñador?,Designer verlassen?,Sair do editor?,Tinggalkan desainer?,مغادرة المصمم؟
+cube.dashboard.unsaved.content,还有未保存的修改，离开后将会丢失。,還有未儲存的修改，離開後將會遺失。,There are unsaved changes; they will be lost.,Des modifications ne sont pas enregistrées ; elles seront perdues.,保存されていない変更があり、離れると失われます。,저장되지 않은 변경 사항이 있으며 떠나면 사라집니다.,Есть несохранённые изменения; они будут потеряны.,Hay cambios sin guardar; se perderán.,Es gibt ungespeicherte Änderungen; sie gehen verloren.,Há alterações não guardadas; serão perdidas.,Ada perubahan yang belum disimpan; perubahan akan hilang.,هناك تغييرات غير محفوظة وستُفقد.
+cube.dashboard.unsaved.leave,放弃修改并离开,放棄修改並離開,Discard and leave,Abandonner et quitter,破棄して離れる,버리고 떠나기,Отменить и выйти,Descartar y salir,Verwerfen und verlassen,Descartar e sair,Buang dan keluar,تجاهل والمغادرة
+cube.screen.layer.unlock,解锁,解鎖,Unlock,Déverrouiller,ロック解除,잠금 해제,Разблокировать,Desbloquear,Entsperren,Desbloquear,Buka kunci,إلغاء القفل
+cube.screen.guides.clear,清除参考线,清除參考線,Clear guides,Effacer les repères,ガイドを消去,안내선 지우기,Очистить направляющие,Borrar guías,Hilfslinien löschen,Limpar guias,Hapus garis bantu,مسح الأدلة
+cube.screen.shortcut.title,快捷键,快捷鍵,Keyboard shortcuts,Raccourcis clavier,キーボードショートカット,단축키,Сочетания клавиш,Atajos de teclado,Tastenkürzel,Atalhos de teclado,Pintasan keyboard,اختصارات لوحة المفاتيح
+cube.screen.shortcut.tip,右键报表或空白画布可打开菜单；从标尺拖出参考线，拖回标尺即可删除。,右鍵報表或空白畫布可開啟選單；從尺規拖出參考線，拖回尺規即可刪除。,Right-click a report or the empty canvas for a menu. Drag a guide out of a ruler; drag it back to remove it.,Clic droit sur un rapport ou le canevas vide pour un menu. Tirez un repère d'une règle ; ramenez-le pour le supprimer.,レポートか空のキャンバスを右クリックでメニュー。ルーラーからガイドを引き出し、戻すと削除します。,보고서나 빈 캔버스를 오른쪽 클릭하면 메뉴가 열립니다. 눈금자에서 안내선을 끌어내고 다시 끌어다 놓으면 삭제됩니다.,Правый щелчок по отчёту или пустому холсту открывает меню. Вытяните направляющую из линейки; верните её туда чтобы удалить.,Clic derecho en un informe o el lienzo vacío para un menú. Arrastre una guía desde una regla; devuélvala para quitarla.,Rechtsklick auf einen Bericht oder die leere Fläche öffnet ein Menü. Ziehen Sie eine Hilfslinie aus einem Lineal; zurückziehen entfernt sie.,Clique direito num relatório ou na tela vazia para um menu. Arraste uma guia de uma régua; devolva-a para a remover.,Klik kanan laporan atau kanvas kosong untuk menu. Tarik garis bantu dari penggaris; kembalikan untuk menghapusnya.,انقر بزر الفأرة الأيمن على تقرير أو على اللوحة الفارغة لفتح قائمة. اسحب دليلاً من المسطرة وأعده إليها لحذفه.
+cube.screen.shortcut.group.edit,编辑,編輯,Edit,Édition,編集,편집,Правка,Edición,Bearbeiten,Edição,Edit,تحرير
+cube.screen.shortcut.group.select,选择与排列,選擇與排列,Select & arrange,Sélection et disposition,選択と配置,선택 및 배치,Выбор и расстановка,Selección y disposición,Auswählen & anordnen,Seleção e disposição,Pilih & atur,التحديد والترتيب
+cube.screen.shortcut.group.view,视图,視圖,View,Affichage,表示,보기,Вид,Vista,Ansicht,Vista,Tampilan,العرض
+cube.screen.shortcut.save,保存（不退出编辑）,儲存（不退出編輯）,Save (keep editing),Enregistrer (sans quitter),保存（編集を続ける）,저장 (편집 계속),Сохранить (не выходя),Guardar (seguir editando),Speichern (weiter bearbeiten),Guardar (continuar),Simpan (tetap mengedit),حفظ (متابعة التحرير)
+cube.screen.shortcut.undo,撤销,復原,Undo,Annuler,元に戻す,실행 취소,Отменить,Deshacer,Rückgängig,Desfazer,Urungkan,تراجع
+cube.screen.shortcut.redo,重做,重做,Redo,Rétablir,やり直す,다시 실행,Повторить,Rehacer,Wiederholen,Refazer,Ulangi,إعادة
+cube.screen.shortcut.copy,复制,複製,Copy,Copier,コピー,복사,Копировать,Copiar,Kopieren,Copiar,Salin,نسخ
+cube.screen.shortcut.paste,粘贴,貼上,Paste,Coller,貼り付け,붙여넣기,Вставить,Pegar,Einfügen,Colar,Tempel,لصق
+cube.screen.shortcut.duplicate,创建副本,建立副本,Duplicate,Dupliquer,複製を作成,복제,Дублировать,Duplicar,Duplizieren,Duplicar,Duplikat,تكرار
+cube.screen.shortcut.delete,删除,刪除,Delete,Supprimer,削除,삭제,Удалить,Eliminar,Löschen,Eliminar,Hapus,حذف
+cube.screen.shortcut.select_all,全选,全選,Select all,Tout sélectionner,すべて選択,모두 선택,Выбрать всё,Seleccionar todo,Alles auswählen,Selecionar tudo,Pilih semua,تحديد الكل
+cube.screen.shortcut.toggle_select,加选 / 减选,加選 / 減選,Add to / remove from selection,Ajouter / retirer de la sélection,選択に追加 / 解除,선택 추가 / 해제,Добавить / убрать из выделения,Añadir / quitar de la selección,Zur Auswahl hinzufügen / entfernen,Adicionar / remover da seleção,Tambah / kurangi pilihan,إضافة إلى التحديد / إزالة منه
+cube.screen.shortcut.pick_member,单独选中组内成员,單獨選中組內成員,Pick one member of a group,Choisir un membre d'un groupe,グループ内の1つを選択,그룹 구성원 하나 선택,Выбрать один элемент группы,Elegir un miembro del grupo,Ein Gruppenmitglied wählen,Escolher um membro do grupo,Pilih satu anggota grup,اختيار عنصر واحد من المجموعة
+cube.screen.shortcut.group,组合,組合,Group,Grouper,グループ化,그룹화,Сгруппировать,Agrupar,Gruppieren,Agrupar,Kelompokkan,تجميع
+cube.screen.shortcut.ungroup,取消组合,取消組合,Ungroup,Dissocier,グループ解除,그룹 해제,Разгруппировать,Desagrupar,Gruppierung aufheben,Desagrupar,Pisahkan grup,فك التجميع
+cube.screen.shortcut.nudge,微移 1 像素,微移 1 像素,Nudge 1 px,Décaler de 1 px,1 px 移動,1px 이동,Сдвинуть на 1 px,Mover 1 px,1 px verschieben,Mover 1 px,Geser 1 px,تحريك 1 بكسل
+cube.screen.shortcut.nudge_far,移动 10 像素,移動 10 像素,Nudge 10 px,Décaler de 10 px,10 px 移動,10px 이동,Сдвинуть на 10 px,Mover 10 px,10 px verschieben,Mover 10 px,Geser 10 px,تحريك 10 بكسل
+cube.screen.shortcut.zoom,缩放画布,縮放畫布,Zoom the canvas,Zoomer le canevas,キャンバスを拡大縮小,캔버스 확대/축소,Масштабировать холст,Zoom del lienzo,Fläche zoomen,Ampliar a tela,Perbesar kanvas,تكبير اللوحة
+cube.screen.shortcut.pan,平移画布,平移畫布,Pan the canvas,Déplacer le canevas,キャンバスを移動,캔버스 이동,Прокрутить холст,Desplazar el lienzo,Fläche verschieben,Deslocar a tela,Geser kanvas,تحريك اللوحة
+cube.screen.shortcut.pan_drag,拖动画布,拖動畫布,Drag the canvas,Faire glisser le canevas,キャンバスをドラッグ,캔버스 끌기,Перетащить холст,Arrastrar el lienzo,Fläche ziehen,Arrastar a tela,Seret kanvas,سحب اللوحة
+cube.screen.shortcut.rulers,显示 / 隐藏标尺,顯示 / 隱藏尺規,Show / hide rulers,Afficher / masquer les règles,ルーラーの表示 / 非表示,눈금자 표시 / 숨기기,Показать / скрыть линейки,Mostrar / ocultar reglas,Lineale ein- / ausblenden,Mostrar / ocultar réguas,Tampilkan / sembunyikan penggaris,إظهار / إخفاء المساطر
+cube.screen.shortcut.help,查看快捷键,檢視快捷鍵,Show shortcuts,Afficher les raccourcis,ショートカットを表示,단축키 보기,Показать сочетания,Ver atajos,Tastenkürzel anzeigen,Ver atalhos,Lihat pintasan,عرض الاختصارات
+cube.screen.filter.hide,隐藏筛选器,隱藏篩選器,Hide filters,Masquer les filtres,フィルターを隠す,필터 숨기기,Скрыть фильтры,Ocultar filtros,Filter ausblenden,Ocultar filtros,Sembunyikan filter,إخفاء عوامل التصفية
+cube.screen.filter.show,显示筛选器,顯示篩選器,Show filters,Afficher les filtres,フィルターを表示,필터 표시,Показать фильтры,Mostrar filtros,Filter einblenden,Mostrar filtros,Tampilkan filter,إظهار عوامل التصفية
 cube.screen.align.left,左对齐,左對齊,Align left,Aligner à gauche,左揃え,왼쪽 정렬,По левому краю,Alinear a la izquierda,Links ausrichten,Alinhar à esquerda,Rata kiri,محاذاة لليسار
 cube.screen.align.center,水平居中,水平置中,Align horizontal centers,Centrer horizontalement,左右中央揃え,가로 가운데 정렬,По центру по горизонтали,Centrar horizontalmente,Horizontal zentrieren,Centrar horizontalmente,Rata tengah horizontal,توسيط أفقي
 cube.screen.align.right,右对齐,右對齊,Align right,Aligner à droite,右揃え,오른쪽 정렬,По правому краю,Alinear a la derecha,Rechts ausrichten,Alinhar à direita,Rata kanan,محاذاة لليمين
@@ -1810,6 +1859,11 @@ cube.screen.panel.bracket,四角,四角,Brackets,Crochets,四隅ブラケット,
 cube.screen.panel.glow,发光,發光,Glow,Lueur,グロー,글로우,Свечение,Resplandor,Leuchten,Brilho,Bercahaya,توهج
 cube.screen.panel.chamfer,切角,切角,Chamfer,Chanfrein,面取り,모따기,Срезанные углы,Chaflán,Fase,Chanfro,Sudut potong,شطب
 cube.screen.panel.headline,标题带,標題帶,Headline,Bandeau,見出し帯,헤드라인,Заголовок,Titular,Titelband,Faixa de título,Pita judul,شريط العنوان
+cube.screen.panel.grid,网格,網格,Grid,Grille,グリッド,격자,Сетка,Cuadrícula,Raster,Grelha,Kisi,شبكة
+cube.screen.panel.aurora,极光,極光,Aurora,Aurore,オーロラ,오로라,Северное сияние,Aurora,Polarlicht,Aurora,Aurora,الشفق
+cube.screen.panel.scan,全息扫描,全息掃描,Hologram,Hologramme,ホログラム,홀로그램,Голограмма,Holograma,Hologramm,Holograma,Hologram,صورة مجسمة
+cube.screen.panel.flow,流光,流光,Flowing light,Lumière filante,流れる光,흐르는 빛,Бегущий свет,Luz fluida,Lauflicht,Luz corrida,Cahaya mengalir,ضوء متدفق
+cube.screen.panel.raised,悬浮卡片,懸浮卡片,Raised card,Carte surélevée,浮き上がりカード,떠 있는 카드,Приподнятая карточка,Tarjeta elevada,Erhabene Karte,Cartão elevado,Kartu terangkat,بطاقة مرتفعة
 cube.screen.panel.glass,毛玻璃,毛玻璃,Glass,Verre,ガラス,글래스,Стекло,Cristal,Glas,Vidro,Kaca,زجاج
 cube.screen.tab.basic,基础,基礎,Basics,Général,基本,기본,Основное,Básico,Allgemein,Básico,Dasar,أساسي
 cube.screen.header_style,版式,版式,Layout,Disposition,レイアウト,레이아웃,Макет,Disposición,Layout,Disposição,Tata letak,التخطيط
@@ -1818,6 +1872,7 @@ cube.screen.header_style.center,居中,置中,Centered,Centré,中央,가운데,
 cube.screen.header_style.plate,标题牌,標題牌,Plate,Plaque,プレート,플레이트,Плашка,Placa,Schild,Placa,Pelat,لوحة
 cube.screen.header_style.lines,两侧线条,兩側線條,Side lines,Lignes latérales,サイドライン,양쪽 선,Боковые линии,Líneas laterales,Seitenlinien,Linhas laterais,Garis samping,خطوط جانبية
 cube.screen.title_size,标题字号,標題字號,Title size,Taille du titre,タイトルサイズ,제목 크기,Размер заголовка,Tamaño del título,Titelgröße,Tamanho do título,Ukuran judul,حجم العنوان
+cube.screen.title_color,标题颜色,標題顏色,Title color,Couleur du titre,タイトルの色,제목 색,Цвет заголовка,Color del título,Titelfarbe,Cor do título,Warna judul,لون العنوان
 cube.screen.logo,Logo 图片,Logo 圖片,Logo image,Image du logo,ロゴ画像,로고 이미지,Логотип,Imagen del logo,Logo-Bild,Imagem do logótipo,Gambar logo,صورة الشعار
 cube.screen.accent,主题色,主題色,Accent color,Couleur d'accent,アクセントカラー,강조 색,Акцентный цвет,Color de acento,Akzentfarbe,Cor de destaque,Warna aksen,لون التمييز
 cube.screen.palette,图表色板,圖表色板,Chart palette,Palette des graphiques,グラフのパレット,차트 팔레트,Палитра диаграмм,Paleta de gráficos,Diagrammpalette,Paleta dos gráficos,Palet grafik,لوحة ألوان المخططات
@@ -1827,6 +1882,7 @@ cube.screen.palette.ocean,海洋,海洋,Ocean,Océan,オーシャン,오션,Ок
 cube.screen.palette.warm,暖色,暖色,Warm,Chaud,ウォーム,웜,Тёплая,Cálida,Warm,Quente,Hangat,دافئ
 cube.screen.palette.accent,主题色渐变,主題色漸變,Accent tints,Nuances de l'accent,アクセントの濃淡,강조 색 농담,Оттенки акцента,Tonos del acento,Akzenttöne,Tons do destaque,Gradasi aksen,تدرجات التمييز
 cube.screen.panel_title_size,面板标题字号,面板標題字號,Panel title size,Taille des titres de panneau,パネルタイトルサイズ,패널 제목 크기,Размер заголовков панелей,Tamaño de título de panel,Paneltitelgröße,Tamanho do título do painel,Ukuran judul panel,حجم عنوان اللوحة
+cube.screen.panel_title_color,面板标题颜色,面板標題顏色,Panel title color,Couleur des titres de panneau,パネルタイトルの色,패널 제목 색,Цвет заголовков панелей,Color de título de panel,Paneltitelfarbe,Cor do título do painel,Warna judul panel,لون عنوان اللوحة
 cube.screen.number_font,数字字体,數字字體,Number font,Police des chiffres,数字フォント,숫자 글꼴,Шрифт чисел,Fuente de números,Zahlenschrift,Fonte dos números,Font angka,خط الأرقام
 cube.screen.number_font.mono,等宽,等寬,Monospace,Chasse fixe,等幅,고정폭,Моноширинный,Monoespaciada,Festbreite,Monoespaçada,Monospasi,ثابت العرض
 cube.screen.number_font.condensed,窄体,窄體,Condensed,Condensée,コンデンス,좁은 글꼴,Узкий,Condensada,Schmal,Condensada,Rapat,مضغوط
