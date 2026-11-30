@@ -93,8 +93,9 @@ public class EruptUpmsAutoConfiguration implements EruptModule {
         menus.add(MetaMenu.createEruptClassMenu(EruptOrg.class, manager, 20, MenuTypeEnum.TREE));
         menus.add(MetaMenu.createEruptClassMenu(EruptPost.class, manager, 30, MenuTypeEnum.TREE));
         menus.add(MetaMenu.createEruptClassMenu(EruptUser.class, manager, 40));
-        menus.add(MetaMenu.createEruptClassMenu(EruptDict.class, manager, 50));
-        menus.add(MetaMenu.createEruptClassMenu(EruptDictItem.class, manager, 51, MenuStatus.HIDE));
+        // dictionaries are typed in by the batch: both open as an editable sheet
+        menus.add(MetaMenu.createEruptClassMenu(EruptDict.class, manager, 50, MenuTypeEnum.SHEET));
+        menus.add(MetaMenu.createEruptClassMenu(EruptDictItem.class, manager, 51, MenuTypeEnum.SHEET, MenuStatus.HIDE));
         menus.add(MetaMenu.createEruptClassMenu(EruptSiteSetting.class, manager, 60, MenuTypeEnum.FORM));
         menus.add(MetaMenu.createSimpleMenu("$modules", "Module Center", EruptModuleController.PAGE, manager, 70, MenuTypeEnum.ROUTER.getCode()));
         // Integrations: erupt-sso 20, erupt-webhook 30, erupt-share 40

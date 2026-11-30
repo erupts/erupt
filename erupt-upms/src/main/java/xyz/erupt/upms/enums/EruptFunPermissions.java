@@ -31,7 +31,8 @@ public enum EruptFunPermissions {
      * FORM view only has add (first save) and edit (subsequent saves) semantics.
      */
     public static EruptFunPermissions[] byMenuType(String menuTypeCode) {
-        if (MenuTypeEnum.TABLE.getCode().equals(menuTypeCode) || MenuTypeEnum.TREE.getCode().equals(menuTypeCode)) {
+        if (MenuTypeEnum.TABLE.getCode().equals(menuTypeCode) || MenuTypeEnum.SHEET.getCode().equals(menuTypeCode)
+                || MenuTypeEnum.TREE.getCode().equals(menuTypeCode)) {
             return EruptFunPermissions.values();
         }
         if (MenuTypeEnum.FORM.getCode().equals(menuTypeCode)) {

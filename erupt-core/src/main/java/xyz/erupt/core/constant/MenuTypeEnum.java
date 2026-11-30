@@ -12,6 +12,8 @@ import java.util.stream.Stream;
 public enum MenuTypeEnum {
 
     TABLE("table", "Table View", "Erupt Class Name"),
+    // the records as an editable sheet, saved cell by cell (Vis.Type.SHEET as the one view)
+    SHEET("sheet", "Sheet View", "Erupt Class Name"),
     TREE("tree", "Tree View", "Erupt Class Name"),
     FORM("form", "Form View", "Erupt Class Name"),
     BUTTON("button", "Function Button", null),

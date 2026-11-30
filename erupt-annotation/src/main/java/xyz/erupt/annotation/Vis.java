@@ -84,6 +84,8 @@ public @interface Vis {
         TIMELINE,
         // markers on a map from a MAP field or a lng/lat pair
         MAP,
+        // the records as an editable sheet: every cell is the form's own control, saved cell by cell
+        SHEET,
         // charts over an @EruptCube explore, filtered by the current search (rendered by erupt-cube)
         CUBE,
         TPL

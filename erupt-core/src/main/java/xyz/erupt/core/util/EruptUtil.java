@@ -409,7 +409,9 @@ public class EruptUtil {
             }
             if (!AnnotationConst.EMPTY_STR.equals(edit.dynamic().condition())) {
                 if (null == value || value.isJsonNull()) {
-                    Object dependFieldValue = null == jsonObject.get(edit.dynamic().dependField()) ? null : jsonObject.get(edit.dynamic().dependField()).getAsString();
+                    // an unset field arrives as JSON null, which has no string form
+                    JsonElement depend = jsonObject.get(edit.dynamic().dependField());
+                    Object dependFieldValue = null == depend || depend.isJsonNull() ? null : depend.getAsString();
                     Map<String, Object> vars = new HashMap<>();
                     vars.put(LambdaSee.field(Dynamic.Var::getValue), dependFieldValue);
                     boolean dynamic = ScriptUtil.eval("!!(" + edit.dynamic().condition() + ")", vars, boolean.class);

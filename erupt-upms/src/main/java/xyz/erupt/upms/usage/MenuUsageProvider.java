@@ -22,8 +22,8 @@ import java.util.Set;
 @Service
 public class MenuUsageProvider implements EruptUsageProvider {
 
-    // The three menu types whose value is an erupt name; everything else carries a url or a code
-    private static final Set<String> MODEL_MENUS = Set.of(MenuTypeEnum.TABLE.getCode(),
+    // The menu types whose value is an erupt name; everything else carries a url or a code
+    private static final Set<String> MODEL_MENUS = Set.of(MenuTypeEnum.TABLE.getCode(), MenuTypeEnum.SHEET.getCode(),
             MenuTypeEnum.TREE.getCode(), MenuTypeEnum.FORM.getCode());
 
     @Resource
