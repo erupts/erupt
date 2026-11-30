@@ -95,6 +95,7 @@ public class EruptUpmsAutoConfiguration implements EruptModule {
         MetaMenu user = MetaMenu.createEruptClassMenu(EruptUser.class, manager, 40);
         menus.add(user);
         menus.add(MetaMenu.createSimpleMenu(EruptUser.RESET_PWD_PERMISSION, "Reset Password", EruptUser.RESET_PWD_PERMISSION, user, 110, MenuTypeEnum.BUTTON.getCode()));
+        menus.add(MetaMenu.createSimpleMenu(EruptUser.RESET_MFA_PERMISSION, "Reset MFA", EruptUser.RESET_MFA_PERMISSION, user, 120, MenuTypeEnum.BUTTON.getCode()));
         // dictionaries are typed in by the batch: both open as an editable sheet
         menus.add(MetaMenu.createEruptClassMenu(EruptDict.class, manager, 50, MenuTypeEnum.SHEET));
         menus.add(MetaMenu.createEruptClassMenu(EruptDictItem.class, manager, 51, MenuTypeEnum.SHEET, MenuStatus.HIDE));

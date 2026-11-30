@@ -64,6 +64,7 @@ import java.util.stream.Collectors;
                 @RowOperation(code = "resetMfa", title = "Reset MFA",
                         icon = "fa fa-mobile",
                         mode = RowOperation.Mode.SINGLE,
+                        show = @ExprBool(exprHandler = ViaMenuValueCtrl.class, params = EruptUser.RESET_MFA_PERMISSION),
                         callHint = "upms.mfa.reset_hint",
                         ifExpr = "item.mfaEnabled",
                         ifExprBehavior = RowOperation.IfExprBehavior.DISABLE,
@@ -77,6 +78,9 @@ public class EruptUser extends HyperModelCreatorVo implements UpmsSecurityHelper
 
     // value of the button menu that grants resetting another user's password
     public static final String RESET_PWD_PERMISSION = "erupt-user-reset-pwd";
+
+    // value of the button menu that grants resetting another user's MFA
+    public static final String RESET_MFA_PERMISSION = "erupt-user-reset-mfa";
 
     // Owner tenant, UpmsTenant.PLATFORM for the platform. Hibernate restricts every query to the
     // session's tenant and stamps it on insert, see UpmsTenantIdentifierResolver; the same column
