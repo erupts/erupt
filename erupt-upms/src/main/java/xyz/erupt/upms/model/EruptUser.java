@@ -10,6 +10,7 @@ import xyz.erupt.annotation.EruptField;
 import xyz.erupt.annotation.EruptI18n;
 import xyz.erupt.annotation.config.QueryExpression;
 import xyz.erupt.annotation.constant.AnnotationConst;
+import xyz.erupt.annotation.expr.ExprBool;
 import xyz.erupt.annotation.sub_erupt.Filter;
 import xyz.erupt.annotation.sub_erupt.Layout;
 import xyz.erupt.annotation.sub_erupt.LinkTree;
@@ -22,6 +23,7 @@ import xyz.erupt.annotation.sub_field.ViewType;
 import xyz.erupt.annotation.sub_field.sub_edit.*;
 import xyz.erupt.core.constant.RegexConst;
 import xyz.erupt.core.module.MetaUserinfo;
+import xyz.erupt.upms.handler.ViaMenuValueCtrl;
 import xyz.erupt.upms.helper.HyperModelCreatorVo;
 import xyz.erupt.upms.helper.UpmsSecurityHelper;
 import xyz.erupt.upms.helper.UpmsTenant;
@@ -54,6 +56,8 @@ import java.util.stream.Collectors;
                 @RowOperation(code = "resetPwd", title = "Reset Password",
                         icon = "fa fa-refresh",
                         mode = RowOperation.Mode.SINGLE,
+                        // a button menu under the user menu: granted to a role like any other permission
+                        show = @ExprBool(exprHandler = ViaMenuValueCtrl.class, params = EruptUser.RESET_PWD_PERMISSION),
                         eruptClass = ResetPassword.class,
                         operationHandler = ResetPasswordExec.class),
                 // Recovery path for a user who lost both the authenticator and every recovery code
@@ -70,6 +74,9 @@ import java.util.stream.Collectors;
 @Getter
 @Setter
 public class EruptUser extends HyperModelCreatorVo implements UpmsSecurityHelper.PasswordHolder {
+
+    // value of the button menu that grants resetting another user's password
+    public static final String RESET_PWD_PERMISSION = "erupt-user-reset-pwd";
 
     // Owner tenant, UpmsTenant.PLATFORM for the platform. Hibernate restricts every query to the
     // session's tenant and stamps it on insert, see UpmsTenantIdentifierResolver; the same column
