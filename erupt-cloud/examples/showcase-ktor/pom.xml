@@ -16,8 +16,8 @@
     <properties>
         <main.class>xyz.erupt.cloud.example.showcase.ShowcaseKtorKt</main.class>
         <kotlin.version>2.4.21</kotlin.version>
-        <ktor.version>3.0.3</ktor.version>
-        <kotlinx.coroutines.version>1.9.0</kotlinx.coroutines.version>
+        <ktor.version>3.6.2</ktor.version>
+        <kotlinx.coroutines.version>1.11.0</kotlinx.coroutines.version>
     </properties>
 
     <dependencyManagement>
