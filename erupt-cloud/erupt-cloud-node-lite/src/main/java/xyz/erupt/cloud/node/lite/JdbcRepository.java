@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -108,6 +109,25 @@ public final class JdbcRepository<T> implements Repository<T> {
         } catch (SQLException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    // An IN list is bounded on some databases (Oracle: 1000 values)
+    private static final int GET_CHUNK = 500;
+
+    @Override
+    public List<T> getAll(List<Object> pks) {
+        Map<String, T> found = new HashMap<>();
+        try (Connection conn = dataSource.getConnection()) {
+            for (int from = 0; from < pks.size(); from += GET_CHUNK) {
+                Sql sql = new Sql("SELECT * FROM " + table() + " WHERE " + q(model.pk()) + " IN (");
+                for (int i = from; i < Math.min(from + GET_CHUNK, pks.size()); i++) sql.add(i == from ? "" : ", ").p(pks.get(i));
+                for (T row : sql.add(")").read(conn)) found.put(String.valueOf(model.get(row, model.pk())), row);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+        // in the order asked for, as one read per key answers them
+        return pks.stream().map(pk -> found.get(String.valueOf(pk))).filter(Objects::nonNull).toList();
     }
 
     @Override

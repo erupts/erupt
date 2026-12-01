@@ -34,6 +34,17 @@ public class PreEruptDataService {
         return EruptUtil.generateEruptDataMap(eruptModel, data, valueMapping);
     }
 
+    // get by several pks: one read of the store for all of them where it can (IEruptDataService.findDataByIds)
+    public List<Map<String, Object>> getEruptData(EruptModel eruptModel, Collection<String> ids, boolean valueMapping) {
+        List<Map<String, Object>> list = new ArrayList<>();
+        for (Object data : DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz())
+                .findDataByIds(eruptModel, ids.stream().map(id -> EruptUtil.toEruptId(eruptModel, id)).toList())) {
+            DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.editBehavior(data)));
+            list.add(EruptUtil.generateEruptDataMap(eruptModel, data, valueMapping));
+        }
+        return list;
+    }
+
     public Object getEruptById(EruptModel eruptModel, String id) {
         return DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz())
                 .findDataById(eruptModel, EruptUtil.toEruptId(eruptModel, id));

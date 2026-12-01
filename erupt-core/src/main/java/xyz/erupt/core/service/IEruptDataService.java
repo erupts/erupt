@@ -8,6 +8,7 @@ import xyz.erupt.core.query.EruptQuery;
 import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.core.view.Page;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +26,17 @@ public interface IEruptDataService {
 
     @Comment("Retrieve data by primary key id")
     Object findDataById(EruptModel eruptModel, @Comment("Primary key value") Object id);
+
+    @Comment("Retrieve several records by primary key, in the order asked for; a record that does not exist is left out. " +
+            "One read per key unless the store overrides it with a single query")
+    default List<Object> findDataByIds(EruptModel eruptModel, @Comment("Primary key values") Collection<?> ids) {
+        List<Object> list = new ArrayList<>();
+        for (Object id : ids) {
+            Object data = this.findDataById(eruptModel, id);
+            if (null != data) list.add(data);
+        }
+        return list;
+    }
 
     @Comment("Query paginated data")
     Page queryList(EruptModel eruptModel, @Comment("Pagination object") Page page, @Comment("Conditions") EruptQuery eruptQuery);

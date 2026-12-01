@@ -1570,6 +1570,87 @@
         ]
       }
     },
+    "/erupt-api/data/batch/{erupt}": {
+      "post": {
+        "summary": "Several records by primary key, in one call.",
+        "deprecated": false,
+        "description": "Requires edit or view-details permission. What a page that edits many rows in place (the sheet view) reads its rows with, instead of one call per row. On an erupt-cloud server a remote erupt is forwarded to a node that serves the batch, and read row by row through any other node.",
+        "tags": [
+          "Data query"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Object"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "getEruptDataByIds",
+        "parameters": [
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "path",
+            "description": "Simple class name of the @Erupt model",
+            "required": true,
+            "name": "erupt"
+          },
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "header",
+            "description": "Name of the @Erupt class the request is scoped to. Must match the {erupt} path segment, or name the parent erupt when the path addresses a nested erupt (tab, sub-form, reference).",
+            "required": true,
+            "name": "erupt"
+          }
+        ],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      }
+    },
     "/erupt-api/data/{erupt}/operator/{code}/form-value": {
       "post": {
         "summary": "Initial form values of a row operation.",

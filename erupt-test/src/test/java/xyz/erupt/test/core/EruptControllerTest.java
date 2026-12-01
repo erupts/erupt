@@ -192,6 +192,32 @@ public class EruptControllerTest extends EruptApplicationTests {
         assertEquals(key, getBody(resp).get("key"));
     }
 
+    /**
+     * POST /erupt-api/data/batch/{erupt} answers the records of the ids asked for, in that order, each as
+     * GET /erupt-api/data/{erupt}/{id} would; a batch naming a record that does not exist is refused whole.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void testGetByIds() {
+        String erupt = AuthVerifyModel.class.getSimpleName();
+        String key = "getbyids-" + System.nanoTime();
+        post("/erupt-api/data/modify/" + erupt, "{\"key\":\"" + key + "-a\",\"value\":\"v\"}");
+        post("/erupt-api/data/modify/" + erupt, "{\"key\":\"" + key + "-b\",\"value\":\"v\"}");
+        Long a = findIdByName(erupt, key + "-a", "key");
+        Long b = findIdByName(erupt, key + "-b", "key");
+        assertNotNull(a, "prerequisite: record must be added");
+        assertNotNull(b, "prerequisite: record must be added");
+
+        ResponseEntity<List> resp = postList("/erupt-api/data/batch/" + erupt, "[" + b + "," + a + "]");
+        assertEquals(HttpStatus.OK, resp.getStatusCode());
+        List<Map<String, Object>> rows = resp.getBody();
+        assertEquals(2, rows.size());
+        assertEquals(key + "-b", rows.get(0).get("key"));
+        assertEquals(key + "-a", rows.get(1).get("key"));
+
+        assertNotEquals(HttpStatus.OK, post("/erupt-api/data/batch/" + erupt, "[" + a + "," + Long.MAX_VALUE + "]").getStatusCode());
+    }
+
     // ─── EruptModifyController — Full HTTP CRUD ───────────────────────────────
 
     /**

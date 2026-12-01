@@ -72,7 +72,7 @@ Content-Type: application/json
 | `nodeAddress` | Base URLs the server should call. Must be reachable from the server. |
 | `erupts` | Node-local erupt names. Unique within the node, no `.` allowed. |
 | `eruptModules` / `resources` | Informational, shown on the server's node page. May be empty. |
-| `capabilities` | Optional parts of the protocol the node serves: `invoke` (§5.5). Absent means none. |
+| `capabilities` | Optional parts of the protocol the node serves: `invoke` (§5.5), `batch` (`POST /data/batch/{erupt}`, §5.4). Absent means none. |
 
 Rules:
 
@@ -219,6 +219,7 @@ Endpoints the server answers for a node itself, from the node's build (fetched w
 | Drag sort | `POST /erupt-api/data/modify/{erupt}/drag-sort` | Each row of the `{id: position}` body as a cell edit of the field `dragSort.field` names: read, patched, checked and saved whole through `update`, one row at a time. The field must be one of the model's fields. |
 | View writes | `POST /erupt-api/data/modify/board/{erupt}/update_group`, `/calendar/{erupt}/update_date`, `/gantt/{erupt}/update_date`, `/gantt/{erupt}/link` | The `@Vis` the command's `visCode` names, read from the build; the row's group (and swimlane), dates or `ganttView.dependencyField` patched and saved whole as a cell edit is. A dependency is the predecessor's key, or a list of keys (objects carrying `id` are read too); a link that would close a cycle is refused. |
 | Gantt links | `POST /erupt-api/data/modify/gantt/{erupt}/links` | Each requested row read through `GET /data/{erupt}/{id}` and its `dependencyField` answered as predecessor keys. |
+| Record batches | `POST /erupt-api/data/batch/{erupt}` | For a node without the `batch` capability (§3.3): each primary key of the JSON array body read through `GET /data/{erupt}/{id}` (signed `power`) and answered as an array of rows, a row the node does not have left out. A node with the capability is forwarded the call (signed `power`) and answers that array itself, in the order asked for; a 404 or 405 falls back to the row-by-row read. Either way references are resolved as a table's (§7.3). |
 
 A node answers **404** for anything it does not implement. The optional parts it does serve are listed in
 `capabilities` at registration (§3.3). **[v1 proposal]** The server also hides the UI of what a node lists

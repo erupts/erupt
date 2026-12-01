@@ -131,6 +131,7 @@ public final class Node implements AutoCloseable, Model.Registry {
         route("POST", ERUPT_API + "/invoke/([^/]+)/([^/]+)/([^/]+)", POWER, this::invoke);
         route("GET", ERUPT_API + "/data/init-value/([^/]+)", POWER, this::initValue);
         route("GET", ERUPT_API + "/data/([^/]+)/([^/]+)", POWER, this::get);
+        route("POST", ERUPT_API + "/data/batch/([^/]+)", POWER, this::batch);
         route("POST", ERUPT_API + "/data/modify/([^/]+)", RECORD, this::add);
         route("POST", ERUPT_API + "/data/modify/([^/]+)/update", RECORD, this::update);
         route("POST", ERUPT_API + "/data/modify/([^/]+)/delete", POWER, this::delete);
@@ -470,6 +471,19 @@ public final class Node implements AutoCloseable, Model.Registry {
         return e.model.toRow(record);
     }
 
+    // the records of the keys in the body, in one read of the storage (NodeCapability.BATCH)
+    private <T> Object batch(Entry<T> e, byte[] body, List<String> args) {
+        Map<String, Object> power = power(e.model);
+        if (!(Boolean) power.get(Right.EDIT.key) && !(Boolean) power.get(Right.VIEW_DETAILS.key)) throw new Reply(403);
+        if (!(read(body) instanceof List<?> ids)) throw new EruptException("a list of ids is required");
+        List<Object> rows = new ArrayList<>();
+        for (T record : e.repo.getAll(ids.stream().map(id -> pk(e.model, id)).toList())) {
+            e.model.proxies(p -> p.editBehavior(record));
+            rows.add(e.model.toRow(record));
+        }
+        return rows;
+    }
+
     private <T> Object add(Entry<T> e, byte[] body, List<String> args) {
         require(e.model, Right.ADD);
         T record = e.model.fill(e.model.newInstance(), readMap(body));
@@ -676,6 +690,7 @@ public final class Node implements AutoCloseable, Model.Registry {
         info.setErupts(List.copyOf(entries.keySet()));
         info.setProtocolVersion(CloudProtocol.V2.wire());
         info.getCapabilities().add(NodeCapability.INVOKE.wire());
+        info.getCapabilities().add(NodeCapability.BATCH.wire());
         registrar.start(heartbeat, () -> info);
         return this;
     }

@@ -74,6 +74,16 @@ public class NodeReferenceService {
     private CloudNodeRouter cloudNodeRouter;
 
     /**
+     * @param rows records as a node's get answers them
+     * @return the rows with their references resolved, as a table's are
+     */
+    public JsonArray resolve(String nodeName, EruptBuildModel build, JsonArray rows) {
+        JsonObject page = new JsonObject();
+        page.add(LIST, rows);
+        return JsonParser.parseString(resolve(nodeName, build, true, page.toString())).getAsJsonObject().getAsJsonArray(LIST);
+    }
+
+    /**
      * @param body the node's answer, a Page or one record as {@code resolve} says
      * @return the body with its references resolved
      */

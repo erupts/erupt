@@ -73,6 +73,26 @@ public class JdbcModelTable {
         return rows.isEmpty() ? null : this.toBean(model, rows.get(0));
     }
 
+    // An IN list is bounded on some databases (Oracle: 1000 values)
+    private static final int FIND_ID_CHUNK = 500;
+
+    // Several rows in one query per chunk of keys, answered in the order asked for; a missing row is left out
+    public List<Object> findByIds(EruptModel model, Collection<?> ids) {
+        String pk = model.getErupt().primaryKeyCol();
+        EruptFieldModel pkField = model.getEruptFieldMap().get(pk);
+        List<Object> keys = ids.stream().distinct().map(id -> this.convertTarget(pkField, id)).collect(Collectors.toList());
+        Map<String, Object> found = new HashMap<>();
+        for (int i = 0; i < keys.size(); i += FIND_ID_CHUNK) {
+            for (Map<String, Object> row : this.template(model).queryForList(
+                    "select * from " + this.from(model) + " where " + pk + " in (:ids)",
+                    Collections.singletonMap("ids", keys.subList(i, Math.min(i + FIND_ID_CHUNK, keys.size()))))) {
+                found.put(String.valueOf(row.get(pk)), this.toBean(model, row));
+            }
+        }
+        return ids.stream().map(id -> found.get(String.valueOf(this.convertTarget(pkField, id))))
+                .filter(Objects::nonNull).collect(Collectors.toList());
+    }
+
     public Page query(EruptModel model, Page page, EruptQuery eruptQuery) {
         Map<String, Object> params = new HashMap<>();
         String where = this.where(model, eruptQuery, params);

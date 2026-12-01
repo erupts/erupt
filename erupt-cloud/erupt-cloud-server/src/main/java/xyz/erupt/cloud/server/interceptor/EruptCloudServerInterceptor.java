@@ -1,6 +1,7 @@
 package xyz.erupt.cloud.server.interceptor;
 
 import xyz.erupt.cloud.common.node.CloudProtocol;
+import xyz.erupt.cloud.common.node.NodeCapability;
 import xyz.erupt.annotation.sub_field.EditType;
 import xyz.erupt.cloud.server.service.NodeDrillService;
 import xyz.erupt.cloud.server.util.NodeBuilds;
@@ -316,6 +317,13 @@ public class EruptCloudServerInterceptor implements WebMvcConfigurer, AsyncHandl
                     }
                 }
             }
+            // A batch of records is forwarded to a node that reads it in one go; for any other the server reads
+            // each row through the node's get, so a node need not serve it
+            if (eruptRouter.resolve() == EruptRouter.Resolve.RECORDS && !metaNode.can(NodeCapability.BATCH)) {
+                operationService.record(handler, null);
+                writeJson(response, this.records(nodeName, erupt, body));
+                return false;
+            }
             // So are the writes of a board, calendar or gantt view: each moves values of one row
             if (VIEWS.contains(eruptRouter.resolve())) {
                 R<?> result = nodeVisService.answer(eruptRouter.resolve(), erupt, remoteBuild(erupt), body);
@@ -353,6 +361,14 @@ public class EruptCloudServerInterceptor implements WebMvcConfigurer, AsyncHandl
             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
             int status = httpResponse.getStatusCode().value();
             EruptRouter.Resolve resolve = null == forward ? EruptRouter.Resolve.NONE : forward.resolve();
+            // An instance of the node older than its registration has no batch route (404, or 405 where the path
+            // reads as a record's get): the rows are read one by one instead
+            if (resolve == EruptRouter.Resolve.RECORDS
+                    && (status == HttpStatus.NOT_FOUND.value() || status == HttpStatus.METHOD_NOT_ALLOWED.value())) {
+                operationService.record(handler, null);
+                writeJson(response, this.records(nodeName, erupt, forward.body()));
+                return false;
+            }
             // A node that leaves the reference tree, Excel or column totals to the server answers 404
             if (status == HttpStatus.NOT_FOUND.value() && FALLBACKS.contains(resolve)) {
                 operationService.record(handler, null);
@@ -378,6 +394,10 @@ public class EruptCloudServerInterceptor implements WebMvcConfigurer, AsyncHandl
                     NodePowerService.restrict(eruptBuildModel.getPower(), forward.userPower());
                 }
                 response.getOutputStream().write(GsonFactory.getGson().toJson(eruptBuildModel).getBytes(StandardCharsets.UTF_8));
+            } else if (resolve == EruptRouter.Resolve.RECORDS) {
+                // the node's batch: references it sends as keys get their labels, as a table's do
+                JsonElement rows = JsonParser.parseString(Optional.ofNullable(httpResponse.bodyTo(String.class)).orElse("null"));
+                writeJson(response, rows.isJsonArray() ? nodeReferenceService.resolve(nodeName, remoteBuild(erupt), rows.getAsJsonArray()) : rows);
             } else if (resolve == EruptRouter.Resolve.PAGE || resolve == EruptRouter.Resolve.RECORD) {
                 // Records: buffered so references a node sends as keys get their labels
                 String body = nodeReferenceService.resolve(nodeName, remoteBuild(erupt), resolve == EruptRouter.Resolve.PAGE,
@@ -522,6 +542,12 @@ public class EruptCloudServerInterceptor implements WebMvcConfigurer, AsyncHandl
     private static String lastPathSegment(HttpServletRequest request) {
         String uri = request.getRequestURI();
         return UriUtils.decode(uri.substring(uri.lastIndexOf('/') + 1), StandardCharsets.UTF_8);
+    }
+
+    // the records of a batch, each read through the node's get, references resolved
+    private JsonArray records(String nodeName, String erupt, byte[] body) {
+        EruptBuildModel build = remoteBuild(erupt);
+        return nodeReferenceService.resolve(nodeName, build, nodeCellService.readAll(erupt, build, body));
     }
 
     private void fallback(EruptRouter.Resolve resolve, HttpServletRequest request, HttpServletResponse response,

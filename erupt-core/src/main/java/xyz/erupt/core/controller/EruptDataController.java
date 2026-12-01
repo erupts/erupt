@@ -170,6 +170,26 @@ public class EruptDataController {
         return preEruptDataService.getEruptData(eruptModel, id, false);
     }
 
+    /**
+     * Several records by primary key, in one call.
+     *
+     * @apiNote Requires edit or view-details permission. What a page that edits many rows in place (the sheet view) reads its rows with, instead of one call per row. On an erupt-cloud server a remote erupt is forwarded to a node that serves the batch, and read row by row through any other node.
+     * @param eruptName Simple class name of the @Erupt model
+     * @param ids Primary keys
+     * @return the records in the order asked for, each a map keyed by field name
+     */
+    @PostMapping("/batch/{erupt}")
+    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, power = {EruptRouter.Power.EDIT, EruptRouter.Power.VIEW_DETAILS}, resolve = EruptRouter.Resolve.RECORDS)
+    public List<Map<String, Object>> getEruptDataByIds(@PathVariable("erupt") String eruptName, @RequestBody List<String> ids) {
+        EruptModel eruptModel = EruptCoreService.getEruptWithRemote(eruptName);
+        if (eruptModel.isRemote()) {
+            return ids.stream().map(id -> EruptRemoteRouterManager.get().findById(eruptName, id)).collect(Collectors.toList());
+        }
+        Erupts.powerLegal(eruptModel, powerObject -> powerObject.isEdit() || powerObject.isViewDetails());
+        eruptService.verifyIdPermissions(eruptModel, ids);
+        return preEruptDataService.getEruptData(eruptModel, ids, false);
+    }
+
     public static final String OPERATOR_PATH_STR = "/operator";
 
     /**

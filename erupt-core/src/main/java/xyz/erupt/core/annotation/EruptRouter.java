@@ -64,6 +64,8 @@ public @interface EruptRouter {
         PAGE,
         @Comment("The response is one record: references sent as keys get their label and flattened columns")
         RECORD,
+        @Comment("Several records asked for in one call: forwarded to a node that serves the batch, read one by one through the node's get for any other")
+        RECORDS,
         @Comment("A reference tree: built by the server from the referenced erupt's records, forwarded only for a field " +
                 "whose filter or orderBy the node evaluates")
         REFERENCE_TREE,

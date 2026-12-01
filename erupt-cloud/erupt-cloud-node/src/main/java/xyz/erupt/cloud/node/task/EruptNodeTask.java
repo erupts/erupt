@@ -13,6 +13,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import xyz.erupt.cloud.common.model.NodeInfo;
+import xyz.erupt.cloud.common.node.NodeCapability;
 import xyz.erupt.cloud.common.node.NodeRegistrar;
 import xyz.erupt.cloud.node.config.EruptNodeInterceptor;
 import xyz.erupt.cloud.node.config.EruptNodeProp;
@@ -99,6 +100,8 @@ public class EruptNodeTask implements ApplicationRunner, DisposableBean {
             nodeInfo.setVersion(EruptInformation.getEruptVersion());
             nodeInfo.setEruptModules(EruptCoreService.getModules());
             nodeInfo.setNodeAddress(nodeAddress);
+            // the core's own batch read (EruptDataController) answers it in one query
+            nodeInfo.getCapabilities().add(NodeCapability.BATCH.wire());
             nodeInfo.setErupts(EruptCoreService.getErupts().stream().map(EruptModel::getEruptName).toList());
             nodeInfoHandlers.forEach(handler -> handler.handle(nodeInfo));
             return nodeInfo;

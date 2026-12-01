@@ -176,6 +176,20 @@ abstract class NodeTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void batch() {
+        add(Map.of("title", "batch-a"));
+        add(Map.of("title", "batch-b"));
+        List<Object> ids = rows(List.of(cond("title", "LIKE", "batch-")), List.of()).stream().map(r -> r.get("id")).toList();
+        assertEquals(2, ids.size());
+        Answer a = call("POST", "/erupt-api/data/batch/Article", List.of(ids.get(1), 987654321, ids.get(0)));
+        assertEquals(200, a.status(), String.valueOf(a.body()));
+        List<Map<String, Object>> rows = (List<Map<String, Object>>) a.body();
+        // in the order asked for, the missing key left out
+        assertEquals(List.of(ids.get(1), ids.get(0)), rows.stream().map(r -> r.get("id")).toList());
+    }
+
+    @Test
     void power() {
         assertEquals(403, call("POST", "/erupt-api/data/modify/Note/delete", List.of(1), "Note", "admin", Map.of()).status(), "declared delete off");
         ok(call("POST", "/erupt-api/data/modify/Note", Map.of("text", "x"), "Note", "admin", Map.of()));

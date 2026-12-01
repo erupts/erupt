@@ -1,5 +1,6 @@
 package xyz.erupt.cloud.node.lite;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -17,6 +18,19 @@ public interface Repository<T> {
 
     /** The record, or null when there is none. */
     T get(Object pk);
+
+    /**
+     * The records of several keys, in the order asked for, a missing one left out. One read per key unless a
+     * storage overrides it with a single query.
+     */
+    default List<T> getAll(List<Object> pks) {
+        List<T> records = new ArrayList<>();
+        for (Object pk : pks) {
+            T record = get(pk);
+            if (record != null) records.add(record);
+        }
+        return records;
+    }
 
     /** Stores a new record and sets its generated primary key. */
     void add(T record);
