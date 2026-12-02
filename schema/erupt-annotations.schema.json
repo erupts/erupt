@@ -686,6 +686,10 @@
           "$ref": "#/$defs/CodeEditorType",
           "x-erupt-match": "#item.type().toString()=='CODE_EDITOR'"
         },
+        "colSpan": {
+          "type": "integer",
+          "default": 1
+        },
         "colorType": {
           "$ref": "#/$defs/ColorType",
           "x-erupt-match": "#item.type().toString()=='COLOR'"
@@ -782,6 +786,7 @@
       },
       "required": [
         "cellEdit",
+        "colSpan",
         "desc",
         "notNull",
         "onchange",
