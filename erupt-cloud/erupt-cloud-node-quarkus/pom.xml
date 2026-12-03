@@ -16,7 +16,7 @@
     </parent>
 
     <properties>
-        <quarkus.version>3.40.1</quarkus.version>
+        <quarkus.version>3.40.2</quarkus.version>
     </properties>
 
     <dependencyManagement>
