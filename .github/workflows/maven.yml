@@ -27,7 +27,7 @@ jobs:
       - name: Build and test
         run: mvn -B verify --file pom.xml
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: erupt-test/target/site/jacoco-aggregate/jacoco.xml
