@@ -141,7 +141,7 @@ public class EruptOperateLog extends BaseModel implements DataProxy<EruptOperate
     @Dimension(title = "Request Address", sql = "req_addr")
     @Column(length = AnnotationConst.REMARK_LENGTH)
     @EruptField(
-            views = @View(title = "URL", type = ViewType.HTML)
+            views = @View(title = "Request URL", type = ViewType.HTML)
     )
     private String reqAddr;
 

@@ -80,7 +80,7 @@ public class ConfigItem extends MetaModel {
     @Column(name = TYPE_COLUMN)
     @EruptField(views = @View(title = "Type"), edit = @Edit(title = "Type", notNull = true, search = @Search, type = EditType.CHOICE, choiceType = @ChoiceType(vl = {
             @VL(value = ConfigValues.STRING, label = "String"), @VL(value = ConfigValues.PASSWORD, label = "Password"),
-            @VL(value = ConfigValues.TEXT, label = "Text"), @VL(value = ConfigValues.NUMBER, label = "Number"),
+            @VL(value = ConfigValues.TEXT, label = "Multiline Text"), @VL(value = ConfigValues.NUMBER, label = "Number"),
             @VL(value = ConfigValues.BOOLEAN, label = "Boolean"), @VL(value = ConfigValues.LIST, label = "List"),
             @VL(value = ConfigValues.KEY_VALUE, label = "Key / value"), @VL(value = ConfigValues.JSON, label = "JSON"),
             @VL(value = ConfigValues.YAML, label = "YAML"), @VL(value = ConfigValues.DATE, label = "Date"),

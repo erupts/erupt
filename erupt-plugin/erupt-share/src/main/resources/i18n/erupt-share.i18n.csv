@@ -3,9 +3,6 @@ Share Link,分享链接,分享連結,Share Link,Lien de partage,共有リンク,
 Public share links,对外分享链接,對外分享連結,Public share links,Liens de partage publics,公開共有リンク,공개 공유 링크,Публичные ссылки,Enlaces públicos,Öffentliche Freigabelinks,Links de partilha públicos,Tautan berbagi publik,روابط المشاركة العامة
 Copy Link,复制链接,複製連結,Copy Link,Copier le lien,リンクをコピー,링크 복사,Копировать ссылку,Copiar enlace,Link kopieren,Copiar link,Salin tautan,نسخ الرابط
 Link copied,链接已复制,連結已複製,Link copied,Lien copié,リンクをコピーしました,링크가 복사되었습니다,Ссылка скопирована,Enlace copiado,Link kopiert,Link copiado,Tautan disalin,تم نسخ الرابط
-Code,编码,編碼,Code,Code,コード,코드,Код,Código,Code,Código,Kode,الرمز
-Title,标题,標題,Title,Titre,タイトル,제목,Заголовок,Título,Titel,Título,Judul,العنوان
-Type,类型,類型,Type,Type,種類,유형,Тип,Tipo,Typ,Tipo,Jenis,النوع
 Public Form,对外填表,對外填表,Public Form,Formulaire public,公開フォーム,공개 양식,Публичная форма,Formulario público,Öffentliches Formular,Formulário público,Formulir publik,نموذج عام
 Public Page,对外页面,對外頁面,Public Page,Page publique,公開ページ,공개 페이지,Публичная страница,Página pública,Öffentliche Seite,Página pública,Halaman publik,صفحة عامة
 Target,分享对象,分享對象,Target,Cible,対象,대상,Объект,Destino,Ziel,Destino,Target,الهدف
@@ -14,9 +11,7 @@ Max Visits,最大访问次数,最大訪問次數,Max Visits,Visites max,最大�
 Leave empty for unlimited,留空表示不限制,留空表示不限制,Leave empty for unlimited,Laisser vide pour illimité,空欄で無制限,비워두면 무제한,Пусто — без ограничений,Vacío para ilimitado,Leer lassen für unbegrenzt,Vazio para ilimitado,Kosongkan untuk tanpa batas,اتركه فارغًا لعدم التحديد
 Visits,访问次数,訪問次數,Visits,Visites,アクセス回数,방문 수,Посещения,Visitas,Aufrufe,Visitas,Kunjungan,الزيارات
 Last Visit,最后访问,最後訪問,Last Visit,Dernière visite,最終アクセス,최근 방문,Последнее посещение,Última visita,Letzter Aufruf,Última visita,Kunjungan terakhir,آخر زيارة
-Password,密码,密碼,Password,Mot de passe,パスワード,비밀번호,Пароль,Contraseña,Passwort,Senha,Kata sandi,كلمة المرور
 Leave empty for no password; set again to change it,留空表示无需密码；修改时重新填写即可,留空表示無需密碼；修改時重新填寫即可,Leave empty for no password; set again to change it,Laisser vide pour aucun mot de passe ; ressaisir pour le changer,空欄でパスワードなし。変更時は再入力,비워두면 비밀번호 없음. 변경 시 다시 입력,Пусто — без пароля; введите снова для смены,Vacío para sin contraseña; vuelva a escribir para cambiarla,Leer lassen für kein Passwort; zum Ändern neu eingeben,Vazio para sem senha; escreva de novo para alterar,Kosongkan untuk tanpa kata sandi; isi lagi untuk mengubah,اتركه فارغًا بدون كلمة مرور؛ أدخله مجددًا للتغيير
-Enabled,启用,啟用,Enabled,Activé,有効,사용,Включено,Activado,Aktiviert,Ativado,Aktif,مفعّل
 Share link not found,分享链接不存在,分享連結不存在,Share link not found,Lien de partage introuvable,共有リンクが見つかりません,공유 링크를 찾을 수 없습니다,Ссылка не найдена,Enlace no encontrado,Freigabelink nicht gefunden,Link de partilha não encontrado,Tautan berbagi tidak ditemukan,رابط المشاركة غير موجود
 Share link has expired,分享链接已过期,分享連結已過期,Share link has expired,Le lien de partage a expiré,共有リンクの有効期限が切れています,공유 링크가 만료되었습니다,Срок действия ссылки истёк,El enlace ha caducado,Freigabelink ist abgelaufen,O link de partilha expirou,Tautan berbagi telah kedaluwarsa,انتهت صلاحية رابط المشاركة
 Share link visit limit reached,分享链接访问次数已用完,分享連結訪問次數已用完,Share link visit limit reached,Limite de visites du lien atteinte,共有リンクのアクセス上限に達しました,공유 링크 방문 한도에 도달했습니다,Лимит посещений ссылки исчерпан,Límite de visitas del enlace alcanzado,Aufruflimit des Freigabelinks erreicht,Limite de visitas do link atingido,Batas kunjungan tautan tercapai,تم بلوغ حد زيارات الرابط

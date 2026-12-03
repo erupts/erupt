@@ -45,7 +45,7 @@ public class EruptConfigAutoConfiguration implements EruptModule {
     @Override
     public List<MetaMenu> initMenus() {
         List<MetaMenu> menus = new ArrayList<>();
-        MetaMenu root = MetaMenu.createRootMenu("$config", "Config", "fa fa-sliders", 240);
+        MetaMenu root = MetaMenu.createRootMenu("$config", "Config Center", "fa fa-sliders", 240);
         menus.add(root);
         menus.add(MetaMenu.createEruptClassMenu(ConfigItem.class, root, 10));
         menus.add(MetaMenu.createEruptClassMenu(ConfigEffectiveValue.class, root, 15));

@@ -22,12 +22,10 @@ upms.mfa.reset_done,双因素认证已重置,雙因素認證已重置,Multi-fact
 
 OPEN,打开,打開,Open,Ouvrir,開く,열기,Открыть,Abrir,Öffnen,Abrir,Buka,فتح
 CLOSE,关闭,關閉,Close,Fermer,閉じる,닫기,Закрыть,Cerrar,Schließen,Fechar,Tutup,إغلاق
-Value,值,值,value,valeur,値,값,значение,valore,wert,Os valores,nilai,القيمة
 Account,用户名,用戶名,Account,Nom de l’utilisateur,ユーザー名です,사용자 이름,Имя пользователя.,Nombre de usuario,benutzername,Nome de usuário,Nama pengguna,اسم المستخدم
 Full Name,姓名,姓名,Name,Le nom,名前です,이름,им,Los nombres,"Namen, bitte?",O nome,nama,أسماء
 Responsible Org,负责组织,負責組織,Responsible Organization,Organisation Responsable,責任組織,책임 조직,Ответственная Организация,Organización Responsable,Verantwortliche Organisation,Organização Responsável,Organisasi yang Bertanggung Jawab,المنظمة المسؤولة
 Supervising Org,分管组织,分管組織,Supervising Organization,Organisation de Supervision,主管組織,관할 조직,Надзорная организация,Organización Supervisora,Aufsichtsorganisation,Organização Supervisora,Organisasi Pengawas,المنظمة الإشرافية
-Password,密码,密碼,Password,Les mots de passe,パスワードです,암호,код,La contraseña,kennwort,senha,kode,كلمة المرور
 Confirm Password,确认密码,確認密碼,Confirm password,Confirmer le mot de passe,パスワードを確認します,비밀번호 확인,Подтвердите код.,Confirme su contraseña,Passwort bestätigt.,Confirme a senha,Konfirmasi sandi,تأكيد كلمة المرور
 Reset Pwd Time,重置密码时间,重置密碼時間,Reset password time,Réinitialiser le mot de passe time,パスワード時間をリセットします,비밀번호 초기화 시간,Перезагрузка.,Restablecer tiempo de contraseña,Das passwort zurücksetzen.,Redefinir tempo de senha,Atur ulang waktu kata sandi,إعادة ضبط وقت كلمة المرور
 Account Expiry,账号失效时间,賬號失效時間,Account expiration time,Temps d’expiration du compte,アカウント失効期間です,계정 유효기간,Время истечения срока действия счета,Tiempo de caducidad de cuenta,Die kontonummer werden gelöscht,Tempo de expiração da conta,Waktu gagal akun,وقت انتهاء الحساب
@@ -36,12 +34,7 @@ Reset Password,重置密码,重置密碼,Reset password,Réinitialiser votre mot
 Encrypt,加密,加密,encipher,chiffrement,暗号化です,암호화,зашифрова,cifrado,verschlüsselung,encriptação,Terenkripsi.,التشفير
 No Encrypt,不加密,不加密,No encryption,Pas de cryptage,暗号化しません,암호화하지 않음,Нет.,Sin encriptación,Keine verschlüsselung.,Sem criptografia disponível,Tidak terenkripsi,غير مشفر
 Activate,激活,激活,Activate,l’activation,活性化します,활성화,активирова,activar,Aktiviere jetzt.,activar,aktifkan,تفعيل
-Locked,锁定,鎖定,lock,verrouillage,ロックです,잠금,блокировк,cerrado,Ziel erfasst.,Fixado.,kunci,قفل
-Enable,启用,啟用,enable,Le lancement,起用します,사용 하기,открыт,activar,Einschalten.,activar,Dan online.,تشغيل
-Disable,禁用,禁用,forbidden,interdits,無効です,사용 안 함,отключ,deshabilitar,Deaktivieren.,desactivar,dinonaktifkan,تعطيل
-Hidden,隐藏,隱藏,Hidden,cachée,隠します,숨기기,спрята,ocultar,Versteckt?,esconder,tersembunyi,إخفاء
 ,,,,,,,,,,,,
-IP Whitelist,ip白名单,ip白名單,Ip white list,Liste blanche ip,ホワイトリストです,ip 화이트 리스트,Белый ip-список,Lista blanca de ip,Die ip-liste.,Lista branca de ip,Daftar ip putih,قائمة IP أبيض
 Role,所属角色,所屬角色,Role,Le rôle affilié,所属しています,소속배역,Принадлежность к роли,Rol al que pertenece,Teil um,Funções a que pertence,Peran peran,شخصيتك
 Phone,手机号码,手機號碼,Phone,Numéro de téléphone,携帯電話番号です,핸드폰 번호,Номер телефона.,Teléfono móvil,Sein handy.,Número de celular,Nomor ponsel,رقم الهاتف
 Org,所属组织,所屬組織,Org,Les organisations affiliées,所属組織です,산하 조직,Принадлежность к организации,Organizaciones afiliadas,Die organisation.,Organizações a que pertence,Milik organisasi,المنظمة التي تنتمي إليها
@@ -51,9 +44,7 @@ Email,邮箱,郵箱,Email,La boîte aux lettres,メールボックスです,메�
 Home Menu,首页菜单,首頁菜單,Home menu,Accueil menu menu,トップページのメニューです,홈페이지 메뉴,Меню на первой странице,Página principal menú,Das titelblatt.,Página inicial menu,Menu rumah,القائمة الرئيسية
 Operation Permissions,操作权限,操作權限,Operation permissions,Autorisations de fonctionnement,操作権限です,작업 권한,Доступ к операции,Permisos de operación,Zugriff gewährt,Permissões de operação,Hak operasi,الدخول
 Menu Permission,菜单权限,菜單權限,Menu permissions,Accès au menu,メニュー権限です,메뉴 권한,Доступ к меню,Permisos de menú,Menü berechne,Permissões no menu,Hak akses menu,دخول القائمة
-ADD,新增,新增,Add,Ajout,追加,추가,Добавление,Alta,Hinzufügen,Adição,Tambah,إضافة
 EDIT,修改,修改,Edit,Modification,編集,편집,Изменение,Modificación,Änderung,Alteração,Ubah,تعديل
-DELETE,删除,刪除,Delete,Suppression,削除,삭제,Удаление,Baja,Löschen,Eliminação,Hapus,حذف
 EXPORT,导出,匯出,Export,Exporter,エクスポート,내보내기,Экспорт,Exportar,Exportieren,Exportar,Ekspor,تصدير
 IMPORT,导入,匯入,Import,Importer,インポート,가져오기,Импорт,Importar,Importieren,Importar,Impor,استيراد
 DETAIL,详情,詳情,Detail,Détail,詳細,세부 정보,Подробности,Detalle,Detail,Detalhe,Detail,تفاصيل
@@ -61,19 +52,14 @@ Contain User,包含用户,包含用戶,Contain user,Inclure un utilisateur,ユ�
 Menu Type,菜单类型,菜單類型,Menu type,Type de menu,メニュータイプです。,메뉴 종류,Тип меню,Tipo de menú,Typ 3: menütypen,Tipo de menu,Jenis menu,نوع القائمة
 Menu Value,类型值,類型值,Menu value,Type valeur valeur,型値です,형식 값,Значение типа,Tipo valor valor,Art werte.,Tipo valor valor,Nilai jenis,قيمة النوع
 Order,顺序,順序,Order,La séquence,順番です,순서,последовательн,orden,Horns.,ordem,urutan,الترتيب
-Icon,图标,圖標,Icon,Les icônes,アイコンです,아이콘,иконк,El icono,Icons.,ícones,ikon,أيقونة
 Parent Menu,上级菜单,上級菜單,Parent,Le menu supérieur,上級メニュー,상위 메뉴,Меню начальства,Menú superior,Das menü oben.,Menu superior superior,Menu superior,قائمة الأعلى
 Custom Param,自定义参数,自定義參數,Customer param,Personnalisez vos paramètres,カスタムパラメータです,사용자 정의 인자,Самоопределение параметра,Personaliza tus parámetros,Definierte parameter,Personalize seus parâmetros,Parameter khusus,البارامترات المحددة
 Org Code,组织编码,組織編碼,Org code,Organisation et codage,組織コードです,조직 인코딩,Код ткани,Organización y codificación,Organisations-code.,Organização e codificação,Kode jaringan,رمز التنظيم
 Org Name,组织名称,組織名稱,Org name,Nom de l’organisation,組織名です,조직 이름,Организационное имя,Nombre de la organización,Name der organisation:,Nome da organização,Nama organisasi,اسم المنظمة
 Parent Org,上级组织,上級組織,Parent org,Les organisations supérieures,上級組織です,상급 조직,Организация высшего порядка,Organización superior,Die organisation.,A organização superior,Lebih tinggi organisasi,المنظمة العليا
-Display Order,显示顺序,顯示順序,Order,Afficher la commande,表示順序です,표시 순서,Покажи последовательность.,Mostrar el orden,Reihenfolge:,Ordem de exibição,Urutan tampilan,عرض الترتيب
 Post Code,岗位编码,崗位編碼,Code,Code du poste,ポストコードです,직위 인코딩,Код поста,Código de posición,Die bypass-codes.,Código do post,Posting coding,رمز الموقع
 Post Name,岗位名称,崗位名稱,Name,Nom du poste,持ち場の名前です,직책 명칭,Название поста,Nombre del post,Name der arbeitsplätze,Nome do post,Nama posting,اسم الموقع
 Post Weight,岗位权重,崗位權重,Weight,Poids du poste,ポジションの重みです。,직위의 영향력,Вес поста,Peso del post,Posten bezogen.,Peso da posição,Tugas berat,الموقع، الوزن
-User,用户,用戶,User,Les utilisateurs,ユーザーです,사용자,пользовател,El usuario,Oder benutzer.,utilizador,Pengguna.,المستعملين
-Operator,操作人,操作人,operator,Les opérateurs,人を操作します,오퍼레이터,Оператор.,operador,Das würde ich nie tun.,O operador,Seorang operator,المشغل
-Error Info,错误信息,錯誤信息,Error message,Message d’erreur message,エラー情報です,오류 메시지,Ложная информация.,Mensaje de error,Falsche informationen,Mensagem de erro,Informasi salah,معلومات خاطئة
 Login Time,登录时间,登錄時間,Login time,Temps de connexion,登録時間です,로그인 시간,Время входа.,Hora de inicio,Zeit für logins.,Tempo de login,Log masuk waktu,وقت تسجيل الدخول
 IP Address,IP地址,IP地址,Ip address,Votre adresse IP,IPアドレスです,ip 주소,IP адрес.,Dirección IP,Die ip-adresse.,O endereço IP,Alamat IP,عنوان IP
 IP Source,IP来源,IP來源,Op source,Origine de IP,IPソースです,ip 소스,IP-адрес.,Origen de IP,Die ip-quelle.,Origem do IP,IP sumber,آي بي
@@ -86,21 +72,10 @@ Req Param,请求参数,請求參數,Req param,Paramètres de requête,パラメ�
 Is Success,是否成功,是否成功,Is success,Avec ou sans succès,成功したかどうかです,성공 여부,Успех или нет?,Tener éxito o no,Es ist uns gelungen.,Tenha sucesso ou não,Berhasil atau tidak,هل نجح؟
 Req Time,请求耗时,請求耗時,Req time,La demande prend du temps,お願いには時間がかかります,요청 시간,Время запроса,La solicitud consume tiempo,"Äh, zeit wofür?",Requisição demorada,Permintaan memakan waktu,الطلب يستغرق وقتا
 Record Time,记录时间,記錄時間,Record time,Temps de record,時間を記録します,기록 시간,Время записи.,Tiempo de grabación,Zeit zum aufzeichnen.,Tempo de gravação,Catatan waktu,سجل الوقت
-URL,请求地址,請求地址,URL,Adresse de demande,請求先です,주소 요청,Запрашиваю адрес.,Dirección de solicitud,"Okay, wie lautet die adresse?",Endereço do pedido,Meminta alamat,عنوان الطلب
 Method,请求方法,請求方法,Method,Méthode de demande,請求方法です,요청 방법,Способ просьбы,Método de solicitud,Nenn mir eine methode.,Método de solicitação,Cara meminta,طريقة الطلب
 Force Logout,强退,強退,Strong back,Forts de la restitution,強退です,강 퇴,Сильн назад,Denuncia fuerte,Strengen sie sich an!,Forte de volta,Kuat!,تراجع أقوى
 Entity Class Name,实体类名,實體類名,Entity class name,Nom de classe d’entité,実体クラス名です,엔티티 클래스 이름,Настоящее имя класса,Nombre de clase de entidad,Namen für körper.,Nome da classe de entidade,Nama kelas entitas,أسماء الكيانات
-Table Name,表名,表名,Table name,Tableau de,表名です,표 명,Час из,Tabla de,Name einer tabelle,mesa,Nama.,يحدث ذلك من
-Intro,简介,簡介,intro,introduction,プロフィール,간단 한 소개,профил,perfil,Klappentext?!,introdução,profil,موجز
-Field Management,字段管理,字段管理,Field management,Gestion des champs,フィールド管理です,필드 관리,Управление полем,Gestión de campos,Verwaltung des feldes,Gestão de campos,Bidang administrasi,إدارة الحقول
-Field Name,字段名,字段名,Field name,Nom du champ,フィールド名です,필드 이름,Имя поля.,Nombre del campo,feldnamen,Nome do campo,Nama lapangan,اسم الحقل
-Display Name,显示名称,顯示名稱,Display name,Afficher le nom,名前を表示します,이름 보이기,Назовите имя.,Mostrar el nombre,Gib mir den namen.,Nome de exibição,Nama tampilan,اعرض الاسم
-Edit Type,编辑类型,編輯類型,Edit type,Type de montage,編集タイプです,형식 편집,Редакторский тип,Tipo de edición,Art des editors,Tipo de edição,Sunting tipe,نوع التحرير
-Query Item,查询项,查詢項,Query item,Rechercher un article,問い合わせ項目です,조회 항목,Запрос.,Buscar un artículo,Namen für die abfrage,Item de pesquisa,Item kueri,البحث
-Field Sort,字段排序,字段排序,Field sort,Trier par champs,フィールド並べ替えです,필드 정렬,Поле в порядке,Ordenar por campos,Feldnamen sind codiert,Ordenar por campos,Kolom diurutkan,ترتيب الحقول
 Associated Entity,关联实体类,關聯實體類,Associated entity class,Classe d’entité associée,関連実体クラスです,연결된 개체 클래스,Ассоциированный класс,Clase de entidad asociada,Organisationseinheiten. Klasse.,Classe de entidade associada,Mengkorelasi kelas entitas,الكيانات المرتبطة
-Required,是否必填,是否必填,Required or not,Oui non obligatoire,必ず記入しますか,기입해야 하는지,Будет ли он заполнен?,Sí no requerido,Sie mussten es tun.,Sim não é obrigatório,Apakah harus mengisi,هل ستملأ؟
-Visible,是否显示,是否顯示,Show or not,Afficher ou non,表示されますか,표시할지 여부,Показать?,Mostrar sí no,Ist es eingeschaltet?,Mostrar sim não,Apakah itu menunjukkan,هل يظهر
 Code Preview,代码预览,代碼預覽,Code preview,Aperçu du code,プレビューコードです,코드 미리보기,Предварительный просмотр кода,Vista previa del código,Vorschau des codes.,Pré-visualização do código,Pratilik kode,معاينة رموز
 [menu],,,,,,,,,,,,
 Home,首页,首頁,Home,La maison,トップページです,첫 페이지,Главн страниц,En la primera página,Die titelseite.,Ficha técnica,Halaman depan,الصفحة الأولى
@@ -123,7 +98,6 @@ Online Users,在线用户,在線用戶,Online user,Utilisateurs en ligne,オン�
 Operation Log,操作日志,操作日誌,Operation log,Journal des opérations,操作履歴です,작업 로그,Журнал операций.,Registro de operaciones,"Captains, logbuch.",Logs de operações,Catatan operasi,سجل التشغيل
 System Log,系统日志,系統日誌,System Log,Journal système,システム ログ,시스템 로그,Системный журнал,Registro di sistema,Das system logbuch,Logs do sistema,Log sistem,سجل النظام
 Code Generation,代码生成,代碼生成,Code generation,Génération de code,コード生成です,코드 생성,Генерация кода,Generación de código,Programm gestartet.,Geração de código,Kode generasi,توليد الشفرة
-Generate Erupt Code,生成Erupt代码,生成Erupt代碼,Erupt code is generated,Générer du code Erupt,Eruptコードを生成します,erupt 코드를 생성한다,Генерирует код эрупта,Generando código Erupt,Wurde sperrtext erstellt,Gerar código Erupt,Menghasilkan kode Erupt,توليد رمز ERUPT
 Open API,开放API,開放API,Open API,API ouverte,オープンAPI,오픈 API,Открытый API,API abierta,Offene API,API aberta,API terbuka,واجهة برمجية مفتوحة
 Update Secret Key,更新秘钥,更新密鑰,Update secret key,Mettre à jour la clé secrète,更新キー,업데이트 키,Обновление секретного ключа,Aggiornamento della chiave segreta,Den schlüssel erneuern,Atualizar chave secreta,Memutakhirkan kunci-kunci.,تحديث المفتاح
 Token Validity Period,Token 有效期,Token 有效期,Token validity period,Période de validité du token,トークン有効期間,토큰 유효 기간,Срок действия токена,Periodo di validità del token,Ich trag die geschäftsvereinbarung.,Validade do Token,Token Token,توكين صالحة
@@ -136,12 +110,10 @@ Security,安全设置,安全設定,Security,Sécurité,セキュリティ,보안
 Publish to Menu,发布到菜单,發布到菜單,Publish to Menu,Publier au menu,メニューへ公開,메뉴에 게시,Опубликовать в меню,Publicar en el menú,Im Menü veröffentlichen,Publicar no menu,Terbitkan ke menu,النشر إلى القائمة
 Menu Name,菜单名称,菜單名稱,Menu Name,Nom du menu,メニュー名,메뉴 이름,Название меню,Nombre del menú,Menüname,Nome do menu,Nama menu,اسم القائمة
 Menu Location,菜单位置,菜單位置,Menu Location,Emplacement du menu,メニュー位置,메뉴 위치,Расположение меню,Ubicación del menú,Menüposition,Localização do menu,Lokasi menu,موقع القائمة
-Skip if publishing to root directory,发布到根目录可不选,發布到根目錄可不選,Skip if publishing to root directory,Ignorer si publié à la racine,ルートに公開する場合は省略可,루트에 게시하면 생략 가능,Пропустите при публикации в корень,Omitir si se publica en la raíz,Überspringen bei Veröffentlichung im Stammverzeichnis,Ignorar se publicar na raiz,Lewati jika diterbitkan ke root,تخطَّ إذا كان النشر في الجذر
 Shown before the menu name; leave empty for no icon,显示在菜单名称前，留空则不显示图标,顯示在選單名稱前，留空則不顯示圖示,Shown before the menu name; leave empty for no icon,Affichée devant le nom du menu ; vide pour aucune icône,メニュー名の前に表示。空欄ならアイコンなし,메뉴 이름 앞에 표시되며 비워 두면 아이콘 없음,Показывается перед названием меню; пусто — без иконки,Se muestra antes del nombre del menú; vacío para ninguno,Wird vor dem Menünamen angezeigt; leer für kein Symbol,Mostrado antes do nome do menu; vazio para nenhum ícone,Ditampilkan sebelum nama menu; kosongkan jika tanpa ikon,يظهر قبل اسم القائمة؛ اتركه فارغاً لعدم عرض أيقونة
 Menu display,菜单展示,選單展示,Menu display,Affichage de menu,メニュー表示,메뉴 표시,Отображение в меню,Visualización en menú,Menüanzeige,Exibição no menu,Tampilan menu,العرض في القائمة
 MFA,双因素认证,雙因素認證,MFA,MFA,多要素認証,다단계 인증,Двухфакторная аутентификация,MFA,MFA,MFA,MFA,المصادقة متعددة العوامل
 Reset MFA,重置双因素认证,重置雙因素認證,Reset MFA,Réinitialiser le MFA,多要素認証をリセット,다단계 인증 초기화,Сбросить двухфакторную аутентификацию,Restablecer MFA,MFA zurücksetzen,Redefinir MFA,Atur ulang MFA,إعادة ضبط المصادقة متعددة العوامل
-Enabled,已启用,已啟用,Enabled,Activé,有効,사용함,Включено,Activado,Aktiviert,Ativado,Aktif,مفعل
 Disabled,未启用,未啟用,Disabled,Désactivé,無効,사용 안 함,Отключено,Desactivado,Deaktiviert,Desativado,Nonaktif,معطل
 upms.login_locked,登录失败次数过多，请 {0} 分钟后再试,登錄失敗次數過多，請 {0} 分鐘後再試,"Too many failed login attempts, please try again in {0} minutes","Trop de tentatives de connexion échouées, veuillez réessayer dans {0} minutes",ログイン失敗が多すぎます。{0} 分後に再試行してください,로그인 실패 횟수가 너무 많습니다. {0}분 후에 다시 시도하세요,"Слишком много неудачных попыток входа, повторите через {0} минут","Demasiados intentos de inicio de sesión fallidos, inténtelo de nuevo en {0} minutos","Zu viele fehlgeschlagene Anmeldeversuche, bitte in {0} Minuten erneut versuchen","Muitas tentativas de login falhadas, tente novamente em {0} minutos","Terlalu banyak percobaan login gagal, coba lagi dalam {0} menit",محاولات تسجيل دخول فاشلة كثيرة، يرجى المحاولة مرة أخرى بعد {0} دقيقة
 upms.profile.name_required,昵称不能为空,暱稱不能為空,Name is required,Le nom est requis,名前は必須です,이름은 필수입니다,Имя обязательно,El nombre es obligatorio,Name ist erforderlich,O nome é obrigatório,Nama wajib diisi,الاسم مطلوب
@@ -218,8 +190,6 @@ Lock Appearance,锁定外观,鎖定外觀,Lock Appearance,Verrouiller l'apparenc
 Users may customize,允许用户自定义,允許使用者自訂,Users may customize,Personnalisable,ユーザーが変更可能,사용자 변경 허용,Пользователи могут менять,Los usuarios pueden personalizar,Benutzer dürfen anpassen,Usuários podem personalizar,Pengguna boleh mengubah,يمكن للمستخدمين التخصيص
 Locked to these settings,锁定为以上设置,鎖定為以上設定,Locked to these settings,Verrouillé sur ces réglages,この設定に固定,이 설정으로 잠금,Зафиксировано на этих настройках,Bloqueado en estos ajustes,Auf diese Einstellungen gesperrt,Bloqueado nestas configurações,Dikunci pada pengaturan ini,مقفل على هذه الإعدادات
 Watermark,水印,浮水印,Watermark,Filigrane,透かし,워터마크,Водяной знак,Marca de agua,Wasserzeichen,Marca d'água,Watermark,علامة مائية
-On,开启,開啟,On,Activé,オン,켜기,Вкл.,Activado,Ein,Ligado,Aktif,تشغيل
-Off,关闭,關閉,Off,Désactivé,オフ,끄기,Выкл.,Desactivado,Aus,Desligado,Nonaktif,إيقاف
 Watermark Text,水印文字,浮水印文字,Watermark Text,Texte du filigrane,透かし文字,워터마크 텍스트,Текст водяного знака,Texto de la marca de agua,Wasserzeichentext,Texto da marca d'água,Teks Watermark,نص العلامة المائية
 "Added after the user's name, e.g. Internal",追加在用户名之后，例如「内部资料」,附加在使用者名稱之後，例如「內部資料」,"Added after the user's name, e.g. Internal","Ajouté après le nom, p. ex. Interne",ユーザー名の後に追加（例：社外秘）,"사용자 이름 뒤에 추가, 예: 내부용","Добавляется после имени, например «Внутреннее»","Se añade tras el nombre, p. ej. Interno","Nach dem Namen angefügt, z. B. Intern","Adicionado após o nome, ex. Interno","Ditambahkan setelah nama, mis. Internal",يُضاف بعد اسم المستخدم، مثل داخلي
 Watermark Date,水印日期,浮水印日期,Watermark Date,Date du filigrane,透かしの日付,워터마크 날짜,Дата в водяном знаке,Fecha en la marca de agua,Datum im Wasserzeichen,Data na marca d'água,Tanggal Watermark,تاريخ العلامة المائية
@@ -274,7 +244,6 @@ Hidden Header Tools,隐藏的顶栏按钮,隱藏的頂欄按鈕,Hidden Header To
 Built-in header buttons to hide; blank shows them all,要隐藏的顶栏内置按钮；留空则全部显示,要隱藏的頂欄內建按鈕；留空則全部顯示,Built-in header buttons to hide; blank shows them all,Boutons intégrés de l'en-tête à masquer ; vide les affiche tous,非表示にするヘッダーの標準ボタン、空欄はすべて表示,"숨길 헤더 기본 버튼, 비우면 모두 표시",Встроенные кнопки шапки для скрытия; пусто — показывать все,Botones integrados de la cabecera a ocultar; vacío los muestra todos,Auszublendende Kopfzeilen-Schaltflächen; leer zeigt alle,Botões do cabeçalho a ocultar; vazio mostra todos,Tombol bawaan header yang disembunyikan; kosong menampilkan semua,أزرار الرأس المدمجة المراد إخفاؤها؛ الفارغ يظهرها كلها
 Menu Search,菜单搜索,選單搜尋,Menu Search,Recherche de menu,メニュー検索,메뉴 검색,Поиск по меню,Búsqueda de menú,Menüsuche,Pesquisa de menu,Pencarian Menu,بحث القائمة
 Notifications,消息通知,訊息通知,Notifications,Notifications,通知,알림,Уведомления,Notificaciones,Benachrichtigungen,Notificações,Notifikasi,الإشعارات
-Refresh,刷新,重新整理,Refresh,Actualiser,更新,새로 고침,Обновить,Actualizar,Aktualisieren,Atualizar,Segarkan,تحديث
 Language Switch,语言切换,語言切換,Language Switch,Choix de la langue,言語切替,언어 전환,Выбор языка,Cambio de idioma,Sprachumschalter,Troca de idioma,Ganti Bahasa,تبديل اللغة
 Appearance Settings,外观设置,外觀設定,Appearance Settings,Réglages d'apparence,外観設定,모양 설정,Настройки оформления,Ajustes de apariencia,Darstellungseinstellungen,Definições de aparência,Pengaturan Tampilan,إعدادات المظهر
 Avatar Dropdown,头像下拉菜单,頭像下拉選單,Avatar Dropdown,Menu de l'avatar,アバターのドロップダウン,아바타 드롭다운,Меню аватара,Menú del avatar,Avatar-Dropdown,Menu do avatar,Dropdown Avatar,قائمة الصورة الرمزية

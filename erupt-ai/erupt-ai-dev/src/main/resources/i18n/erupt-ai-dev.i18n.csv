@@ -5,15 +5,12 @@ Current Project,当前项目,目前專案,Current Project,Projet actuel,現在�
 Project,项目,專案,Project,Projet,プロジェクト,프로젝트,Проект,Proyecto,Projekt,Projeto,Proyek,المشروع
 Requirement,需求,需求,Requirement,Exigence,要件,요구사항,Требование,Requisito,Anforderung,Requisito,Kebutuhan,المتطلب
 Sync Repositories,同步仓库,同步倉庫,Sync Repositories,Synchroniser les dépôts,リポジトリを同期,저장소 동기화,Синхронизировать репозитории,Sincronizar repositorios,Repositories synchronisieren,Sincronizar repositórios,Sinkronkan repositori,مزامنة المستودعات
-Code,编码,編碼,Code,Code,コード,코드,Код,Código,Code,Código,Kode,الرمز
-Name,名称,名稱,Name,Nom,名前,이름,Название,Nombre,Name,Nome,Nama,الاسم
 Repositories,仓库,倉庫,Repositories,Dépôts,リポジトリ,저장소,Репозитории,Repositorios,Repositories,Repositórios,Repositori,المستودعات
 Repository,仓库,倉庫,Repository,Dépôt,リポジトリ,저장소,Репозиторий,Repositorio,Repository,Repositório,Repositori,المستودع
 Members,成员,成員,Members,Membres,メンバー,멤버,Участники,Miembros,Mitglieder,Membros,Anggota,الأعضاء
 Project Member,项目成员,專案成員,Project Member,Membre du projet,プロジェクトメンバー,프로젝트 멤버,Участник проекта,Miembro del proyecto,Projektmitglied,Membro do projeto,Anggota proyek,عضو المشروع
 Project Agent,项目 Agent,專案 Agent,Project Agent,Agent du projet,プロジェクトエージェント,프로젝트 에이전트,Агент проекта,Agente del proyecto,Projektagent,Agente do projeto,Agen proyek,وكيل المشروع
 AGENTS.md,AGENTS.md,AGENTS.md,AGENTS.md,AGENTS.md,AGENTS.md,AGENTS.md,AGENTS.md,AGENTS.md,AGENTS.md,AGENTS.md,AGENTS.md,AGENTS.md
-Remark,备注,備註,Remark,Remarque,備考,비고,Примечание,Observación,Bemerkung,Observação,Keterangan,ملاحظة
 Alias,别名,別名,Alias,Alias,エイリアス,별칭,Псевдоним,Alias,Alias,Alias,Alias,الاسم المستعار
 Git URL,Git 地址,Git 位址,Git URL,URL Git,Git URL,Git URL,URL Git,URL de Git,Git-URL,URL Git,URL Git,عنوان Git
 Base Branch,基线分支,基線分支,Base Branch,Branche de base,ベースブランチ,기준 브랜치,Базовая ветка,Rama base,Basis-Branch,Ramo base,Cabang dasar,الفرع الأساسي
@@ -22,16 +19,11 @@ Credential,凭证,憑證,Credential,Identifiants,認証情報,자격 증명,Уч
 Sync Status,同步状态,同步狀態,Sync Status,Statut de synchronisation,同期ステータス,동기화 상태,Статус синхронизации,Estado de sincronización,Synchronisierungsstatus,Estado de sincronização,Status sinkronisasi,حالة المزامنة
 Sync Message,同步信息,同步訊息,Sync Message,Message de synchronisation,同期メッセージ,동기화 메시지,Сообщение синхронизации,Mensaje de sincronización,Synchronisierungsmeldung,Mensagem de sincronização,Pesan sinkronisasi,رسالة المزامنة
 Synced At,同步时间,同步時間,Synced At,Synchronisé le,同期日時,동기화 시각,Время синхронизации,Sincronizado el,Synchronisiert am,Sincronizado em,Disinkronkan pada,وقت المزامنة
-User,用户,使用者,User,Utilisateur,ユーザー,사용자,Пользователь,Usuario,Benutzer,Utilizador,Pengguna,المستخدم
-Role,角色,角色,Role,Rôle,役割,역할,Роль,Rol,Rolle,Função,Peran,الدور
+Project Role,项目角色,專案角色,Project Role,Rôle dans le projet,プロジェクトロール,프로젝트 역할,Роль в проекте,Rol en el proyecto,Projektrolle,Função no projeto,Peran proyek,الدور في المشروع
 Executor,执行器,執行器,Executor,Exécuteur,実行エンジン,실행기,Исполнитель,Ejecutor,Ausführer,Executor,Pelaksana,المنفذ
-Model,模型,模型,Model,Modèle,モデル,모델,Модель,Modelo,Modell,Modelo,Model,النموذج
-Title,标题,標題,Title,Titre,タイトル,제목,Заголовок,Título,Titel,Título,Judul,العنوان
-Description,描述,描述,Description,Description,説明,설명,Описание,Descripción,Beschreibung,Descrição,Deskripsi,الوصف
 Priority,优先级,優先級,Priority,Priorité,優先度,우선순위,Приоритет,Prioridad,Priorität,Prioridade,Prioritas,الأولوية
 Stage,阶段,階段,Stage,Étape,ステージ,단계,Этап,Etapa,Phase,Etapa,Tahap,المرحلة
 Reviewer,评审人,評審人,Reviewer,Relecteur,レビュアー,검토자,Рецензент,Revisor,Prüfer,Revisor,Peninjau,المراجع
-Version,版本,版本,Version,Version,バージョン,버전,Версия,Versión,Version,Versão,Versi,الإصدار
 Progress,进度,進度,Progress,Progression,進捗,진행률,Прогресс,Progreso,Fortschritt,Progresso,Kemajuan,التقدم
 Phase,当前环节,目前環節,Phase,Phase,フェーズ,현재 단계,Фаза,Fase,Abschnitt,Fase,Fase,الطور
 Branch,分支,分支,Branch,Branche,ブランチ,브랜치,Ветка,Rama,Branch,Ramo,Cabang,الفرع
@@ -48,7 +40,6 @@ DEVELOPER,开发,開發,Developer,Développeur,開発者,개발자,Разраб�
 QA,QA,QA,QA,QA,QA,QA,QA,QA,QA,QA,QA,ضمان الجودة
 CLAUDE_CODE,Claude Code,Claude Code,Claude Code,Claude Code,Claude Code,Claude Code,Claude Code,Claude Code,Claude Code,Claude Code,Claude Code,Claude Code
 CODEX,Codex,Codex,Codex,Codex,Codex,Codex,Codex,Codex,Codex,Codex,Codex,Codex
-PENDING,待处理,待處理,Pending,En attente,保留中,대기 중,Ожидание,Pendiente,Ausstehend,Pendente,Menunggu,قيد الانتظار
 SYNCING,同步中,同步中,Syncing,Synchronisation,同期中,동기화 중,Синхронизация,Sincronizando,Synchronisiert,A sincronizar,Menyinkronkan,جارٍ المزامنة
 READY,就绪,就緒,Ready,Prêt,準備完了,준비됨,Готово,Listo,Bereit,Pronto,Siap,جاهز
 FAILED,失败,失敗,Failed,Échec,失敗,실패,Ошибка,Fallido,Fehlgeschlagen,Falhou,Gagal,فشل
@@ -65,7 +56,6 @@ DELIVERED,已交付,已交付,Delivered,Livré,デリバリー済み,전달됨,�
 CANCELLED,已取消,已取消,Cancelled,Annulé,キャンセル,취소됨,Отменено,Cancelado,Abgebrochen,Cancelado,Dibatalkan,ملغى
 PUSHED,已推送,已推送,Pushed,Poussé,プッシュ済み,푸시됨,Отправлено,Enviado,Gepusht,Enviado,Didorong,تم الدفع
 CONFLICT,冲突,衝突,Conflict,Conflit,競合,충돌,Конфликт,Conflicto,Konflikt,Conflito,Konflik,تعارض
-REJECTED,被拒绝,被拒絕,Rejected,Rejeté,拒否,거부됨,Отклонено,Rechazado,Abgelehnt,Rejeitado,Ditolak,مرفوض
 "Unique identifier, also the directory name on the server: lower case letters, digits and -; cannot be changed later",唯一标识，同时作为服务器上的目录名：小写字母、数字和 -，创建后不可修改,唯一識別碼，同時作為伺服器上的目錄名稱：小寫字母、數字和 -，建立後不可修改,"Unique identifier, also the directory name on the server: lower case letters, digits and -; cannot be changed later","Identifiant unique, également le nom du répertoire sur le serveur : minuscules, chiffres et - ; non modifiable ensuite",一意の識別子で、サーバー上のディレクトリ名にもなります：小文字・数字・-、作成後は変更不可,"고유 식별자이며 서버의 디렉터리 이름으로도 쓰입니다: 소문자, 숫자, -; 생성 후 변경 불가","Уникальный идентификатор, он же имя каталога на сервере: строчные буквы, цифры и -; изменить потом нельзя","Identificador único, también nombre del directorio en el servidor: minúsculas, dígitos y -; no se puede cambiar después","Eindeutige Kennung, zugleich Verzeichnisname auf dem Server: Kleinbuchstaben, Ziffern und -; später nicht änderbar","Identificador único, também o nome do diretório no servidor: minúsculas, dígitos e -; não pode ser alterado depois","Pengenal unik, sekaligus nama direktori di server: huruf kecil, angka dan -; tidak dapat diubah kemudian","معرّف فريد، وهو أيضًا اسم المجلد على الخادم: أحرف صغيرة وأرقام و -؛ لا يمكن تغييره لاحقًا"
 Each repository is cloned once on the server; a requirement picks the ones it touches,每个仓库在服务器上克隆一次；需求从中选择涉及的仓库,每個倉庫在伺服器上複製一次；需求從中選擇涉及的倉庫,Each repository is cloned once on the server; a requirement picks the ones it touches,Chaque dépôt est cloné une fois sur le serveur ; une exigence choisit ceux qu'elle touche,各リポジトリはサーバーに一度だけクローンされ、要件は関係するものを選びます,각 저장소는 서버에 한 번 복제되며 요구사항이 관련 저장소를 선택합니다,"Каждый репозиторий клонируется на сервер один раз, требование выбирает затрагиваемые",Cada repositorio se clona una vez en el servidor; un requisito elige los que toca,Jedes Repository wird einmal auf den Server geklont; eine Anforderung wählt die betroffenen aus,Cada repositório é clonado uma vez no servidor; um requisito escolhe os que afeta,Setiap repositori dikloning sekali di server; kebutuhan memilih repositori yang disentuhnya,يُستنسخ كل مستودع مرة واحدة على الخادم، ويختار المتطلب المستودعات التي يمسها
 Only members see the project; owners and maintainers manage it,只有成员能看到项目；负责人和维护者可以管理,只有成員能看到專案；負責人和維護者可以管理,Only members see the project; owners and maintainers manage it,Seuls les membres voient le projet ; propriétaires et mainteneurs le gèrent,プロジェクトはメンバーのみに表示され、オーナーとメンテナーが管理します,멤버만 프로젝트를 볼 수 있으며 소유자와 관리자가 관리합니다,"Проект видят только участники, управляют владельцы и сопровождающие",Solo los miembros ven el proyecto; propietarios y mantenedores lo gestionan,Nur Mitglieder sehen das Projekt; Eigentümer und Betreuer verwalten es,Só os membros veem o projeto; proprietários e mantenedores gerem-no,Hanya anggota yang melihat proyek; pemilik dan pengelola yang mengaturnya,لا يرى المشروع إلا أعضاؤه، ويديره المالكون والمشرفون
@@ -92,7 +82,6 @@ ai_dev.repo_not_synced,仓库尚未同步,倉庫尚未同步,The repository has 
 ai_dev.worktree_remove_failed,删除 worktree 失败（有未提交的改动时不会删除）,刪除 worktree 失敗（有未提交的變更時不會刪除）,Removing the worktree failed (it is kept while it has uncommitted changes),La suppression du worktree a échoué (il est conservé tant qu'il a des modifications non validées),ワークツリーを削除できませんでした（未コミットの変更がある間は削除されません）,워크트리 삭제 실패(커밋되지 않은 변경이 있으면 삭제되지 않음),Не удалось удалить рабочее дерево (оно сохраняется при наличии незафиксированных изменений),No se pudo eliminar el worktree (se conserva mientras tenga cambios sin confirmar),Entfernen des Worktrees fehlgeschlagen (er bleibt bei nicht committeten Änderungen erhalten),Falha ao remover o worktree (é mantido enquanto tiver alterações não confirmadas),Gagal menghapus worktree (dipertahankan selama ada perubahan yang belum di-commit),فشل حذف شجرة العمل (تُحفظ ما دامت هناك تغييرات غير مودعة)
 Submit for Review,提交评审,提交評審,Submit for Review,Soumettre pour revue,レビューに提出,검토 요청,Отправить на рассмотрение,Enviar a revisión,Zur Prüfung einreichen,Enviar para revisão,Ajukan untuk ditinjau,إرسال للمراجعة
 Approve and Run,批准并执行,批准並執行,Approve and Run,Approuver et lancer,承認して実行,승인 후 실행,Утвердить и запустить,Aprobar y ejecutar,Genehmigen und ausführen,Aprovar e executar,Setujui dan jalankan,الموافقة والتشغيل
-Reject,驳回,駁回,Reject,Rejeter,却下,반려,Отклонить,Rechazar,Ablehnen,Rejeitar,Tolak,رفض
 Stop,停止,停止,Stop,Arrêter,停止,중지,Остановить,Detener,Stoppen,Parar,Hentikan,إيقاف
 Retry,重试,重試,Retry,Réessayer,再試行,재시도,Повторить,Reintentar,Wiederholen,Tentar novamente,Coba lagi,إعادة المحاولة
 Request Changes,要求修改,要求修改,Request Changes,Demander des modifications,修正を依頼,수정 요청,Запросить изменения,Solicitar cambios,Änderungen anfordern,Pedir alterações,Minta perubahan,طلب تعديلات
@@ -102,7 +91,6 @@ Instruction,指令,指令,Instruction,Instruction,指示,지시,Инструкц
 QA Verdict,QA 结论,QA 結論,QA Verdict,Verdict QA,QA 判定,QA 판정,Вердикт QA,Veredicto de QA,QA-Urteil,Veredicto de QA,Putusan QA,حكم ضمان الجودة
 Status Message,状态信息,狀態訊息,Status Message,Message d'état,ステータスメッセージ,상태 메시지,Сообщение о статусе,Mensaje de estado,Statusmeldung,Mensagem de estado,Pesan status,رسالة الحالة
 Sent to the agent with the requirement; it continues its previous session,随需求一起发给 Agent；Agent 会接着上一次会话继续,隨需求一起發給 Agent；Agent 會接著上一次會話繼續,Sent to the agent with the requirement; it continues its previous session,Envoyé à l'agent avec l'exigence ; il poursuit sa session précédente,要件と一緒にエージェントへ送られ、前回のセッションを継続します,요구사항과 함께 에이전트에게 전달되며 이전 세션을 이어갑니다,Отправляется агенту вместе с требованием; он продолжает предыдущий сеанс,Se envía al agente con el requisito; continúa su sesión anterior,Wird mit der Anforderung an den Agenten gesendet; er setzt seine vorherige Sitzung fort,Enviado ao agente com o requisito; ele continua a sessão anterior,Dikirim ke agen bersama kebutuhan; agen melanjutkan sesi sebelumnya,تُرسل إلى الوكيل مع المتطلب، فيواصل جلسته السابقة
-SKIPPED,已跳过,已略過,Skipped,Ignoré,スキップ,건너뜀,Пропущено,Omitido,Übersprungen,Ignorado,Dilewati,تم التخطي
 SUCCEEDED,成功,成功,Succeeded,Réussi,成功,성공,Успешно,Correcto,Erfolgreich,Concluído,Berhasil,نجح
 STOPPED,已停止,已停止,Stopped,Arrêté,停止済み,중지됨,Остановлено,Detenido,Gestoppt,Parado,Dihentikan,متوقف
 SYSTEM,系统,系統,System,Système,システム,시스템,Система,Sistema,System,Sistema,Sistem,النظام

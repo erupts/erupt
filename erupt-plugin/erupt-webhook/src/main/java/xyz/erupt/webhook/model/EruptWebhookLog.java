@@ -91,8 +91,8 @@ public class EruptWebhookLog extends BaseModel {
     private Boolean success;
 
     @EruptField(
-            views = @View(title = "Status", width = "80px"),
-            edit = @Edit(title = "Status", search = @Search)
+            views = @View(title = "Status Code", width = "80px"),
+            edit = @Edit(title = "Status Code", search = @Search)
     )
     private Integer status;
 

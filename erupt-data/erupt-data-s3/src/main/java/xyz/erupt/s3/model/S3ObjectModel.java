@@ -33,8 +33,8 @@ public abstract class S3ObjectModel {
      * {@code primaryKeyCol} and the model needs no extra configuration.
      */
     @EruptField(
-            views = @View(title = "Key"),
-            edit = @Edit(title = "Key", search = @Search(operator = QueryExpression.LIKE))
+            views = @View(title = "Object Key"),
+            edit = @Edit(title = "Object Key", search = @Search(operator = QueryExpression.LIKE))
     )
     private String id;
 

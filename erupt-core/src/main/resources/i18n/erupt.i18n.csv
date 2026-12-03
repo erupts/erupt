@@ -82,3 +82,91 @@ Spanish,西班牙语,西班牙語,Spanish,Espagnol,スペイン語,스페인어,
 Portuguese,葡萄牙语,葡萄牙語,Portuguese,Portugais,ポルトガル語,포르투갈어,Португальский,Portugués,Portugiesisch,Português,Portugis,البرتغالية
 Indonesian,印尼语,印尼語,Indonesian,Indonésien,インドネシア語,인도네시아어,Индонезийский,Indonesio,Indonesisch,Indonésio,Bahasa Indonesia,الإندونيسية
 Arabic,阿拉伯语,阿拉伯語,Arabic,Arabe,アラビア語,아랍어,Арабский,Árabe,Arabisch,Árabe,Arab,العربية
+ADD,新增,新增,Add,Ajout,追加,추가,Добавление,Alta,Hinzufügen,Adição,Tambah,إضافة
+API Domain,API 域名,API 域名,API Domain,Domaine API,APIドメイン,API 도메인,Домен API,Dominio API,API-Domain,Domínio da API,Domain API,نطاق API
+API Key,API Key,API Key,API Key,Clé API,APIキー,API 키,API-ключ,Clave API,API-Schlüssel,Chave de API,Kunci API,مفتاح API
+Active,激活,激活,Active,Actif,アクティブ,활성,Активный,Activo,Aktiv,Ativo,Aktif,نشط
+Add to Menu,添加到菜单,添加到選單,Add to Menu,Ajouter au menu,メニューに追加,메뉴에 추가,Добавить в меню,Agregar al menú,Zum Menü hinzufügen,Adicionar ao menu,Tambahkan ke Menu,إضافة إلى القائمة
+Attachment,附件,附件,Attachment,Pièce jointe,添付ファイル,첨부 파일,Вложение,Adjunto,Anhang,Anexo,Lampiran,مرفق
+Class Name,类名,類名,Class Name,Nom de classe,クラス名,클래스명,Имя класса,Nombre de clase,Klassenname,Nome da classe,Nama Kelas,اسم الفئة
+Code,编码,編碼,Code,Code,コード,코드,Код,Código,Code,Código,Kode,الرمز
+Column Name,列名,欄位名,Column Name,Nom de colonne,カラム名,컬럼 이름,Имя столбца,Nombre de columna,Spaltenname,Nome da coluna,Nama Kolom,اسم العمود
+Config,配置,配置,Config,Configuration,設定,구성,Конфигурация,Configuración,Konfiguration,Configuração,Konfigurasi,إعداد
+Content,内容,內容,Content,Contenu,内容,내용,Содержание,Contenido,Inhalt,Conteúdo,Konten,المحتوى
+Cron Expression,Cron 表达式,Cron 表達式,Cron Expression,Expression Cron,Cron式,Cron 표현식,Выражение Cron,Expresión Cron,Cron-Ausdruck,Expressão Cron,Ekspresi Cron,تعبير Cron
+DELETE,删除,刪除,Delete,Suppression,削除,삭제,Удаление,Baja,Löschen,Eliminação,Hapus,حذف
+Data Source,数据源,數據源,Data Source,Source de données,データソース,데이터 소스,Источник данных,Fuente de datos,Datenquelle,Fonte de dados,Sumber Data,مصدر البيانات
+Datasource,数据源,資料來源,Datasource,Source de données,データソース,데이터 소스,Источник данных,Origen de datos,Datenquelle,Fonte de dados,Sumber Data,مصدر البيانات
+Date,日期,日期,Date,Date,日付,날짜,Дата,Fecha,Datum,Data,Tanggal,تاريخ
+Description,描述,描述,Description,Description,説明,설명,Описание,Descripción,Beschreibung,Descrição,Deskripsi,وصف
+Dimensions,维度,維度,Dimensions,Dimensions,ディメンション,차원,Измерения,Dimensiones,Dimensionen,Dimensões,Dimensi,الأبعاد
+Disable,禁用,禁用,forbidden,interdits,無効です,사용 안 함,отключ,deshabilitar,Deaktivieren.,desactivar,dinonaktifkan,تعطيل
+Display Name,显示名称,顯示名稱,Display name,Afficher le nom,名前を表示します,이름 보이기,Назовите имя.,Mostrar el nombre,Gib mir den namen.,Nome de exibição,Nama tampilan,اعرض الاسم
+Display Order,显示顺序,顯示順序,Order,Afficher la commande,表示順序です,표시 순서,Покажи последовательность.,Mostrar el orden,Reihenfolge:,Ordem de exibição,Urutan tampilan,عرض الترتيب
+Edit Type,编辑类型,編輯類型,Edit type,Type de montage,編集タイプです,형식 편집,Редакторский тип,Tipo de edición,Art des editors,Tipo de edição,Sunting tipe,نوع التحرير
+Enable,启用,啟用,enable,Le lancement,起用します,사용 하기,открыт,activar,Einschalten.,activar,Dan online.,تشغيل
+Enabled,启用,啟用,Enabled,Activé,有効,사용,Включено,Habilitado,Aktiviert,Ativado,Aktif,مفعّل
+End Time,结束时间,結束時間,End Time,Heure de fin,終了時間,종료 시간,Время окончания,Hora de fin,Endzeit,Hora de término,Waktu selesai,وقت الانتهاء
+Error Info,错误信息,錯誤信息,Error message,Message d’erreur message,エラー情報です,오류 메시지,Ложная информация.,Mensaje de error,Falsche informationen,Mensagem de erro,Informasi salah,معلومات خاطئة
+Failed,失败,失敗,Failed,Échoué,失敗,실패,Не удалось,Fallido,Fehlgeschlagen,Falhou,Gagal,فشل
+Failure,失败,失敗,Failure,Échec,失敗,실패,Сбой,Fallo,Fehler,Falha,Gagal,فشل
+Field Management,字段管理,字段管理,Field management,Gestion des champs,フィールド管理です,필드 관리,Управление полем,Gestión de campos,Verwaltung des feldes,Gestão de campos,Bidang administrasi,إدارة الحقول
+Field Name,字段名,字段名,Field name,Nom du champ,フィールド名です,필드 이름,Имя поля.,Nombre del campo,feldnamen,Nome do campo,Nama lapangan,اسم الحقل
+Field Sort,字段排序,字段排序,Field sort,Trier par champs,フィールド並べ替えです,필드 정렬,Поле в порядке,Ordenar por campos,Feldnamen sind codiert,Ordenar por campos,Kolom diurutkan,ترتيب الحقول
+Field Type,字段类型,欄位類型,Field Type,Type de champ,フィールド型,필드 타입,Тип поля,Tipo de campo,Feldtyp,Tipo de campo,Tipe Bidang,نوع الحقل
+Generate Erupt Code,生成 Erupt 代码,生成 Erupt 代碼,Generate Erupt Code,Générer du code Erupt,Eruptコードを生成,erupt 코드 생성,Генерировать код Erupt,Generar código Erupt,Erupt-Code generieren,Gerar código Erupt,Buat kode Erupt,توليد كود Erupt
+Handler,处理器,處理器,Handler,Handler,ハンドラ,핸들러,Обработчик,Handler,Handler,Handler,Handler,المعالج
+Hidden,隐藏,隱藏,Hidden,cachée,隠します,숨기기,спрята,ocultar,Versteckt?,esconder,tersembunyi,إخفاء
+IP Whitelist,IP 白名单,IP 白名單,IP Whitelist,Liste blanche IP,IPホワイトリスト,IP 화이트리스트,Белый список IP,Lista blanca de IP,IP-Zulassungsliste,Lista branca de IP,Daftar putih IP,القائمة البيضاء لعناوين IP
+Icon,图标,圖標,Icon,Les icônes,アイコンです,아이콘,иконк,El icono,Icons.,ícones,ikon,أيقونة
+Image,图片,圖片,Image,Image,画像,이미지,Изображение,Imagen,Bild,Imagem,Gambar,صورة
+Intro,简介,簡介,intro,introduction,プロフィール,간단 한 소개,профил,perfil,Klappentext?!,introdução,profil,موجز
+Locked,锁定,鎖定,lock,verrouillage,ロックです,잠금,блокировк,cerrado,Ziel erfasst.,Fixado.,kunci,قفل
+Model,模型,模型,Model,Modèle,モデル,모델,Модель,Modelo,Modell,Modelo,Model,النموذج
+Models,模型,模型,Models,Modèles,モデル,모델,Модели,Modelos,Modelle,Modelos,Model,النماذج
+Month,月,月,Month,Mois,月,월,Месяц,Mes,Monat,Mês,Bulan,شهر
+Name,名称,名稱,Name,Nom,名前,이름,Название,Nombre,Name,Nome,Nama,الاسم
+No,否,否,No,Non,いいえ,아니요,Нет,No,Nein,Não,Tidak,لا
+Number,数字,數字,Number,Nombre,数値,숫자,Число,Número,Zahl,Número,Angka,رقم
+Off,关闭,關閉,Off,Désactivé,オフ,끄기,Выкл.,Desactivado,Aus,Desligado,Nonaktif,إيقاف
+On,开启,開啟,On,Activé,オン,켜기,Вкл.,Activado,Ein,Ligado,Aktif,تشغيل
+Operator,操作人,操作人,operator,Les opérateurs,人を操作します,오퍼레이터,Оператор.,operador,Das würde ich nie tun.,O operador,Seorang operator,المشغل
+PENDING,待处理,待處理,Pending,En attente,保留中,대기 중,Ожидание,Pendiente,Ausstehend,Pendente,Menunggu,قيد الانتظار
+Password,密码,密碼,Password,Les mots de passe,パスワードです,암호,код,La contraseña,kennwort,senha,kode,كلمة المرور
+Path,路径,路徑,Path,Chemin,パス,경로,Путь,Ruta,Pfad,Caminho,Jalur,مسار
+Pinned,置顶,置頂,Pinned,Épinglé,固定,고정됨,Закреплено,Fijado,Angeheftet,Fixado,Disematkan,مثبت
+Preview,预览,預覽,Preview,Aperçu,プレビュー,미리보기,Просмотр,Vista previa,Vorschau,Pré-visualizar,Pratinjau,معاينة
+Provider,服务商,服務商,Provider,Fournisseur,プロバイダー,제공자,Провайдер,Proveedor,Anbieter,Fornecedor,Penyedia,المزود
+Query Item,查询项,查詢項,Query item,Rechercher un article,問い合わせ項目です,조회 항목,Запрос.,Buscar un artículo,Namen für die abfrage,Item de pesquisa,Item kueri,البحث
+REJECTED,已拒绝,已拒絕,Rejected,Rejeté,拒否,거부됨,Отклонено,Rechazado,Abgelehnt,Rejeitado,Ditolak,مرفوض
+Record ID,记录 ID,記錄 ID,Record ID,ID d'enregistrement,レコード ID,레코드 ID,ID записи,ID de registro,Datensatz-ID,ID do registo,ID Data,معرف السجل
+Refresh,刷新,重新整理,Refresh,Actualiser,更新,새로 고침,Обновить,Actualizar,Aktualisieren,Atualizar,Segarkan,تحديث
+Reject,拒绝,拒絕,Reject,Refuser,拒否する,거부,Отклонять,Rechazar,Ablehnen,Rejeitar,Tolak,رفض
+Remark,备注,備註,Remark,Remarque,備考,비고,Примечание,Observación,Bemerkung,Observação,Keterangan,ملاحظة
+Request URL,请求地址,請求位址,Request URL,URL de la requête,リクエスト URL,요청 URL,URL запроса,URL de la solicitud,Anfrage-URL,URL da requisição,URL permintaan,عنوان الطلب
+Required,必填,必填,Required,Obligatoire,必須,필수,Обязательное,Obligatorio,Erforderlich,Obrigatório,Wajib,مطلوب
+SKIPPED,已跳过,已略過,Skipped,Ignoré,スキップ,건너뜀,Пропущено,Omitido,Übersprungen,Ignorado,Dilewati,تم التخطي
+Send to Menu,添加到菜单,添加到菜單,Send to Menu,Envoyer au menu,メニューに送る,메뉴에 추가,Опубликовать в меню,Enviar al menú,Zum Menü senden,Enviar para o menu,Kirim ke menu,إرسال إلى القائمة
+Skip if publishing to root directory,发布到根目录可不选,發布到根目錄可不選,Skip if publishing to root directory,Ignorer si publié à la racine,ルートに公開する場合は省略可,루트에 게시하면 생략 가능,Пропустите при публикации в корень,Omitir si se publica en la raíz,Überspringen bei Veröffentlichung im Stammverzeichnis,Ignorar se publicar na raiz,Lewati jika diterbitkan ke root,تخطَّ إذا كان النشر في الجذر
+Sort,排序,排序,Sort,Tri,並び順,정렬,Сортировка,Orden,Sortierung,Ordenação,Urutan,الترتيب
+Source,来源,來源,Source,Source,ソース,소스,Источник,Origen,Quelle,Origem,Sumber,المصدر
+Start Time,开始时间,開始時間,Start Time,Heure de début,開始時間,시작 시간,Время начала,Hora de inicio,Startzeit,Hora de início,Waktu mulai,وقت البدء
+Status,状态,狀態,Status,Statut,ステータス,상태,Статус,Estado,Status,Estado,Status,الحالة
+Success,成功,成功,Success,Succès,成功,성공,Успех,Éxito,Erfolg,Sucesso,Berhasil,نجاح
+Table Name,表名,表名,Table name,Tableau de,表名です,표 명,Час из,Tabla de,Name einer tabelle,mesa,Nama.,يحدث ذلك من
+Test Connection,测试连接,測試連接,Test Connection,Tester la connexion,接続テスト,연결 테스트,Проверить подключение,Probar conexión,Verbindung testen,Testar conexão,Uji Koneksi,اختبار الاتصال
+Text,文本,文本,Text,Texte,テキスト,텍스트,Текст,Texto,Text,Texto,Teks,النص
+Time,时间,時間,Time,Heure,時間,시간,Время,Hora,Zeit,Hora,Waktu,وقت
+Title,标题,標題,Title,Titre,タイトル,제목,Заголовок,Título,Titel,Título,Judul,العنوان
+Type,类型,類型,Type,Type,タイプ,유형,Тип,Tipo,Typ,Tipo,Tipe,النوع
+UPDATE,修改,修改,Update,Modification,更新,수정,Изменение,Modificación,Änderung,Alteração,Ubah,تعديل
+URL,地址,地址,URL,URL,URL,URL,URL,URL,URL,URL,URL,رابط URL
+User,用户,用戶,User,Les utilisateurs,ユーザーです,사용자,пользовател,El usuario,Oder benutzer.,utilizador,Pengguna.,المستعملين
+Username,用户名,使用者名稱,Username,Nom d'utilisateur,ユーザー名,사용자 이름,Имя пользователя,Usuario,Benutzername,Utilizador,Nama Pengguna,اسم المستخدم
+Value,值,值,value,valeur,値,값,значение,valore,wert,Os valores,nilai,القيمة
+Version,版本,版本,Version,Version,バージョン,버전,Версия,Versión,Version,Versão,Versi,الإصدار
+Visible,是否显示,是否顯示,Show or not,Afficher ou non,表示されますか,표시할지 여부,Показать?,Mostrar sí no,Ist es eingeschaltet?,Mostrar sim não,Apakah itu menunjukkan,هل يظهر
+Week,周,周,Week,Semaine,週,주,Неделя,Semana,Woche,Semana,Minggu,أسبوع
+YAML,YAML,YAML,YAML,YAML,YAML,YAML,YAML,YAML,YAML,YAML,YAML,YAML
+Year,年,年,Year,Année,年,년,Год,Año,Jahr,Ano,Tahun,سنة
+Yes,是,是,Yes,Oui,はい,예,Да,Sí,Ja,Sim,Ya,نعم
