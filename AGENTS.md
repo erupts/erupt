@@ -72,7 +72,9 @@ not defaults of the machine a feature happens to be written on — check a new f
   changes a type, a check constraint or an enum value list. Anything the create statement pins down
   becomes permanent for databases already in the field (see `EnumColumnIntegrator`).
 - **Mind reserved words and identifier case.** Column names such as `value` or `order` need quoting;
-  erupt enables `globally_quoted_identifiers` for that reason, so identifiers are case sensitive.
+  the templates enable `globally_quoted_identifiers` for that reason, so identifiers are case sensitive.
+  Left unset, erupt turns it on for H2 alone (`HibernateConfig.quotedIdentifiers`), which cannot start
+  unquoted; other databases keep Hibernate's default so schemas created unquoted are still found.
 - **Test against more than H2.** `erupt-test` runs on H2 in MySQL mode; a feature that touches SQL,
   metadata or DDL deserves a look at how Oracle, PostgreSQL and SQL Server would read it.
 
