@@ -104,17 +104,17 @@ public final class RemoteRequestValidator {
      * @return the error to answer, or null when the record may be forwarded
      */
     public static R<?> validateRecord(EruptBuildModel build, JsonObject record) {
-        try {
-            for (Field field : fields(build).values()) {
-                JsonElement value = record.get(field.model().getFieldName());
+        for (Field field : fields(build).values()) {
+            JsonElement value = record.get(field.model().getFieldName());
+            try {
                 basics(field, value);
                 // the declared limits, by the same code a local erupt goes through
                 EruptValueValidator.validate(field.edit(), value, Collections.emptyList(), () -> options(field.model()));
+            } catch (EruptApiErrorTip e) {
+                return e.r.under(field.model().getFieldName(), "");
             }
-            return null;
-        } catch (EruptApiErrorTip e) {
-            return e.r;
         }
+        return null;
     }
 
     // The not-null / XSS / number / length rules EruptUtil.validateEruptValue applies to a local erupt

@@ -72,7 +72,7 @@ public class EruptFormViewController {
         Erupts.powerLegal(eruptModel, powerObject -> powerObject.isAdd() || powerObject.isEdit());
         R<Void> validation = EruptUtil.validateEruptValue(eruptModel, data);
         if (!validation.isSuccess()) {
-            throw new EruptApiErrorTip(validation.getMessage(), R.PromptWay.MESSAGE);
+            throw new EruptApiErrorTip(validation);
         }
         Object model = GsonFactory.getGson().fromJson(data, eruptModel.getClazz());
         DataProxyInvoke.invoke(eruptModel, dataProxy -> {

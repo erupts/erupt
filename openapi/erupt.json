@@ -5892,6 +5892,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -5936,6 +5943,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -5980,6 +5994,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -6206,6 +6227,21 @@
           }
         }
       },
+      "RFieldError": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "format": "string",
+            "description": "A dotted path: {@code price}, {@code address.city} inside a COMBINE, {@code items.0.price} for a row\nof a MULTI_FORM / TAB_TABLE_ADD (rows count from 0); null when the message is about the whole record",
+            "type": "string"
+          },
+          "message": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          }
+        }
+      },
       "AnnotationProxyEruptFieldVoid": {
         "type": "object",
         "properties": {
@@ -6264,6 +6300,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -6689,6 +6732,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -6823,6 +6873,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -7008,6 +7065,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -7335,6 +7399,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -7470,6 +7541,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -7562,6 +7640,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },

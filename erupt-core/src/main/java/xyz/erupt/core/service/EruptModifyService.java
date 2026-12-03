@@ -29,7 +29,6 @@ import xyz.erupt.core.invoke.DataProcessorManager;
 import xyz.erupt.core.invoke.DataProxyInvoke;
 import xyz.erupt.core.invoke.EruptRemoteRouterManager;
 import xyz.erupt.core.util.EruptSpringUtil;
-import xyz.erupt.core.util.EruptValueValidator;
 import xyz.erupt.core.util.EruptUtil;
 import xyz.erupt.core.util.ReflectUtil;
 import xyz.erupt.core.util.TypeUtil;
@@ -121,11 +120,8 @@ public class EruptModifyService {
         }
         // Before validation, so a required field the scope fills is not reported missing
         eruptScopeService.bind(eruptModel, data);
-        R<Void> validation = EruptUtil.validateEruptValue(eruptModel, data);
-        if (!validation.isSuccess()) {
-            throw new EruptApiErrorTip(validation.getMessage(), R.PromptWay.MESSAGE);
-        }
-        EruptValueValidator.validate(eruptModel, data, null);
+        R<Void> validation = EruptUtil.validateEruptValue(eruptModel, data, null);
+        if (!validation.isSuccess()) throw new EruptApiErrorTip(validation);
         Object obj = this.eruptInsertDataProcess(eruptModel, data);
         eruptTreeLevelService.verify(eruptModel, obj, true);
         DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.beforeAdd(obj)));
@@ -186,11 +182,8 @@ public class EruptModifyService {
         // another field, and DataProxy#validate against a complete entity
         JsonObject merged = GsonFactory.getGson().toJsonTree(old).getAsJsonObject();
         merged.add(fieldName, value);
-        R<Void> validation = EruptUtil.validateEruptValue(eruptModel, merged);
-        EruptValueValidator.validate(eruptModel, merged, old);
-        if (!validation.isSuccess()) {
-            throw new EruptApiErrorTip(validation.getMessage(), R.PromptWay.MESSAGE);
-        }
+        R<Void> validation = EruptUtil.validateEruptValue(eruptModel, merged, old);
+        if (!validation.isSuccess()) throw new EruptApiErrorTip(validation);
         Object realOld = eruptModel.getClazz().getDeclaredConstructor().newInstance();
         // reflective copy: runtime-generated carrier classes (erupt-designer) have no accessors
         EruptUtil.copyEruptFields(eruptModel, old, realOld);
@@ -253,17 +246,18 @@ public class EruptModifyService {
             return;
         }
         eruptScopeService.bind(eruptModel, data);
-        R<Void> validation = EruptUtil.validateEruptValue(eruptModel, data);
-        if (!validation.isSuccess()) {
-            throw new EruptApiErrorTip(validation.getMessage(), R.PromptWay.MESSAGE);
-        }
+        String id = data.get(eruptModel.getErupt().primaryKeyCol()).getAsString();
         if (verifyIdPermissions) {
-            eruptService.verifyIdPermissions(eruptModel, data.get(eruptModel.getErupt().primaryKeyCol()).getAsString());
+            eruptService.verifyIdPermissions(eruptModel, id);
         }
+        // the stored record first: the limits pass a value it already holds, and every refusal is reported at once
+        Field pkField = ReflectUtil.findClassField(eruptModel.getClazz(), eruptModel.getErupt().primaryKeyCol());
+        Object old = DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz())
+                .findDataById(eruptModel, TypeUtil.typeStrConvertObject(id, pkField.getType()));
+        R<Void> validation = EruptUtil.validateEruptValue(eruptModel, data, old);
+        if (!validation.isSuccess()) throw new EruptApiErrorTip(validation);
         Object o = GsonFactory.getGson().fromJson(data.toString(), eruptModel.getClazz());
         EruptUtil.clearObjectDefaultValueByJson(o, data);
-        Object old = DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).findDataById(eruptModel, ReflectUtil.findClassField(eruptModel.getClazz(), eruptModel.getErupt().primaryKeyCol()).get(o));
-        EruptValueValidator.validate(eruptModel, data, old);
         Object realOld = eruptModel.getClazz().getDeclaredConstructor().newInstance();
         BeanUtils.copyProperties(old, realOld);
         String oldData;
