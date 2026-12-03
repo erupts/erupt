@@ -25,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * A refused save names the fields it is about, so the edit form can mark them: a top-level field by
- * its name, a nested one by a dotted path through COMBINE and sub-table rows. Every refused field is
- * reported at once, in form order; DataProxy#validate runs only once the fields pass.
+ * its name, a COMBINE's inner field by a dotted path, a sub-table by itself with its first refused row. Every field a step refuses
+ * is reported at once, in form order: the field rules, then the declared limits, then DataProxy#validate.
  */
 @Transactional
 class FieldErrorTest extends EruptApplicationTests {
@@ -86,7 +86,7 @@ class FieldErrorTest extends EruptApplicationTests {
         items.add(named);
         items.add(new JsonObject());
         data.add("items", items);
-        assertEquals("items.1.name", field(MultiFormModel.class, data));
+        assertEquals("items", field(MultiFormModel.class, data));
     }
 
     @Test
@@ -95,7 +95,7 @@ class FieldErrorTest extends EruptApplicationTests {
         JsonArray children = new JsonArray();
         children.add(new JsonObject());
         data.add("children", children);
-        assertEquals("children.0.name", refusedField(TabTableAddModel.class, data));
+        assertEquals("children", refusedField(TabTableAddModel.class, data));
     }
 
     @Test
@@ -124,22 +124,25 @@ class FieldErrorTest extends EruptApplicationTests {
     }
 
     @Test
-    void everyRefusedFieldAtOnceInFormOrder() {
-        // a declared limit (description length) is reported alongside a field rule (name required)
+    void fieldRulesBeforeDeclaredLimits() {
+        // a field rule (name required) is reported first; a declared limit (description length) once the rules pass
         JsonObject data = new JsonObject();
         data.addProperty("description", "d".repeat(501));
-        assertEquals(List.of("name", "description"), refusedFields(InputModel.class, data));
+        assertEquals(List.of("name"), refusedFields(InputModel.class, data));
+        data.addProperty("name", "n");
+        assertEquals(List.of("description"), refusedFields(InputModel.class, data));
     }
 
     @Test
-    void everyRefusedRow() {
+    void aSubTableOnceWithItsFirstRefusedRow() {
         JsonObject multi = new JsonObject();
         JsonArray items = new JsonArray();
         items.add(new JsonObject());
         items.add(new JsonObject());
         multi.add("items", items);
         R<Void> result = EruptUtil.validateEruptValue(model(MultiFormModel.class), multi);
-        assertEquals(List.of("title", "items.0.name", "items.1.name"), result.fieldErrors().stream().map(R.FieldError::getField).toList());
+        assertEquals(List.of("title", "items"), result.fieldErrors().stream().map(R.FieldError::getField).toList());
+        assertTrue(result.getErrors().get(1).getMessage().contains("#1"), "the message names the row");
         assertEquals(result.getErrors().get(0).getMessage(), result.getMessage(), "the prompt shows the first error");
 
         JsonObject table = new JsonObject();
@@ -147,7 +150,7 @@ class FieldErrorTest extends EruptApplicationTests {
         children.add(new JsonObject());
         children.add(new JsonObject());
         table.add("children", children);
-        assertEquals(List.of("children.0.name", "children.1.name"), refusedFields(TabTableAddModel.class, table));
+        assertEquals(List.of("children"), refusedFields(TabTableAddModel.class, table));
     }
 
     @Test

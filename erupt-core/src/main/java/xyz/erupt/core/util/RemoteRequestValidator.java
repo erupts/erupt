@@ -111,7 +111,7 @@ public final class RemoteRequestValidator {
                 // the declared limits, by the same code a local erupt goes through
                 EruptValueValidator.validate(field.edit(), value, Collections.emptyList(), () -> options(field.model()));
             } catch (EruptApiErrorTip e) {
-                return e.r.under(field.model().getFieldName(), "");
+                return e.r.under(field.model().getFieldName());
             }
         }
         return null;

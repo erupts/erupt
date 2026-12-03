@@ -1,5 +1,7 @@
 package xyz.erupt.excel.controller;
 
+import xyz.erupt.core.exception.EruptApiErrorTip;
+import xyz.erupt.core.util.EruptValueValidator;
 import com.google.gson.JsonObject;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -49,7 +51,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * Import and export
@@ -178,11 +179,14 @@ public class EruptExcelController {
             int row = 1;
             for (JsonObject data : list) {
                 row++;
-                R<Void> validation = EruptUtil.validateEruptValue(eruptModel, data, null);
+                R<Void> validation = EruptUtil.validateEruptValue(eruptModel, data);
                 if (!validation.isSuccess()) {
-                    // every refused cell of the row, so one import round fixes them all
-                    String errors = validation.fieldErrors().stream().map(R.FieldError::getMessage).collect(Collectors.joining("; "));
-                    throw new EruptWebApiRuntimeException(String.format(I18nTranslate.$translate("excel.row_error"), row, errors));
+                    throw new EruptWebApiRuntimeException(String.format(I18nTranslate.$translate("excel.row_error"), row, validation.getMessage()));
+                }
+                try {
+                    EruptValueValidator.validate(eruptModel, data, null);
+                } catch (EruptApiErrorTip e) {
+                    throw new EruptWebApiRuntimeException(String.format(I18nTranslate.$translate("excel.row_error"), row, e.getMessage()));
                 }
                 eruptDataList.add(eruptModifyService.eruptInsertDataProcess(eruptModel, data));
             }
