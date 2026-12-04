@@ -354,49 +354,20 @@ public class EruptUtil {
     /**
      * The field rules of a submitted record: not null, format, number, length, XSS, and those of the forms it
      * nests (COMBINE, MULTI_FORM rows). Every refused field is reported at once, one error per field in form
-     * order; an XSS hit stops at once. {@code DataProxy#validate} runs only on a record whose fields all
+     * order, a COMBINE's inner field by its path and a MULTI_FORM by its first refused row; an XSS hit stops at once. {@code DataProxy#validate} runs only on a record whose fields all
      * passed, as a cross-field rule reads the others, and reports one error.
      */
     public static R<Void> validateEruptValue(EruptModel eruptModel, JsonObject jsonObject) {
-        return validateEruptValue(eruptModel, jsonObject, false, null);
-    }
-
-    /**
-     * {@link #validateEruptValue(EruptModel, JsonObject)} plus the limits {@link EruptValueValidator} enforces
-     * (options, ranges, dates, sub-table rows), reported together with the field rules.
-     *
-     * @param old the stored record on an edit, null on an add
-     */
-    public static R<Void> validateEruptValue(EruptModel eruptModel, JsonObject jsonObject, Object old) {
-        return validateEruptValue(eruptModel, jsonObject, true, old);
-    }
-
-    private static R<Void> validateEruptValue(EruptModel eruptModel, JsonObject jsonObject, boolean limits, Object old) {
-        Map<String, List<R.FieldError>> refused = new LinkedHashMap<>();
+        List<R.FieldError> errors = new ArrayList<>();
         for (EruptFieldModel field : eruptModel.getEruptFieldModels()) {
             R<Void> result = validateEruptField(eruptModel, field, jsonObject);
             if (result.isSuccess()) continue;
             // a nested form already named its own fields: their paths are prefixed with the one holding that form
-            R<Void> under = result.under(field.getFieldName(), "");
+            R<Void> under = result.under(field.getFieldName());
             if (result.getPromptWay() == R.PromptWay.DIALOG) return under;
-            refused.put(field.getFieldName(), under.getErrors());
+            errors.addAll(under.getErrors());
         }
-        if (limits) {
-            try {
-                // fields the rules above refused are left out: a value of the wrong shape cannot be checked further
-                refused.putAll(EruptValueValidator.collect(eruptModel, jsonObject, old, refused.keySet()));
-            } catch (EruptApiErrorTip e) {
-                @SuppressWarnings("unchecked") R<Void> r = (R<Void>) e.r;
-                return r;
-            }
-        }
-        if (!refused.isEmpty()) {
-            List<R.FieldError> errors = new ArrayList<>();
-            for (EruptFieldModel field : eruptModel.getEruptFieldModels()) {
-                errors.addAll(refused.getOrDefault(field.getFieldName(), List.of()));
-            }
-            return R.error(errors);
-        }
+        if (!errors.isEmpty()) return R.error(errors);
         try {
             DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.validate(GsonFactory.getGson().fromJson(jsonObject.toString(), eruptModel.getClazz()))));
         } catch (EruptFieldException e) {
@@ -441,15 +412,12 @@ public class EruptUtil {
                 EruptModel subEruptModel = EruptCoreService.getErupt(field.getFieldReturnName());
                 if (null != subEruptModel) {
                     JsonArray array = value.getAsJsonArray();
-                    List<R.FieldError> rows = new ArrayList<>();
                     for (int i = 0; i < array.size(); i++) {
                         R<Void> nested = validateEruptValue(subEruptModel, array.get(i).getAsJsonObject());
-                        if (nested.isSuccess()) continue;
-                        R<Void> row = nested.under(String.valueOf(i), edit.title() + " #" + (i + 1) + ": ");
-                        if (nested.getPromptWay() == R.PromptWay.DIALOG) return row;
-                        rows.addAll(row.getErrors());
+                        if (!nested.isSuccess()) {
+                            return R.error(edit.title() + " #" + (i + 1) + ": " + nested.getMessage());
+                        }
                     }
-                    if (!rows.isEmpty()) return R.error(rows);
                 }
             }
             if (!AnnotationConst.EMPTY_STR.equals(edit.dynamic().condition())) {

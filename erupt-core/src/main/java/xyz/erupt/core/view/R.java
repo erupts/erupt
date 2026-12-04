@@ -53,11 +53,11 @@ public class R<T> implements Serializable {
     }
 
     /**
-     * This result seen from the form holding the one it was raised in: every path gains that form's field (and
-     * row) in front, every message the prefix naming the row; status and prompt way are kept.
+     * This result seen from the form holding the one it was raised in: every path gains that form's field in
+     * front; status and prompt way are kept.
      */
-    public R<T> under(String path, String messagePrefix) {
-        R<T> r = error(fieldErrors().stream().map(e -> e.under(path, messagePrefix)).toList());
+    public R<T> under(String path) {
+        R<T> r = error(fieldErrors().stream().map(e -> e.under(path)).toList());
         r.setPromptWay(promptWay);
         return r;
     }
@@ -144,19 +144,18 @@ public class R<T> implements Serializable {
     public static class FieldError implements Serializable {
 
         /**
-         * A dotted path: {@code price}, {@code address.city} inside a COMBINE, {@code items.0.price} for a row
-         * of a MULTI_FORM / TAB_TABLE_ADD (rows count from 0); null when the message is about the whole record
+         * The field name, a dotted path into a COMBINE ({@code address.city}); a MULTI_FORM / TAB_TABLE_ADD is
+         * named itself, its message naming the row. Null when the message is about the whole record
          */
         private String field;
 
         private String message;
 
         /**
-         * This error seen from the form holding the one it was raised in: the path gains that form's field
-         * (and row) in front, the message an optional prefix naming the row.
+         * This error seen from the form holding the one it was raised in: the path gains that form's field in front
          */
-        public FieldError under(String path, String messagePrefix) {
-            return new FieldError(null == field ? path : path + "." + field, messagePrefix + message);
+        public FieldError under(String path) {
+            return new FieldError(null == field ? path : path + "." + field, message);
         }
 
     }

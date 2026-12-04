@@ -6232,7 +6232,7 @@
         "properties": {
           "field": {
             "format": "string",
-            "description": "A dotted path: {@code price}, {@code address.city} inside a COMBINE, {@code items.0.price} for a row\nof a MULTI_FORM / TAB_TABLE_ADD (rows count from 0); null when the message is about the whole record",
+            "description": "The field name, a dotted path into a COMBINE ({@code address.city}); a MULTI_FORM / TAB_TABLE_ADD is\nnamed itself, its message naming the row. Null when the message is about the whole record",
             "type": "string"
           },
           "message": {
