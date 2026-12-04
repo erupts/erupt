@@ -81,6 +81,10 @@
       "description": "Gantt view"
     },
     {
+      "name": "Saved views",
+      "description": "Saved views"
+    },
+    {
       "name": "Template pages",
       "description": "Template pages"
     },
@@ -4990,6 +4994,262 @@
         ]
       }
     },
+    "/erupt-api/table-view/{erupt}": {
+      "post": {
+        "summary": "Save a new view.",
+        "deprecated": false,
+        "tags": [
+          "Saved views"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TableViewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RTableViewVo"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "add",
+        "parameters": [
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "path",
+            "description": "Model name",
+            "required": true,
+            "name": "erupt"
+          }
+        ],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      },
+      "get": {
+        "summary": "Saved views of a model: the shared ones, then the current user's private ones.",
+        "deprecated": false,
+        "tags": [
+          "Saved views"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RListTableViewVo"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "list",
+        "parameters": [
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "path",
+            "description": "Model name",
+            "required": true,
+            "name": "erupt"
+          }
+        ],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      }
+    },
+    "/erupt-api/table-view/{erupt}/{id}": {
+      "delete": {
+        "summary": "Delete a view; its creator or a super admin only.",
+        "deprecated": false,
+        "tags": [
+          "Saved views"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "delete",
+        "parameters": [
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "path",
+            "description": "Model name",
+            "required": true,
+            "name": "erupt"
+          },
+          {
+            "schema": {
+              "format": "int64",
+              "type": "number"
+            },
+            "in": "path",
+            "description": "   View id",
+            "required": true,
+            "example": 0,
+            "name": "id"
+          }
+        ],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Save over, rename or share a view; its creator or a super admin only.",
+        "deprecated": false,
+        "tags": [
+          "Saved views"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TableViewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RTableViewVo"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "update",
+        "parameters": [
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "path",
+            "description": "Model name",
+            "required": true,
+            "name": "erupt"
+          },
+          {
+            "schema": {
+              "format": "int64",
+              "type": "number"
+            },
+            "in": "path",
+            "description": "   View id",
+            "required": true,
+            "example": 0,
+            "name": "id"
+          }
+        ],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      }
+    },
     "/erupt-api/tpl/**": {
       "get": {
         "summary": "Render a template page.",
@@ -5817,6 +6077,49 @@
           }
         }
       },
+      "TableViewVo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "format": "int64",
+            "description": "No comments found.",
+            "type": "number",
+            "example": 0
+          },
+          "name": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "shared": {
+            "format": "boolean",
+            "description": "No comments found.",
+            "type": "boolean",
+            "example": true
+          },
+          "config": {
+            "description": "No comments found.(object)",
+            "type": "object"
+          },
+          "owner": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "mine": {
+            "format": "boolean",
+            "description": "No comments found.",
+            "type": "boolean",
+            "example": true
+          },
+          "editable": {
+            "format": "boolean",
+            "description": "No comments found.",
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
       "EruptButtonVo": {
         "type": "object",
         "properties": {
@@ -6375,6 +6678,60 @@
           }
         }
       },
+      "RListTableViewVo": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Payload",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TableViewVo"
+            }
+          },
+          "message": {
+            "format": "string",
+            "description": "Message to show the user",
+            "type": "string"
+          },
+          "success": {
+            "format": "boolean",
+            "description": "Whether the call succeeded",
+            "type": "boolean",
+            "example": true
+          },
+          "status": {
+            "format": "enum",
+            "description": "SUCCESS, ERROR, INFO or WARNING<br/>[Enum: SUCCESS, ERROR, INFO, WARNING]",
+            "type": "string",
+            "enum": [
+              "SUCCESS",
+              "ERROR",
+              "INFO",
+              "WARNING"
+            ],
+            "example": "SUCCESS"
+          },
+          "promptWay": {
+            "format": "enum",
+            "description": "How the frontend shows the message: DIALOG, MESSAGE, NOTIFY or NONE<br/>[Enum: DIALOG, MESSAGE, NOTIFY, NONE]",
+            "type": "string",
+            "enum": [
+              "DIALOG",
+              "MESSAGE",
+              "NOTIFY",
+              "NONE"
+            ],
+            "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
+          }
+        }
+      },
       "defaultPrimitive": {
         "type": "object",
         "properties": {
@@ -6621,6 +6978,26 @@
             "format": "string",
             "description": "Current password, required when removing a binding",
             "type": "string"
+          }
+        }
+      },
+      "TableViewInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "shared": {
+            "format": "boolean",
+            "description": "No comments found.",
+            "type": "boolean",
+            "example": true
+          },
+          "config": {
+            "description": "No comments found.(object)",
+            "type": "object"
           }
         }
       },
@@ -7677,6 +8054,57 @@
             "example": "success"
           }
         }
+      },
+      "RTableViewVo": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Payload(object)",
+            "$ref": "#/components/schemas/TableViewVo"
+          },
+          "message": {
+            "format": "string",
+            "description": "Message to show the user",
+            "type": "string"
+          },
+          "success": {
+            "format": "boolean",
+            "description": "Whether the call succeeded",
+            "type": "boolean",
+            "example": true
+          },
+          "status": {
+            "format": "enum",
+            "description": "SUCCESS, ERROR, INFO or WARNING<br/>[Enum: SUCCESS, ERROR, INFO, WARNING]",
+            "type": "string",
+            "enum": [
+              "SUCCESS",
+              "ERROR",
+              "INFO",
+              "WARNING"
+            ],
+            "example": "SUCCESS"
+          },
+          "promptWay": {
+            "format": "enum",
+            "description": "How the frontend shows the message: DIALOG, MESSAGE, NOTIFY or NONE<br/>[Enum: DIALOG, MESSAGE, NOTIFY, NONE]",
+            "type": "string",
+            "enum": [
+              "DIALOG",
+              "MESSAGE",
+              "NOTIFY",
+              "NONE"
+            ],
+            "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -7732,7 +8160,8 @@
       "tags": [
         "Board view",
         "Calendar view",
-        "Gantt view"
+        "Gantt view",
+        "Saved views"
       ]
     },
     {

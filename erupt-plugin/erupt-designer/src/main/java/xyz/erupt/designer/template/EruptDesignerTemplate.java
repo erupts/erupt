@@ -18,7 +18,7 @@ import java.util.Set;
  * Annotation template for the form designer.
  * <p>
  * Provides raw annotation instances which are proxied at runtime with designer json values
- * (see {@link xyz.erupt.designer.proxy.JsonAnnotationProxy}). Annotation array members that the
+ * (see {@link xyz.erupt.core.proxy.JsonAnnotationProxy}). Annotation array members that the
  * designer can fill (views / vl) declare one prototype element to proxy from.
  *
  * @author YuePeng

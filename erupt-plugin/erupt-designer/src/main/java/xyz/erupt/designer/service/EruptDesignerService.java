@@ -25,7 +25,7 @@ import xyz.erupt.core.view.EruptFieldModel;
 import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.designer.model.DesignerEntity;
 import xyz.erupt.designer.pojo.DesignerForm;
-import xyz.erupt.designer.proxy.JsonAnnotationProxy;
+import xyz.erupt.core.proxy.JsonAnnotationProxy;
 import xyz.erupt.designer.store.DesignerStore;
 import xyz.erupt.designer.template.EruptDesignerTemplate;
 import xyz.erupt.jpa.dao.EruptDao;
