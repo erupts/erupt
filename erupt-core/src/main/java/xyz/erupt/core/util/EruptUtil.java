@@ -514,6 +514,36 @@ public class EruptUtil {
         return TypeUtil.typeStrConvertObject(id, primaryField.getType());
     }
 
+    /**
+     * The rows a sub-table is left with: a submitted row that is already stored (same primary key)
+     * is written onto the stored row, which stays in the collection, instead of taking its place.
+     * A submitted row is a bare copy; left in the collection of a loaded entity it fails the next
+     * flush ("detached entity passed to persist"), which any query a DataProxy runs before the
+     * save sets off, and it would drop whatever the row holds beyond its form.
+     */
+    @SneakyThrows
+    private static List<Object> keepStoredRows(EruptFieldModel fieldModel, Collection<Object> stored, Collection<?> submitted) {
+        // nothing submitted for the sub-table: its rows stay
+        if (null == submitted) return new ArrayList<>(stored);
+        List<Object> rows = new ArrayList<>(submitted);
+        EruptModel rowModel = EruptCoreService.getErupt(fieldModel.getFieldReturnName());
+        if (stored.isEmpty() || null == rowModel) return rows;
+        Field pk = ReflectUtil.findClassField(rowModel.getClazz(), rowModel.getErupt().primaryKeyCol());
+        if (null == pk) return rows;
+        pk.setAccessible(true);
+        Map<Object, Object> storedByPk = new HashMap<>();
+        for (Object row : stored) Optional.ofNullable(pk.get(row)).ifPresent(id -> storedByPk.put(id, row));
+        rows.replaceAll(row -> {
+            try {
+                Object kept = null == pk.get(row) ? null : storedByPk.get(pk.get(row));
+                return null == kept ? row : dataTarget(rowModel, row, kept, SceneEnum.EDIT);
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        return rows;
+    }
+
     // Copy the non-empty data source of object A to object B
     public static Object dataTarget(EruptModel eruptModel, Object data, Object target, SceneEnum sceneEnum) {
         for (EruptFieldModel fieldModel : eruptModel.getEruptFieldModels()) {
@@ -549,8 +579,9 @@ public class EruptUtil {
                         if (null == s) {
                             f.set(target, f.get(data));
                         } else {
+                            List<Object> rows = keepStoredRows(fieldModel, s, (Collection<?>) f.get(data));
                             s.clear();
-                            s.addAll((Collection<?>) f.get(data));
+                            s.addAll(rows);
                             f.set(target, s);
                         }
                     } else {
