@@ -1,4 +1,4 @@
-package xyz.erupt.designer.proxy;
+package xyz.erupt.core.proxy;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;

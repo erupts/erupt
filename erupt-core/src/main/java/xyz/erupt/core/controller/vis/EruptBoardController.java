@@ -15,6 +15,8 @@ import xyz.erupt.core.constant.EruptRestPath;
 import xyz.erupt.core.invoke.DataProcessorManager;
 import xyz.erupt.core.invoke.DataProxyInvoke;
 import xyz.erupt.core.service.EruptCoreService;
+import xyz.erupt.core.service.EruptService;
+import xyz.erupt.core.service.EruptVisService;
 import xyz.erupt.core.util.Erupts;
 import xyz.erupt.core.util.ReflectUtil;
 import xyz.erupt.core.view.EruptFieldModel;
@@ -38,6 +40,10 @@ import java.lang.reflect.Field;
 @RequiredArgsConstructor
 public class EruptBoardController {
 
+    private final EruptVisService eruptVisService;
+
+    private final EruptService eruptService;
+
     /**
      * Move a card to another column or swimlane.
      *
@@ -54,20 +60,18 @@ public class EruptBoardController {
     public R<Void> updateGroup(@PathVariable("erupt") String erupt, @RequestBody VisBoardGroupCommand command) {
         EruptModel eruptModel = EruptCoreService.getErupt(erupt);
         Erupts.powerLegal(eruptModel, PowerObject::isEdit);
-        for (Vis vis : eruptModel.getErupt().vis()) {
-            if (vis.code().equals(command.getVisCode())) {
-                Object obj = DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).findDataById(eruptModel, command.getPk());
-                this.assign(eruptModel, obj, vis.boardView().groupField(), command.getGroupValue());
-                // a card dropped into another swimlane changes the second grouping as well
-                if (command.isSwimlaneChanged() && !vis.boardView().swimlaneField().isEmpty()) {
-                    this.assign(eruptModel, obj, vis.boardView().swimlaneField(), command.getSwimlaneValue());
-                }
-                DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.beforeUpdate(obj)));
-                DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).editData(eruptModel, obj);
-                DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.afterUpdate(obj)));
-                break;
-            }
+        Vis vis = eruptVisService.find(eruptModel, command.getVisCode()).orElse(null);
+        if (null == vis || vis.type() != Vis.Type.BOARD) return R.ok();
+        eruptService.verifyIdPermissions(eruptModel, String.valueOf(command.getPk()));
+        Object obj = DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).findDataById(eruptModel, command.getPk());
+        this.assign(eruptModel, obj, vis.boardView().groupField(), command.getGroupValue());
+        // a card dropped into another swimlane changes the second grouping as well
+        if (command.isSwimlaneChanged() && !vis.boardView().swimlaneField().isEmpty()) {
+            this.assign(eruptModel, obj, vis.boardView().swimlaneField(), command.getSwimlaneValue());
         }
+        DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.beforeUpdate(obj)));
+        DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).editData(eruptModel, obj);
+        DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.afterUpdate(obj)));
         return R.ok();
     }
 

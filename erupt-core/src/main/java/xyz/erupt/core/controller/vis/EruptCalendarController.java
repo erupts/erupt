@@ -14,6 +14,8 @@ import xyz.erupt.core.constant.EruptRestPath;
 import xyz.erupt.core.invoke.DataProcessorManager;
 import xyz.erupt.core.invoke.DataProxyInvoke;
 import xyz.erupt.core.service.EruptCoreService;
+import xyz.erupt.core.service.EruptService;
+import xyz.erupt.core.service.EruptVisService;
 import xyz.erupt.core.util.DateUtil;
 import xyz.erupt.core.util.Erupts;
 import xyz.erupt.core.util.ReflectUtil;
@@ -37,6 +39,10 @@ import java.lang.reflect.Field;
 @RequiredArgsConstructor
 public class EruptCalendarController {
 
+    private final EruptVisService eruptVisService;
+
+    private final EruptService eruptService;
+
     /**
      * Move an event to another date.
      *
@@ -53,22 +59,20 @@ public class EruptCalendarController {
     public R<Void> updateDate(@PathVariable("erupt") String erupt, @RequestBody VisCalendarDateCommand command) {
         EruptModel eruptModel = EruptCoreService.getErupt(erupt);
         Erupts.powerLegal(eruptModel, PowerObject::isEdit);
-        for (Vis vis : eruptModel.getErupt().vis()) {
-            if (vis.code().equals(command.getVisCode())) {
-                Object obj = DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).findDataById(eruptModel, command.getPk());
-                Field dateField = ReflectUtil.findClassField(obj.getClass(), vis.calendarView().dateField());
-                dateField.set(obj, DateUtil.getDate(dateField.getType(), command.getDate()));
-                String endDateField = vis.calendarView().endDateField();
-                if (!endDateField.isEmpty() && command.getEndDate() != null) {
-                    Field endField = ReflectUtil.findClassField(obj.getClass(), endDateField);
-                    endField.set(obj, DateUtil.getDate(endField.getType(), command.getEndDate()));
-                }
-                DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.beforeUpdate(obj)));
-                DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).editData(eruptModel, obj);
-                DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.afterUpdate(obj)));
-                break;
-            }
+        Vis vis = eruptVisService.find(eruptModel, command.getVisCode()).orElse(null);
+        if (null == vis || vis.type() != Vis.Type.CALENDAR) return R.ok();
+        eruptService.verifyIdPermissions(eruptModel, String.valueOf(command.getPk()));
+        Object obj = DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).findDataById(eruptModel, command.getPk());
+        Field dateField = ReflectUtil.findClassField(obj.getClass(), vis.calendarView().dateField());
+        dateField.set(obj, DateUtil.getDate(dateField.getType(), command.getDate()));
+        String endDateField = vis.calendarView().endDateField();
+        if (!endDateField.isEmpty() && command.getEndDate() != null) {
+            Field endField = ReflectUtil.findClassField(obj.getClass(), endDateField);
+            endField.set(obj, DateUtil.getDate(endField.getType(), command.getEndDate()));
         }
+        DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.beforeUpdate(obj)));
+        DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).editData(eruptModel, obj);
+        DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.afterUpdate(obj)));
         return R.ok();
     }
 
