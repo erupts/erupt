@@ -1,5 +1,7 @@
 package xyz.erupt.test.upms;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,12 +15,14 @@ import xyz.erupt.annotation.query.Sort;
 import xyz.erupt.core.config.GsonFactory;
 import xyz.erupt.core.context.MetaContext;
 import xyz.erupt.core.context.MetaUser;
+import xyz.erupt.core.exception.EruptApiErrorTip;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
 import xyz.erupt.jpa.model.BaseModel;
 import xyz.erupt.core.module.MetaUserinfo;
 import xyz.erupt.core.query.Column;
 import xyz.erupt.core.query.EruptQuery;
 import xyz.erupt.core.service.EruptCoreService;
+import xyz.erupt.core.service.EruptModifyService;
 import xyz.erupt.core.service.EruptService;
 import xyz.erupt.core.service.PreEruptDataService;
 import xyz.erupt.core.view.EruptModel;
@@ -61,6 +65,9 @@ class RowPowerTest extends EruptApplicationTests {
 
     @Resource
     private EruptService eruptService;
+
+    @Resource
+    private EruptModifyService eruptModifyService;
 
     @Resource
     private PreEruptDataService preEruptDataService;
@@ -154,6 +161,36 @@ class RowPowerTest extends EruptApplicationTests {
                 List.of(String.valueOf(clerkRow), String.valueOf(bossRow))), "one row out of reach refuses the batch");
     }
 
+    // ---------- a rule on what is written ----------
+
+    @Test
+    void aRowIsNeitherAddedBeyondTheReachNorMovedOutOfIt() {
+        this.as(clerk, rule(ERUPT, Scope.SELF, OWNER));
+        EruptModel model = EruptCoreService.getErupt(ERUPT);
+        Object mine = transactionTemplate.execute(tx -> eruptModifyService.insertEruptData(model, this.written(null, "mine", clerk)));
+        created.push(eruptDao.find(RowPowerModel.class, mine));
+        long rows = this.rows();
+        assertThrows(EruptApiErrorTip.class, () -> transactionTemplate.executeWithoutResult(tx ->
+                eruptModifyService.insertEruptData(model, this.written(null, "not mine", boss))), "a row for somebody else");
+        assertEquals(rows, this.rows(), "the refused row is not kept");
+        assertThrows(EruptApiErrorTip.class, () -> transactionTemplate.executeWithoutResult(tx ->
+                eruptModifyService.updateEruptData(model, this.written(clerkRow, "clerk", boss))), "one's row handed to somebody else");
+        assertEquals(clerk.getId(), eruptDao.find(RowPowerModel.class, clerkRow).getOwner().getId(), "the refused change is not kept");
+        assertDoesNotThrow(() -> transactionTemplate.executeWithoutResult(tx ->
+                eruptModifyService.updateEruptData(model, this.written(clerkRow, "renamed", clerk))));
+        // the approver's session applies an approved edit, whose requester was checked already
+        assertDoesNotThrow(() -> transactionTemplate.executeWithoutResult(tx ->
+                eruptModifyService.updateEruptData(model, this.written(clerkRow, "clerk", clerk), false)));
+    }
+
+    @Test
+    void aWriteIsFreeWithoutARule() {
+        this.as(clerk);
+        Object row = transactionTemplate.execute(tx -> eruptModifyService.insertEruptData(EruptCoreService.getErupt(ERUPT), this.written(null, "anyone's", boss)));
+        created.push(eruptDao.find(RowPowerModel.class, row));
+        assertNotNull(row);
+    }
+
     @Test
     void theOrganizationByTheOwnersOrByTheRowsOwn() {
         this.as(boss, rule(ERUPT, Scope.ORG, OWNER));
@@ -239,6 +276,20 @@ class RowPowerTest extends EruptApplicationTests {
         Set<Long> mine = ERUPT.equals(erupt) ? Set.of(bossRow, clerkRow, outsiderRow) : Set.of(bossNote, clerkNote);
         return eruptService.getEruptData(EruptCoreService.getErupt(erupt), query, null).getList().stream()
                 .filter(it -> mine.contains(((Number) it.get("id")).longValue())).map(it -> String.valueOf(it.get(NAME))).toList();
+    }
+
+    // a row as a form submits it
+    private JsonObject written(Long id, String name, EruptUser owner) {
+        JsonObject row = new JsonObject(), ownedBy = new JsonObject();
+        if (null != id) row.add("id", new JsonPrimitive(id));
+        row.addProperty(NAME, name);
+        ownedBy.addProperty("id", owner.getId());
+        row.add(OWNER, ownedBy);
+        return row;
+    }
+
+    private long rows() {
+        return eruptDao.getEntityManager().createQuery("select count(*) from " + ERUPT, Long.class).getSingleResult();
     }
 
     // the names a reference to the model offers

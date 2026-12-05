@@ -17,8 +17,10 @@ import xyz.erupt.annotation.query.Condition;
 import xyz.erupt.annotation.sub_erupt.*;
 import xyz.erupt.core.constant.EruptConst;
 import xyz.erupt.core.constant.EruptReqHeader;
+import xyz.erupt.core.exception.EruptApiErrorTip;
 import xyz.erupt.core.exception.EruptNoLegalPowerException;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
+import xyz.erupt.core.i18n.I18nTranslate;
 import xyz.erupt.core.invoke.DataProcessorManager;
 import xyz.erupt.core.invoke.DataProxyInvoke;
 import xyz.erupt.core.invoke.RowPowerInvoke;
@@ -263,6 +265,21 @@ public class EruptService {
      */
     public void verifyIdPermissions(EruptModel eruptModel, String id) {
         this.verifyIdPermissions(eruptModel, Collections.singletonList(id));
+    }
+
+    /**
+     * A row just written has to be one the user's row permissions reach: one may neither add a
+     * row beyond one's own reach nor move one out of it. Called inside the write's transaction,
+     * which the refusal rolls back.
+     */
+    public void verifyRowWritten(EruptModel eruptModel, Object pk) {
+        List<String> rowPower = RowPowerInvoke.conditions(eruptModel);
+        if (rowPower.isEmpty()) return;
+        List<Condition> conditions = List.of(new Condition(eruptModel.getErupt().primaryKeyCol(), pk, QueryExpression.EQ));
+        if (DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).count(eruptModel,
+                EruptQuery.builder().conditions(conditions).conditionStrings(rowPower).build()) < 1) {
+            throw new EruptApiErrorTip(I18nTranslate.$translate("erupt.row_out_of_reach"));
+        }
     }
 
     /**
