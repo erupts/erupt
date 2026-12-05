@@ -103,16 +103,10 @@ public class EruptSessionService {
         }
     }
 
+    // null when the key is gone, from either store
     public <T> T get(String key, Type type) {
-        if (eruptProp.isRedisSession()) {
-            if (null == this.get(key)) {
-                return null;
-            } else {
-                return gson.fromJson(this.get(key).toString(), type);
-            }
-        } else {
-            return gson.fromJson(eruptLocalSession.get(key).toString(), type);
-        }
+        Object value = this.get(key);
+        return null == value ? null : gson.fromJson(value.toString(), type);
     }
 
     public void putMap(String key, Map<String, Object> map, long expire, TimeUnit timeUnit) {

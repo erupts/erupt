@@ -1,6 +1,10 @@
 package xyz.erupt.core.view;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import xyz.erupt.annotation.fun.FieldPowerHandler;
+import xyz.erupt.core.config.GsonFactory;
+import xyz.erupt.core.invoke.FieldPowerInvoke;
 import lombok.Getter;
 import lombok.Setter;
 import xyz.erupt.annotation.EruptField;
@@ -38,6 +42,8 @@ public class EruptFieldModel extends CloneSupport<EruptFieldModel> {
     private String fieldReturnName;
 
     private JsonObject eruptFieldJson;
+
+    private transient String owner;
 
     private Object value;
 
@@ -84,8 +90,31 @@ public class EruptFieldModel extends CloneSupport<EruptFieldModel> {
         return eruptField;
     }
 
+    // The model this field model belongs to, for the user's field permissions (FieldPowerInvoke)
+    public void owner(String eruptName) {
+        this.owner = eruptName;
+        if (eruptFieldAnnotationProxy instanceof EruptFieldProxy proxy) proxy.owner(eruptName, this.fieldName);
+    }
+
     public void serializable() {
         this.eruptFieldJson = AnnotationProcess.annotationToJsonByReflect(this.getEruptField());
+        // a form the user's field permissions hide the field from leaves its control out (the field is closed there too)
+        JsonElement edit = this.eruptFieldJson.get(HideIn.EDIT);
+        if (null == this.owner || null == edit || !edit.isJsonObject()) return;
+        boolean add = FieldPowerHandler.Access.HIDDEN == FieldPowerInvoke.access(this.owner, this.fieldName, FieldPowerHandler.Scene.ADD),
+                change = FieldPowerHandler.Access.HIDDEN == FieldPowerInvoke.access(this.owner, this.fieldName, FieldPowerHandler.Scene.EDIT);
+        if (add || change) edit.getAsJsonObject().add(HideIn.KEY, GsonFactory.getGson().toJsonTree(new HideIn(add, change)));
+        // and a form they require the field in says so, for the form to ask for it
+        add = FieldPowerInvoke.required(this.owner, this.fieldName, FieldPowerHandler.Scene.ADD);
+        change = FieldPowerInvoke.required(this.owner, this.fieldName, FieldPowerHandler.Scene.EDIT);
+        if (add || change) edit.getAsJsonObject().add(HideIn.REQUIRE, GsonFactory.getGson().toJsonTree(new HideIn(add, change)));
+    }
+
+    // edit.hideIn of the field's JSON: the forms that leave the field out; edit.requireIn: the forms that require it
+    public record HideIn(boolean add, boolean edit) {
+
+        static final String EDIT = "edit", KEY = "hideIn", REQUIRE = "requireIn";
+
     }
 
 }

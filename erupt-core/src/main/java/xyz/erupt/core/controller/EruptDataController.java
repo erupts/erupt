@@ -1,5 +1,7 @@
 package xyz.erupt.core.controller;
 
+import xyz.erupt.annotation.fun.FieldPowerHandler;
+import xyz.erupt.core.invoke.FieldPowerInvoke;
 import xyz.erupt.core.scope.EruptScopeService;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
@@ -158,7 +160,8 @@ public class EruptDataController {
      */
     @GetMapping("/{erupt}/{id}")
     @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, power = {EruptRouter.Power.EDIT, EruptRouter.Power.VIEW_DETAILS}, resolve = EruptRouter.Resolve.RECORD)
-    public Map<String, Object> getEruptDataById(@PathVariable("erupt") String eruptName, @PathVariable("id") String id) {
+    public Map<String, Object> getEruptDataById(@PathVariable("erupt") String eruptName, @PathVariable("id") String id,
+                                                @RequestParam(value = "scene", required = false) String scene) {
         // Remote resolution: called in-process by AI tools (findEruptDataByPk) with node erupt names
         EruptModel eruptModel = EruptCoreService.getEruptWithRemote(eruptName);
         // erupt-cloud: forward to the owning node, which enforces its own permission checks
@@ -167,7 +170,15 @@ public class EruptDataController {
         }
         Erupts.powerLegal(eruptModel, powerObject -> powerObject.isEdit() || powerObject.isViewDetails());
         eruptService.verifyIdPermissions(eruptModel, id);
-        return preEruptDataService.getEruptData(eruptModel, id, false);
+        // an edit form opening the record says so: it gets no more of a field than the user's EDIT scene shows
+        return FieldPowerHandler.Scene.EDIT.name().equalsIgnoreCase(scene)
+                ? FieldPowerInvoke.edit(() -> preEruptDataService.getEruptData(eruptModel, id, false))
+                : preEruptDataService.getEruptData(eruptModel, id, false);
+    }
+
+    // the record as its detail shows it
+    public Map<String, Object> getEruptDataById(String eruptName, String id) {
+        return this.getEruptDataById(eruptName, id, null);
     }
 
     /**

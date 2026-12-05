@@ -74,18 +74,7 @@ public class LookerPostLevel extends BaseModel {
         @Resource
         private EruptUserService eruptUserService;
 
-        @Override
-        public String beforeFetch(List<Condition> conditions) {
-            EruptUser eruptUser = eruptUserService.getCurrentEruptUser();
-            if (eruptUser.getIsAdmin()) return null;
-            if (null == eruptUser.getEruptOrg() || null == eruptUser.getEruptPost()) {
-                throw new EruptWebApiRuntimeException(eruptUser.getName() + " " + I18nTranslate.$translate("upms.no_bind_post"));
-            }
-            String eruptName = DataProxyContext.currentClass().getSimpleName();
-            return "(" + eruptName + ".createUser.id = " + eruptUserService.getCurrentUid()
-                    + " or " + eruptName + ".createUser.eruptOrg.id = " + eruptUser.getEruptOrg().getId() + " and "
-                    + eruptName + ".createUser.eruptPost.weight < " + eruptUser.getEruptPost().getWeight() + ")";
-        }
+        // which rows a user reaches is the row permissions' to say: UpmsRowPowerHandler
 
         @Override
         public void beforeAdd(LookerPostLevel lookerPostLevel) {

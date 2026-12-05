@@ -251,6 +251,18 @@ threshold, the initial password prompt, the MFA switch — at runtime; erupt-iam
 policy. Read those settings through `EruptUpmsSettings`, never from `EruptUpmsProp` / `EruptAppProp`
 directly, or an override is silently ignored. `/erupt-app` returns a copy carrying the effective values.
 
+Field-level and row-level permissions are two extension points of erupt-core: `FieldPowerHandler`
+(a field hidden, masked, read-only or required, scene by scene; consulted through `FieldPowerInvoke`
+by the field proxy, the list, the export, the detail and the save) and `RowPowerHandler` (an HQL
+condition every list query and the by-id check `EruptService.verifyIdPermissions` carry, through
+`RowPowerInvoke`). erupt-upms answers both (`UpmsFieldPowerHandler`, `UpmsRowPowerHandler`) and owns how
+the rules of a user's roles meet — only the active roles that open the model have a say, the most
+lenient field access wins scene by scene, row reaches add up, an administrator is never restricted —
+but keeps no rule of its own: the `Looker*` classes are a model's built-in row reach, and what a role
+restricts comes from a `RolePower` bean (`erupt-upms/.../spi/RolePower.java`). erupt-iam (`../erupt-iam`)
+is that bean, with the two tables an administrator fills in; erupt-test has `StandInRolePower`. Without
+a bean every field is open and every model keeps its class's reach.
+
 Spring Boot's multipart limit refuses a larger upload before erupt runs; `EruptUploadCeiling` reads it, and
 a `MaxUploadSizeExceededException` is answered as an upload error naming the limit instead of a 500.
 

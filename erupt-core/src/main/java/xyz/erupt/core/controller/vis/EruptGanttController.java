@@ -18,6 +18,7 @@ import xyz.erupt.core.event.EruptEditEvent;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
 import xyz.erupt.core.i18n.I18nTranslate;
 import xyz.erupt.core.invoke.DataProcessorManager;
+import xyz.erupt.core.invoke.FieldPowerInvoke;
 import xyz.erupt.core.invoke.DataProxyInvoke;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.service.EruptService;
@@ -70,6 +71,7 @@ public class EruptGanttController {
         EruptModel eruptModel = EruptCoreService.getErupt(erupt);
         Erupts.powerLegal(eruptModel, PowerObject::isEdit);
         Vis vis = this.findVis(eruptModel, command.getVisCode());
+        FieldPowerInvoke.requireWritable(eruptModel.getEruptName(), vis.ganttView().startDateField(), vis.ganttView().endDateField());
         eruptService.verifyIdPermissions(eruptModel, String.valueOf(command.getPk()));
         Object obj = this.findById(eruptModel, command.getPk());
         Object before = this.snapshot(eruptModel, obj, null);
@@ -133,6 +135,7 @@ public class EruptGanttController {
         if (String.valueOf(command.getPk()).equals(String.valueOf(command.getPredecessorPk()))) {
             throw new EruptWebApiRuntimeException(I18nTranslate.$translate("erupt.gantt.dependency_self"));
         }
+        FieldPowerInvoke.requireWritable(eruptModel.getEruptName(), vis.ganttView().dependencyField());
         Field depField = ReflectUtil.findClassField(eruptModel.getClazz(), vis.ganttView().dependencyField());
         eruptService.verifyIdPermissions(eruptModel, String.valueOf(command.getPk()));
         Object obj = this.findById(eruptModel, command.getPk());

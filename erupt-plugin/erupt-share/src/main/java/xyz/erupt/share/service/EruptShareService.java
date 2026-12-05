@@ -29,11 +29,13 @@ import xyz.erupt.share.prop.EruptShareProp;
 import xyz.erupt.share.vo.ShareMetaVo;
 import xyz.erupt.share.vo.ShareScope;
 import xyz.erupt.share.vo.ShareSessionVo;
+import xyz.erupt.upms.handler.UpmsFieldPowerHandler;
 import xyz.erupt.upms.helper.UpmsTenant;
 import xyz.erupt.upms.model.EruptUser;
 import xyz.erupt.upms.service.EruptSessionService;
 import xyz.erupt.upms.service.EruptTokenService;
 import xyz.erupt.upms.service.EruptUserService;
+import xyz.erupt.upms.tenant.UpmsTenantSessions;
 import xyz.erupt.upms.util.IpUtil;
 
 import java.util.Collections;
@@ -75,6 +77,12 @@ public class EruptShareService {
 
     @Resource
     private EruptContextService eruptContextService;
+
+    @Resource
+    private UpmsFieldPowerHandler fieldPowerHandler;
+
+    @Resource
+    private UpmsTenantSessions tenantSessions;
 
     // Menu types a visitor cannot open as a page
     private static final Set<String> NOT_A_PAGE = Set.of(MenuTypeEnum.BUTTON.getCode(), MenuTypeEnum.API.getCode());
@@ -188,6 +196,8 @@ public class EruptShareService {
         String token = Erupts.generateCode(22);
         // loginToken shortens the expiry by one minute, so it is handed one more
         eruptTokenService.loginToken(issuerInfo(link), targetMenus(link, menu), token, minutes + 1);
+        // the visitor sees what the issuer may see: the issuer's field rules come along, read under the issuer's tenant
+        fieldPowerHandler.storeRules(tenantSessions.callAs(link.getTenantId(), em -> fieldPowerHandler.rules(em, link.getIssuerId())), token, minutes);
         ShareScope scope = new ShareScope(link.getCode(), link.getType(), link.getTarget());
         sessionService.put(ShareSessionKey.SCOPE + token, GsonFactory.getGson().toJson(scope), minutes, TimeUnit.MINUTES);
         this.recordVisit(link, token);

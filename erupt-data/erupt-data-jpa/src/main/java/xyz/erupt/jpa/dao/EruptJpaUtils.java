@@ -10,6 +10,7 @@ import xyz.erupt.annotation.sub_field.EditType;
 import xyz.erupt.annotation.sub_field.View;
 import xyz.erupt.core.constant.EruptConst;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
+import xyz.erupt.core.invoke.FieldPowerInvoke;
 import xyz.erupt.core.query.EruptQuery;
 import xyz.erupt.core.util.ReflectUtil;
 import xyz.erupt.core.view.EruptFieldModel;
@@ -214,6 +215,9 @@ public class EruptJpaUtils {
     }
 
     public static String geneEruptHqlOrderBy(EruptModel eruptModel, List<Sort> sorts) {
+        // a field hidden from the rows being read, or masked in them, would still give its values away through their order
+        if (null != sorts) sorts = sorts.stream().filter(sort -> !FieldPowerInvoke.veiled(eruptModel.getEruptName(),
+                StringUtils.substringBefore(sort.getField(), EruptConst.DOT), FieldPowerInvoke.reading())).toList();
         if (sorts != null && !sorts.isEmpty()) {
             String hql = sorts.stream()
                     .map(sort -> EruptJpaUtils.completeHqlPath(eruptModel.getEruptName(), legalPath(sort.getField())) + " " + sort.getDirection().name())

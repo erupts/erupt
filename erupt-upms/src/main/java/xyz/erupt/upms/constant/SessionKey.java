@@ -14,6 +14,8 @@ public class SessionKey {
 
     public static final String MENU_VALUE_MAP = AUTH_SPACE + "menu-value-map:"; //Map with menu type value as key
 
+    public static final String FIELD_POWER = AUTH_SPACE + "field-power:"; //Fields the user's roles hide or lock, by model
+
     public static final String TOKEN_OLINE = AUTH_SPACE + "token:"; //Stores TOKEN usage status
 
     public static final String USER_INFO = AUTH_SPACE + "user:"; //Cached user information
@@ -21,6 +23,7 @@ public class SessionKey {
     public static final String[] USER_KEY_GROUP = {
             MENU_VIEW,
             MENU_VALUE_MAP,
+            FIELD_POWER,
             TOKEN_OLINE,
             USER_INFO
     };

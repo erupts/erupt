@@ -7,9 +7,11 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
+import xyz.erupt.annotation.EruptField;
 import xyz.erupt.annotation.Vis;
 import xyz.erupt.annotation.sub_field.View;
 import xyz.erupt.annotation.config.QueryExpression;
+import xyz.erupt.annotation.fun.FieldPowerHandler;
 import xyz.erupt.annotation.fun.PowerObject;
 import xyz.erupt.annotation.query.Condition;
 import xyz.erupt.annotation.sub_erupt.*;
@@ -19,7 +21,9 @@ import xyz.erupt.core.exception.EruptNoLegalPowerException;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
 import xyz.erupt.core.invoke.DataProcessorManager;
 import xyz.erupt.core.invoke.DataProxyInvoke;
+import xyz.erupt.core.invoke.RowPowerInvoke;
 import xyz.erupt.core.invoke.EruptRemoteRouterManager;
+import xyz.erupt.core.invoke.FieldPowerInvoke;
 import xyz.erupt.core.query.Aggregate;
 import xyz.erupt.core.query.EruptQuery;
 import xyz.erupt.core.util.*;
@@ -34,10 +38,12 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -73,12 +79,41 @@ public class EruptService {
         if (null == eruptQuery) return new Page();
         Page page = DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).queryList(eruptModel, tableQuery, eruptQuery);
         DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.afterFetch(page.getList())));
+        Optional.ofNullable(page.getList()).ifPresent(it -> this.dropHidden(eruptModel, it));
         Optional.ofNullable(page.getList()).ifPresent(it -> DataHandlerUtil.convertDataToEruptView(eruptModel, it));
         DataProxyInvoke.invoke(eruptModel, (dataProxy -> Optional.ofNullable(dataProxy.alert(eruptQuery.getConditions())).ifPresent(page::setAlert)));
         DataProxyInvoke.invoke(eruptModel, (dataProxy -> Optional.ofNullable(dataProxy.extraContent(eruptQuery.getConditions(), page.getList())).ifPresent(page::setExtraContent)));
         return page;
     }
 
+
+    /**
+     * Applies the user's field permissions to the rows, for the scene they are read for (a list
+     * or an export): a hidden field is taken out, a masked one has its value masked. A JPA query
+     * never selects a hidden field, but a source that builds whole rows (a bean, LDAP) or a
+     * DataProxy that fills one in afterFetch does. A reference column travels as "field_column",
+     * named after the raw views (the proxied ones may be gone).
+     */
+    private void dropHidden(EruptModel eruptModel, Collection<Map<String, Object>> rows) {
+        Map<String, Map<FieldPowerHandler.Scene, FieldPowerHandler.Access>> restrict = FieldPowerInvoke.restrict(eruptModel.getEruptName());
+        if (restrict.isEmpty() || rows.isEmpty()) return;
+        Set<String> hidden = new HashSet<>(), masked = new HashSet<>();
+        restrict.forEach((field, scenes) -> {
+            FieldPowerHandler.Access access = scenes.get(FieldPowerInvoke.reading());
+            if (FieldPowerHandler.Access.HIDDEN != access && FieldPowerHandler.Access.MASKED != access) return;
+            Set<String> keys = FieldPowerHandler.Access.HIDDEN == access ? hidden : masked;
+            keys.add(field);
+            EruptFieldModel fieldModel = eruptModel.getEruptFieldMap().get(field);
+            if (null == fieldModel || null == fieldModel.getField()) return;
+            for (View view : fieldModel.getField().getAnnotation(EruptField.class).views()) {
+                if (!view.column().isEmpty()) keys.add(field + "_" + view.column().replace(EruptConst.DOT, "_"));
+            }
+        });
+        for (Map<String, Object> row : rows) {
+            hidden.forEach(row::remove);
+            masked.forEach(key -> row.computeIfPresent(key, (k, value) -> FieldPowerInvoke.mask(value)));
+        }
+    }
 
     /**
      * Column totals for the rows a list query matches: every {@code @View(statistic = ...)}
@@ -162,6 +197,7 @@ public class EruptService {
             if (StringUtils.isNotBlank(link.linkCondition())) conditionStrings.add(link.linkCondition());
         });
         conditionStrings.addAll(Arrays.asList(customCondition));
+        conditionStrings.addAll(RowPowerInvoke.conditions(eruptModel));
         DataProxyInvoke.invoke(eruptModel, (dataProxy -> Optional.ofNullable(dataProxy.beforeFetch(legalConditions)).ifPresent(conditionStrings::add)));
         if (null != tableQuery.getVis()) {
             for (Vis vis : eruptModel.getErupt().vis()) {
@@ -240,13 +276,15 @@ public class EruptService {
         List<String> distinct = new ArrayList<>(new LinkedHashSet<>(ids));
         // A record outside the current scope is treated as missing, whatever id the client sends
         List<Condition> scope = eruptScopeService.conditions(eruptModel);
+        // nor may a row the user's row permissions leave out be reached by its id
+        List<String> rowPower = RowPowerInvoke.conditions(eruptModel);
         IEruptDataService dataService = DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz());
         for (int i = 0; i < distinct.size(); i += VERIFY_ID_CHUNK) {
             List<String> chunk = distinct.subList(i, Math.min(i + VERIFY_ID_CHUNK, distinct.size()));
             List<Condition> conditions = new ArrayList<>();
             conditions.add(new Condition(eruptModel.getErupt().primaryKeyCol(), new ArrayList<>(chunk), QueryExpression.IN));
             conditions.addAll(scope);
-            if (dataService.count(eruptModel, EruptQuery.builder().conditions(conditions).build()) < chunk.size()) {
+            if (dataService.count(eruptModel, EruptQuery.builder().conditions(conditions).conditionStrings(rowPower).build()) < chunk.size()) {
                 throw new EruptNoLegalPowerException();
             }
         }

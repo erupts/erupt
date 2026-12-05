@@ -70,16 +70,7 @@ public class LookerOrg extends BaseModel {
         @Resource
         private EruptUserService eruptUserService;
 
-        @Override
-        public String beforeFetch(List<Condition> conditions) {
-            EruptUser eruptUser = eruptUserService.getCurrentEruptUser();
-            if (eruptUser.getIsAdmin()) return null;
-            if (null == eruptUser.getEruptOrg()) {
-                throw new EruptWebApiRuntimeException(eruptUser.getName() + " " + I18nTranslate.$translate("upms.no_bind_org"));
-            } else {
-                return DataProxyContext.currentClass().getSimpleName() + ".createUser.eruptOrg.id = " + eruptUser.getEruptOrg().getId();
-            }
-        }
+        // which rows a user reaches is the row permissions' to say: UpmsRowPowerHandler
 
         @Override
         public void beforeAdd(LookerOrg lookerOrg) {

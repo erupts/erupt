@@ -9,6 +9,7 @@ import xyz.erupt.annotation.query.Sort;
 import xyz.erupt.annotation.sub_erupt.Filter;
 import xyz.erupt.core.invoke.DataProcessorManager;
 import xyz.erupt.core.invoke.DataProxyInvoke;
+import xyz.erupt.core.invoke.RowPowerInvoke;
 import xyz.erupt.core.invoke.ExprInvoke;
 import xyz.erupt.core.i18n.I18nTranslate;
 import xyz.erupt.core.query.Column;
@@ -110,6 +111,7 @@ public class PreEruptDataService {
         for (Filter filter : eruptModel.getErupt().filter()) {
             conditionStrings.add(filter.value());
         }
+        conditionStrings.addAll(RowPowerInvoke.conditions(eruptModel));
         Optional.ofNullable(query.getConditionStrings()).ifPresent(conditionStrings::addAll);
         conditionStrings.removeIf(Objects::isNull);
         List<Sort> sort = query.getSort();
