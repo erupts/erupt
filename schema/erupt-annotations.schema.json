@@ -1156,7 +1156,7 @@
       "properties": {
         "autoQuery": {
           "type": "boolean",
-          "default": false
+          "default": true
         },
         "collapseActionButton": {
           "type": "boolean",
@@ -1314,6 +1314,27 @@
         "latField",
         "lngField",
         "locationField"
+      ],
+      "additionalProperties": false
+    },
+    "MatrixView": {
+      "type": "object",
+      "properties": {
+        "columnField": {
+          "type": "string"
+        },
+        "rowField": {
+          "type": "string"
+        },
+        "valueField": {
+          "type": "string",
+          "default": ""
+        }
+      },
+      "required": [
+        "columnField",
+        "rowField",
+        "valueField"
       ],
       "additionalProperties": false
     },
@@ -2114,6 +2135,10 @@
           "$ref": "#/$defs/MapView",
           "x-erupt-match": "#item.type().toString() == 'MAP'"
         },
+        "matrixView": {
+          "$ref": "#/$defs/MatrixView",
+          "x-erupt-match": "#item.type().toString() == 'MATRIX'"
+        },
         "tableView": {
           "$ref": "#/$defs/TableView",
           "x-erupt-match": "#item.type().toString() == 'TABLE'"
@@ -2162,6 +2187,7 @@
         "TIMELINE",
         "MAP",
         "SHEET",
+        "MATRIX",
         "CUBE",
         "TPL"
       ]

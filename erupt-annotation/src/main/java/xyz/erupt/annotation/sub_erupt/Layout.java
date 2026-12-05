@@ -39,8 +39,9 @@ public @interface Layout {
     boolean collapseActionButton() default false;
 
     //Query the table as soon as a pick-type search condition (choice, boolean, date, reference) changes;
-    //typed conditions (text, number) still wait for Enter or the query button
-    boolean autoQuery() default false;
+    //typed conditions (text, number) still wait for Enter or the query button.
+    //eruptSiteConfig.autoQuery = false turns it off for the whole site
+    boolean autoQuery() default true;
 
     enum FormSize {
         //Default

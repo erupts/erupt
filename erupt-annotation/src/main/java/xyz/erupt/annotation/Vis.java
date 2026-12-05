@@ -13,6 +13,7 @@ import xyz.erupt.annotation.vis.CalendarView;
 import xyz.erupt.annotation.vis.CardView;
 import xyz.erupt.annotation.vis.GanttView;
 import xyz.erupt.annotation.vis.MapView;
+import xyz.erupt.annotation.vis.MatrixView;
 import xyz.erupt.annotation.vis.TableView;
 import xyz.erupt.annotation.vis.TimelineView;
 
@@ -71,6 +72,9 @@ public @interface Vis {
     @Match("#item.type().toString() == 'MAP'")
     MapView mapView() default @MapView;
 
+    @Match("#item.type().toString() == 'MATRIX'")
+    MatrixView matrixView() default @MatrixView(rowField = "", columnField = "");
+
     @Match("#item.type().toString() == 'CUBE'")
     CubeView cubeView() default @CubeView(charts = {});
 
@@ -86,6 +90,8 @@ public @interface Vis {
         MAP,
         // the records as an editable sheet: every cell is the form's own control, saved cell by cell
         SHEET,
+        // the records pivoted into a grid by two fields, a cell edited where they cross
+        MATRIX,
         // charts over an @EruptCube explore, filtered by the current search (rendered by erupt-cube)
         CUBE,
         TPL
