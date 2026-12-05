@@ -269,8 +269,10 @@ public class EruptDataController {
             if (StringUtils.isNotBlank(eval)) {
                 return R.success(eval);
             }
+            return R.success(I18nTranslate.$translate("erupt.exec_success"), null);
         }
-        return R.success(I18nTranslate.$translate("erupt.exec_success"), null);
+        // an operation on rows was given none: nothing ran, and saying it succeeded would be untrue
+        return R.error(I18nTranslate.$translate("erupt.exec_select_data"));
     }
 
     /**

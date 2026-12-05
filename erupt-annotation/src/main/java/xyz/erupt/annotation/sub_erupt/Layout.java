@@ -55,7 +55,7 @@ public @interface Layout {
         BACKEND,
         //Frontend paging
         FRONT,
-        //No paging; maximum display: pageSizes[pageSizes.length - 1] * 10 records
+        //No paging: one request for pageSizes[pageSizes.length - 1] * 10 records, rows beyond that are not shown
         NONE
     }
 

@@ -339,13 +339,13 @@ public class EruptUtil {
             Edit edit = fieldModel.getEruptField().edit();
             if (edit.search().value() && edit.search().notNull()) {
                 Condition condition = conditionMap.get(fieldModel.getFieldName());
-                if (null == condition || null == condition.getValue()) {
-                    throw new EruptApiErrorTip(R.Status.INFO, edit.title() + " " + I18nTranslate.$translate("erupt.notnull"), R.PromptWay.MESSAGE);
+                // a null test carries no value and is a condition all the same
+                if (null != condition && (QueryExpression.NULL == condition.getExpression() || QueryExpression.NOT_NULL == condition.getExpression())) {
+                    continue;
                 }
-                if (condition.getValue() instanceof List) {
-                    if (((List<?>) condition.getValue()).isEmpty()) {
-                        throw new EruptApiErrorTip(R.Status.INFO + " " + edit.title() + " " + I18nTranslate.$translate("erupt.notnull"), R.PromptWay.MESSAGE);
-                    }
+                if (null == condition || null == condition.getValue()
+                        || (condition.getValue() instanceof Collection<?> values && values.isEmpty())) {
+                    throw new EruptApiErrorTip(R.Status.INFO, edit.title() + " " + I18nTranslate.$translate("erupt.notnull"), R.PromptWay.MESSAGE);
                 }
             }
         }
