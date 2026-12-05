@@ -5,6 +5,8 @@ import xyz.erupt.annotation.fun.FieldPowerHandler.Access;
 import xyz.erupt.annotation.fun.FieldPowerHandler.Scene;
 import xyz.erupt.upms.model.EruptRole;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -20,13 +22,31 @@ public interface RolePower {
 
     // whose rows a role's users reach, by the row's owner field
     enum Scope {
-        SELF, ORG, ORG_AND_SUB, ALL
+        // the user's own
+        SELF,
+        // the user's own and those of the users of the same organization on a post of lower weight
+        SELF_AND_SUBORDINATE,
+        // the user's organization
+        ORG,
+        // the user's organization and every one under it
+        ORG_AND_SUB,
+        // ORG_AND_SUB, and the organizations the user heads or supervises with every one under them
+        ORG_AND_MANAGED,
+        // the organizations the rule names, wherever the user belongs
+        CUSTOM_ORG,
+        ALL
     }
 
     /**
      * @param owner the model's field that says whose a row is: a to-one reference to a user or to an organization
+     * @param orgs  the organizations a CUSTOM_ORG rule names
      */
-    record Row(Scope scope, String owner) {
+    record Row(Scope scope, String owner, Collection<Long> orgs) {
+
+        public Row(Scope scope, String owner) {
+            this(scope, owner, List.of());
+        }
+
     }
 
     /**

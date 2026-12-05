@@ -89,6 +89,9 @@ class RowPowerTest extends EruptApplicationTests {
 
     private Long bossRow, clerkRow, outsiderRow, bossNote, clerkNote;
 
+    // rows a test adds to the three every test starts with
+    private final Set<Long> moreRows = new HashSet<>();
+
     @BeforeEach
     void setUp() {
         head = this.org("head", null);
@@ -109,7 +112,13 @@ class RowPowerTest extends EruptApplicationTests {
         RequestContextHolder.resetRequestAttributes();
         StandInRolePower.ROWS.clear();
         transactionTemplate.executeWithoutResult(tx -> {
-            for (EruptUser user : List.of(boss, clerk, outsider)) eruptDao.find(EruptUser.class, user.getId()).setRoles(new HashSet<>());
+            // a user lets go of what was made after it
+            for (BaseModel it : created) {
+                if (!(it instanceof EruptUser)) continue;
+                EruptUser user = eruptDao.find(EruptUser.class, it.getId());
+                user.setRoles(new HashSet<>());
+                user.setEruptPost(null);
+            }
             eruptDao.flush();
             for (BaseModel it : created) eruptDao.delete(eruptDao.find(it.getClass(), it.getId()));
         });
@@ -159,6 +168,54 @@ class RowPowerTest extends EruptApplicationTests {
         assertThrows(EruptWebApiRuntimeException.class, () -> eruptService.verifyIdPermissions(EruptCoreService.getErupt(ERUPT), String.valueOf(bossRow)));
         assertThrows(EruptWebApiRuntimeException.class, () -> eruptService.verifyIdPermissions(EruptCoreService.getErupt(ERUPT),
                 List.of(String.valueOf(clerkRow), String.valueOf(bossRow))), "one row out of reach refuses the batch");
+    }
+
+    // ---------- the wider scopes ----------
+
+    @Test
+    void theOrganizationsARuleNames() {
+        this.as(outsider, new Rule(ERUPT, new RolePower.Row(Scope.CUSTOM_ORG, ORG, List.of(branch.getId()))));
+        assertEquals(List.of("clerk"), this.listed(ERUPT), "wherever the user belongs");
+        this.as(outsider, new Rule(ERUPT, new RolePower.Row(Scope.CUSTOM_ORG, OWNER, List.of(head.getId()))));
+        assertEquals(List.of("boss"), this.listed(ERUPT), "by the owners' organization");
+        this.as(outsider, rule(ERUPT, Scope.CUSTOM_ORG, ORG));
+        assertEquals(List.of(), this.listed(ERUPT), "a rule that names none reaches nothing");
+    }
+
+    @Test
+    void theOrganizationsAUserHeadsOrSupervises() {
+        transactionTemplate.executeWithoutResult(tx -> eruptDao.find(EruptUser.class, clerk.getId()).setHeadOrg(new HashSet<>(Set.of(head.getId()))));
+        this.as(clerk, rule(ERUPT, Scope.ORG_AND_MANAGED, ORG));
+        assertEquals(List.of("boss", "clerk"), this.listed(ERUPT), "the one headed, with those under it");
+        transactionTemplate.executeWithoutResult(tx -> {
+            EruptUser managed = eruptDao.find(EruptUser.class, outsider.getId());
+            managed.setDivisionOrg(new HashSet<>(Set.of(branch.getId())));
+        });
+        this.as(outsider, rule(ERUPT, Scope.ORG_AND_MANAGED, OWNER));
+        assertEquals(List.of("clerk"), this.listed(ERUPT), "a user of no organization still supervises one");
+        this.as(boss, rule(ERUPT, Scope.ORG_AND_MANAGED, ORG));
+        assertEquals(List.of("boss", "clerk"), this.listed(ERUPT), "without any to manage: the user's own and below");
+    }
+
+    @Test
+    void oneselfAndThoseBelowOnTheSameOrganization() {
+        EruptPost senior = this.post("senior", 9), junior = this.post("junior", 1);
+        EruptUser trainee = this.user("trainee", head);
+        transactionTemplate.executeWithoutResult(tx -> {
+            eruptDao.find(EruptUser.class, boss.getId()).setEruptPost(senior);
+            eruptDao.find(EruptUser.class, trainee.getId()).setEruptPost(junior);
+            // of a lower post, but of another organization
+            eruptDao.find(EruptUser.class, clerk.getId()).setEruptPost(junior);
+        });
+        moreRows.add(this.row("trainee", trainee, head));
+        this.as(boss, rule(ERUPT, Scope.SELF_AND_SUBORDINATE, OWNER));
+        assertEquals(List.of("boss", "trainee"), this.listed(ERUPT));
+        this.as(trainee, rule(ERUPT, Scope.SELF_AND_SUBORDINATE, OWNER));
+        assertEquals(List.of("trainee"), this.listed(ERUPT), "nobody is below the lowest post");
+        this.as(outsider, rule(ERUPT, Scope.SELF_AND_SUBORDINATE, OWNER));
+        assertEquals(List.of("outsider"), this.listed(ERUPT), "nor below a user without a post");
+        assertEquals(UpmsRowPowerHandler.NONE, condition(member(7L, role(true, rule(ERUPT, Scope.SELF_AND_SUBORDINATE, ORG))), EruptCoreService.getErupt(ERUPT)),
+                "an organization is nobody's own");
     }
 
     // ---------- a rule on what is written ----------
@@ -273,7 +330,8 @@ class RowPowerTest extends EruptApplicationTests {
         query.setPageSize(500);
         query.setCondition(new ArrayList<>());
         query.setSort(new ArrayList<>(List.of(new Sort(NAME, Direction.ASC))));
-        Set<Long> mine = ERUPT.equals(erupt) ? Set.of(bossRow, clerkRow, outsiderRow) : Set.of(bossNote, clerkNote);
+        Set<Long> mine = new HashSet<>(ERUPT.equals(erupt) ? Set.of(bossRow, clerkRow, outsiderRow) : Set.of(bossNote, clerkNote));
+        mine.addAll(moreRows);
         return eruptService.getEruptData(EruptCoreService.getErupt(erupt), query, null).getList().stream()
                 .filter(it -> mine.contains(((Number) it.get("id")).longValue())).map(it -> String.valueOf(it.get(NAME))).toList();
     }
@@ -311,6 +369,16 @@ class RowPowerTest extends EruptApplicationTests {
             org.setName(name);
             org.setParentOrg(parent);
             return org;
+        });
+    }
+
+    private EruptPost post(String name, int weight) {
+        return this.save(() -> {
+            EruptPost post = new EruptPost();
+            post.setCode(name + "-" + mark);
+            post.setName(name);
+            post.setWeight(weight);
+            return post;
         });
     }
 
