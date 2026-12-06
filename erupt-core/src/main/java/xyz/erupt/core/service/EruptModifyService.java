@@ -131,9 +131,10 @@ public class EruptModifyService {
         eruptTreeLevelService.verify(eruptModel, obj, true);
         DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.beforeAdd(obj)));
         DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).addData(eruptModel, obj);
+        Object pk = ReflectUtil.findClassField(eruptModel.getClazz(), eruptModel.getErupt().primaryKeyCol()).get(obj);
+        eruptService.verifyRowWritten(eruptModel, pk);
         DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.afterAdd(obj)));
         applicationEventPublisher.publishEvent(new EruptAddEvent<>(eruptModel.getClazz(), obj));
-        Object pk = ReflectUtil.findClassField(eruptModel.getClazz(), eruptModel.getErupt().primaryKeyCol()).get(obj);
         this.modifyLog(eruptModel, "ADD", EruptUtil.toMaskedJson(eruptModel, obj));
         return pk;
     }
@@ -213,6 +214,7 @@ public class EruptModifyService {
         eruptTreeLevelService.verify(eruptModel, obj, false);
         DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.beforeUpdate(obj)));
         DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).editData(eruptModel, obj);
+        eruptService.verifyRowWritten(eruptModel, id);
         JsonObject maskedCell = new JsonObject();
         maskedCell.add(fieldName, value);
         EruptUtil.maskPasswordFields(eruptModel, maskedCell);
@@ -278,6 +280,9 @@ public class EruptModifyService {
         eruptTreeLevelService.verify(eruptModel, obj, false);
         DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.beforeUpdate(obj)));
         DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).editData(eruptModel, obj);
+        if (verifyIdPermissions) {
+            eruptService.verifyRowWritten(eruptModel, data.get(eruptModel.getErupt().primaryKeyCol()).getAsString());
+        }
         // Mask PASSWORD fields on both sides so plaintext credentials never reach the log
         JsonObject maskedData = data.deepCopy();
         EruptUtil.maskPasswordFields(eruptModel, maskedData);
