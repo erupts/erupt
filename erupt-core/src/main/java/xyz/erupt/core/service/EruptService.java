@@ -151,8 +151,11 @@ public class EruptService {
             }
         }
         Layout layout = eruptModel.getErupt().layout();
-        if (Layout.PagingType.FRONT == layout.pagingType() || Layout.PagingType.NONE == layout.pagingType()) {
+        if (Layout.PagingType.FRONT == layout.pagingType()) {
             tableQuery.setPageSize(layout.pageSizes()[layout.pageSizes().length - 1]);
+        } else if (Layout.PagingType.NONE == layout.pagingType()) {
+            // one page stands for the whole list, ten times the largest page size as Layout.PagingType says
+            tableQuery.setPageSize(layout.pageSizes()[layout.pageSizes().length - 1] * 10);
         }
         this.drillProcess(eruptModel, (link, val) -> {
             conditionStrings.add(String.format(val instanceof String ? "%s = '%s'" : "%s = %s", link.linkErupt().getSimpleName() + EruptConst.DOT + link.joinColumn(), val));

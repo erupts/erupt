@@ -23,6 +23,7 @@ public enum EditType {
     @EditTypeSearch
     @EditTypeMapping(mapping = SliderType.class, desc = "Number slider", allowType = {JavaTypeEnum.number})
     SLIDER,
+    @EditTypeSearch
     @EditTypeMapping(mapping = ColorType.class, desc = "Color picker", allowType = {JavaTypeEnum.String})
     COLOR,
     @EditTypeSearch
