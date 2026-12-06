@@ -5,7 +5,7 @@
     "drills": [],
     "extra": {},
     "layout": {
-      "autoQuery": false,
+      "autoQuery": true,
       "collapseActionButton": false,
       "formSize": "DEFAULT",
       "formSteps": false,
