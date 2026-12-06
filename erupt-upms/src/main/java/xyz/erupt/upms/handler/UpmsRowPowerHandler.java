@@ -31,6 +31,7 @@ import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.LongFunction;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Row permissions from the roles' row rules (a {@link RolePower}'s), read afresh for every request. A role without a rule
@@ -138,12 +139,38 @@ public class UpmsRowPowerHandler implements RowPowerHandler {
         if (null == owner) return NONE;
         String id = model.getEruptName() + "." + owner.getName() + "." + ID;
         boolean ofUser = ofUser(owner);
-        if (Scope.SELF == rule.scope()) return ofUser ? id + " = " + user.getId() : NONE;
-        if (null == user.getEruptOrg()) return NONE;
-        Long org = user.getEruptOrg().getId();
-        String orgs = (Scope.ORG == rule.scope() ? List.of(org) : below.apply(org)).stream().map(String::valueOf).collect(Collectors.joining(","));
+        String self = id + " = " + user.getId();
+        if (Scope.SELF == rule.scope()) return ofUser ? self : NONE;
+        if (Scope.SELF_AND_SUBORDINATE == rule.scope()) {
+            if (!ofUser) return NONE;
+            // nobody is below a user without an organization or a post
+            if (null == user.getEruptOrg() || null == user.getEruptPost() || null == user.getEruptPost().getWeight()) return self;
+            return String.format("(%s or %s in (select u.%s from %s u where u.%s.%s = %s and u.%s.%s < %s))", self, id, ID, USER,
+                    ORG, ID, user.getEruptOrg().getId(), POST, WEIGHT, user.getEruptPost().getWeight());
+        }
+        Set<Long> reach = orgs(user, rule, below);
+        if (reach.isEmpty()) return NONE;
+        String orgs = reach.stream().map(String::valueOf).collect(Collectors.joining(","));
         return ofUser ? String.format("%s in (select u.%s from %s u where u.%s.%s in (%s))", id, ID, USER, ORG, ID, orgs)
                 : String.format("%s in (%s)", id, orgs);
+    }
+
+    // the organizations an organization rule reaches for the user
+    private static Set<Long> orgs(EruptUser user, RolePower.Row rule, LongFunction<Collection<Long>> below) {
+        Set<Long> orgs = new LinkedHashSet<>();
+        if (Scope.CUSTOM_ORG == rule.scope()) {
+            if (null != rule.orgs()) orgs.addAll(rule.orgs());
+            return orgs;
+        }
+        if (null != user.getEruptOrg()) {
+            Long org = user.getEruptOrg().getId();
+            orgs.addAll(Scope.ORG == rule.scope() ? List.of(org) : below.apply(org));
+        }
+        if (Scope.ORG_AND_MANAGED == rule.scope()) {
+            Stream.of(user.getHeadOrg(), user.getDivisionOrg()).filter(Objects::nonNull).flatMap(Collection::stream)
+                    .filter(Objects::nonNull).forEach(it -> orgs.addAll(below.apply(it)));
+        }
+        return orgs;
     }
 
     // the reach a model's class gives it
