@@ -25,6 +25,7 @@ import xyz.erupt.core.constant.EruptRestPath;
 import xyz.erupt.core.controller.EruptModifyController;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
 import xyz.erupt.core.i18n.I18nTranslate;
+import xyz.erupt.core.invoke.FieldPowerInvoke;
 import xyz.erupt.core.invoke.DataProxyInvoke;
 import xyz.erupt.core.naming.EruptRecordNaming;
 import xyz.erupt.core.prop.EruptProp;
@@ -138,15 +139,12 @@ public class EruptExcelController {
         TableCodec codec = codecs.get(format);
         tableQuery.setPageIndex(1);
         tableQuery.setPageSize(Page.PAGE_MAX_DATA);
-        Page page;
-        if (ids != null && !ids.isEmpty()) {
-            Condition pkCondition = new Condition(eruptModel.getErupt().primaryKeyCol(), ids, QueryExpression.IN);
-            page = eruptService.getEruptData(eruptModel, tableQuery, List.of(pkCondition));
-        } else {
-            page = eruptService.getEruptData(eruptModel, tableQuery, null);
-        }
+        // the rows, their columns and their order are an export's: a field may be kept out of a file it shows on screen
+        List<Condition> pkCondition = ids != null && !ids.isEmpty()
+                ? List.of(new Condition(eruptModel.getErupt().primaryKeyCol(), ids, QueryExpression.IN)) : null;
         String fileName = eruptModel.getErupt().name() + "_" + DateUtil.getFormatDate(new Date(), DateUtil.ISO_8601) + "." + codec.format();
-        codec.write(excelService.sheet(eruptModel, page, tableQuery.getCondition()), ExcelUtil.downLoadFile(request, response, fileName));
+        codec.write(FieldPowerInvoke.export(() -> excelService.sheet(eruptModel, eruptService.getEruptData(eruptModel, tableQuery, pkCondition), tableQuery.getCondition())),
+                ExcelUtil.downLoadFile(request, response, fileName));
     }
 
     /**

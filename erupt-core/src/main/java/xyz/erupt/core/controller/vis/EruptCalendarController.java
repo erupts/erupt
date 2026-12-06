@@ -12,6 +12,7 @@ import xyz.erupt.annotation.fun.PowerObject;
 import xyz.erupt.core.annotation.EruptRouter;
 import xyz.erupt.core.constant.EruptRestPath;
 import xyz.erupt.core.invoke.DataProcessorManager;
+import xyz.erupt.core.invoke.FieldPowerInvoke;
 import xyz.erupt.core.invoke.DataProxyInvoke;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.service.EruptService;
@@ -61,6 +62,7 @@ public class EruptCalendarController {
         Erupts.powerLegal(eruptModel, PowerObject::isEdit);
         Vis vis = eruptVisService.find(eruptModel, command.getVisCode()).orElse(null);
         if (null == vis || vis.type() != Vis.Type.CALENDAR) return R.ok();
+        FieldPowerInvoke.requireWritable(eruptModel.getEruptName(), vis.calendarView().dateField(), null == command.getEndDate() ? null : vis.calendarView().endDateField());
         eruptService.verifyIdPermissions(eruptModel, String.valueOf(command.getPk()));
         Object obj = DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).findDataById(eruptModel, command.getPk());
         Field dateField = ReflectUtil.findClassField(obj.getClass(), vis.calendarView().dateField());

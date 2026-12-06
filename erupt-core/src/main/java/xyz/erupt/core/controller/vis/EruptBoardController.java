@@ -13,6 +13,7 @@ import xyz.erupt.annotation.sub_field.EditType;
 import xyz.erupt.core.annotation.EruptRouter;
 import xyz.erupt.core.constant.EruptRestPath;
 import xyz.erupt.core.invoke.DataProcessorManager;
+import xyz.erupt.core.invoke.FieldPowerInvoke;
 import xyz.erupt.core.invoke.DataProxyInvoke;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.service.EruptService;
@@ -62,6 +63,7 @@ public class EruptBoardController {
         Erupts.powerLegal(eruptModel, PowerObject::isEdit);
         Vis vis = eruptVisService.find(eruptModel, command.getVisCode()).orElse(null);
         if (null == vis || vis.type() != Vis.Type.BOARD) return R.ok();
+        FieldPowerInvoke.requireWritable(eruptModel.getEruptName(), vis.boardView().groupField(), command.isSwimlaneChanged() ? vis.boardView().swimlaneField() : null);
         eruptService.verifyIdPermissions(eruptModel, String.valueOf(command.getPk()));
         Object obj = DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).findDataById(eruptModel, command.getPk());
         this.assign(eruptModel, obj, vis.boardView().groupField(), command.getGroupValue());

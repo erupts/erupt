@@ -14,6 +14,7 @@ import xyz.erupt.annotation.config.QueryExpression;
 import xyz.erupt.annotation.constant.AnnotationConst;
 import xyz.erupt.annotation.constant.SceneEnum;
 import xyz.erupt.annotation.exception.EruptException;
+import xyz.erupt.annotation.fun.FieldPowerHandler;
 import xyz.erupt.annotation.fun.AttachmentProxy;
 import xyz.erupt.annotation.fun.VLModel;
 import xyz.erupt.annotation.query.Condition;
@@ -29,6 +30,7 @@ import xyz.erupt.core.exception.EruptApiErrorTip;
 import xyz.erupt.core.exception.EruptFieldException;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
 import xyz.erupt.core.i18n.I18nTranslate;
+import xyz.erupt.core.invoke.FieldPowerInvoke;
 import xyz.erupt.core.invoke.DataProxyInvoke;
 import xyz.erupt.core.proxy.AnnotationProcess;
 import xyz.erupt.core.proxy.ProxyContext;
@@ -73,6 +75,12 @@ public class EruptUtil {
             Field field = fieldModel.getField();
             field.setAccessible(true);
             Object value = field.get(obj);
+            // hidden from the user: no value; masked: a text keeps its ends, any other value has no form control that could show a mark, so it stays empty
+            FieldPowerHandler.Access access = null == value ? null : FieldPowerInvoke.opened(eruptModel.getEruptName(), fieldModel.getFieldName());
+            if (null != access && FieldPowerHandler.Access.READONLY != access) {
+                if (FieldPowerHandler.Access.MASKED == access && value instanceof String) map.put(field.getName(), FieldPowerInvoke.mask(value));
+                continue;
+            }
             if (null != value) {
                 EruptField eruptField = fieldModel.getEruptField();
                 switch (eruptField.edit().type()) {
@@ -358,9 +366,14 @@ public class EruptUtil {
      * passed, as a cross-field rule reads the others, and reports one error.
      */
     public static R<Void> validateEruptValue(EruptModel eruptModel, JsonObject jsonObject) {
+        return validateEruptValue(eruptModel, jsonObject, null);
+    }
+
+    // scene: the write being validated, whose fields the user's field permissions may require; null: none
+    public static R<Void> validateEruptValue(EruptModel eruptModel, JsonObject jsonObject, FieldPowerHandler.Scene scene) {
         List<R.FieldError> errors = new ArrayList<>();
         for (EruptFieldModel field : eruptModel.getEruptFieldModels()) {
-            R<Void> result = validateEruptField(eruptModel, field, jsonObject);
+            R<Void> result = validateEruptField(eruptModel, field, jsonObject, scene);
             if (result.isSuccess()) continue;
             // a nested form already named its own fields: their paths are prefixed with the one holding that form
             R<Void> under = result.under(field.getFieldName());
@@ -382,11 +395,11 @@ public class EruptUtil {
      * Validate one field of a submitted payload. Split out of {@link #validateEruptValue} to keep
      * the per-field rules readable; every caller validates a whole row.
      */
-    private static R<Void> validateEruptField(EruptModel eruptModel, EruptFieldModel field, JsonObject jsonObject) {
+    private static R<Void> validateEruptField(EruptModel eruptModel, EruptFieldModel field, JsonObject jsonObject, FieldPowerHandler.Scene scene) {
         {
             Edit edit = field.getEruptField().edit();
             JsonElement value = jsonObject.get(field.getFieldName());
-            if (edit.notNull()) {
+            if (edit.notNull() || (null != scene && FieldPowerInvoke.required(eruptModel.getEruptName(), field.getFieldName(), scene))) {
                 if (null == value || value.isJsonNull()) {
                     return R.error(edit.title() + " " + I18nTranslate.$translate("erupt.notnull"));
                 } else if (value.isJsonArray() && value.getAsJsonArray().isEmpty()) {

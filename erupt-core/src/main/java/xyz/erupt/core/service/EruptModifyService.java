@@ -14,6 +14,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import xyz.erupt.annotation.fun.FieldPowerHandler;
 import xyz.erupt.annotation.constant.SceneEnum;
 import xyz.erupt.annotation.sub_erupt.LinkTree;
 import xyz.erupt.core.config.GsonFactory;
@@ -121,7 +122,7 @@ public class EruptModifyService {
         }
         // Before validation, so a required field the scope fills is not reported missing
         eruptScopeService.bind(eruptModel, data);
-        R<Void> validation = EruptUtil.validateEruptValue(eruptModel, data);
+        R<Void> validation = EruptUtil.validateEruptValue(eruptModel, data, FieldPowerHandler.Scene.ADD);
         if (!validation.isSuccess()) {
             throw new EruptApiErrorTip(validation);
         }
@@ -186,7 +187,7 @@ public class EruptModifyService {
         // another field, and DataProxy#validate against a complete entity
         JsonObject merged = GsonFactory.getGson().toJsonTree(old).getAsJsonObject();
         merged.add(fieldName, value);
-        R<Void> validation = EruptUtil.validateEruptValue(eruptModel, merged);
+        R<Void> validation = EruptUtil.validateEruptValue(eruptModel, merged, FieldPowerHandler.Scene.EDIT);
         EruptValueValidator.validate(eruptModel, merged, old);
         if (!validation.isSuccess()) {
             throw new EruptApiErrorTip(validation);
@@ -253,7 +254,7 @@ public class EruptModifyService {
             return;
         }
         eruptScopeService.bind(eruptModel, data);
-        R<Void> validation = EruptUtil.validateEruptValue(eruptModel, data);
+        R<Void> validation = EruptUtil.validateEruptValue(eruptModel, data, FieldPowerHandler.Scene.EDIT);
         if (!validation.isSuccess()) {
             throw new EruptApiErrorTip(validation);
         }

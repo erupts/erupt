@@ -5,6 +5,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 import xyz.erupt.annotation.fun.DataProxy;
 import xyz.erupt.annotation.sub_field.View;
+import xyz.erupt.core.config.GsonFactory;
 import xyz.erupt.core.i18n.I18nTranslate;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.view.EruptFieldModel;
@@ -45,7 +46,11 @@ public class RevisionDataProxy implements DataProxy<EruptRecordRevision> {
             Object erupt = row.get("erupt");
             if (null == changes || null == erupt) continue;
             boolean delete = RevisionOperation.DELETE.name().equals(String.valueOf(row.get("operation")));
-            String summary = summarize(EruptCoreService.getErupt(erupt.toString()), RevisionVo.parse(changes.toString()), delete);
+            List<FieldChange> parsed = RevisionVo.parse(changes.toString());
+            List<FieldChange> visible = RevisionVo.visible(erupt.toString(), parsed);
+            // the raw diff column would give away the values of a field hidden from the reader
+            if (visible.size() != parsed.size()) row.put("changes", GsonFactory.getGson().toJson(visible));
+            String summary = summarize(EruptCoreService.getErupt(erupt.toString()), visible, delete);
             if (delete && this.superseded(erupt.toString(), row)) summary = summary + " (" + I18nTranslate.$translate("Restored") + ")";
             row.put("summary", summary);
         }
