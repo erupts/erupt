@@ -61,6 +61,13 @@ public class EruptUtil {
 
     // Extract the field marked as "erupt" from the "object" and place it into the "map".
 
+    // rows that are not saved yet (no primary key) go last
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void sortByPrimaryKey(List<Object> rows, String pk) {
+        rows.sort(Comparator.comparing(row -> (Comparable) ((Map<String, Object>) row).get(pk),
+                Comparator.nullsLast(Comparator.naturalOrder())));
+    }
+
     /**
      * @param valueMapping whether to map to the actual value
      */
@@ -149,6 +156,10 @@ public class EruptUtil {
                         List<Object> list = new ArrayList<>();
                         for (Object o : collectionRef) {
                             list.add(generateEruptDataMap(tabEruptModelRef, o, valueMapping));
+                        }
+                        // a Set without @OrderBy reads back in hash order, so the rows would move between opens
+                        if (!(collectionRef instanceof List) && !ReflectUtil.hasAnnotationNamed(field, "OrderBy")) {
+                            sortByPrimaryKey(list, tabEruptModelRef.getErupt().primaryKeyCol());
                         }
                         map.put(field.getName(), list);
                         break;
