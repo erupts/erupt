@@ -60,6 +60,13 @@ public interface IEruptDataService {
     @Comment("Edit data")
     void editData(EruptModel eruptModel, @Comment("Data object") Object object);
 
+    @Comment("Run one edit: the submitted values are written onto the loaded row, beforeUpdate runs, then editData. " +
+            "A store whose session flushes before a query holds that back here, so a query in a DataProxy " +
+            "neither writes the half-applied row nor trips over the submitted copies it now holds")
+    default void editScope(EruptModel eruptModel, @Comment("The edit") Runnable edit) {
+        edit.run();
+    }
+
     @Comment("Delete data")
     void deleteData(EruptModel eruptModel, @Comment("Data object") Object object);
 

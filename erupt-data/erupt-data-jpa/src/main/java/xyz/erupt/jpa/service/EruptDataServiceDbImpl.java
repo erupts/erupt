@@ -1,6 +1,7 @@
 package xyz.erupt.jpa.service;
 
 import jakarta.annotation.Resource;
+import jakarta.persistence.FlushModeType;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import xyz.erupt.annotation.query.Condition;
 import xyz.erupt.annotation.sub_erupt.Filter;
+import xyz.erupt.core.annotation.EruptDataSource;
 import xyz.erupt.core.constant.EruptConst;
 import xyz.erupt.core.invoke.DataProcessorManager;
 import xyz.erupt.core.query.Aggregate;
@@ -136,6 +138,27 @@ public class EruptDataServiceDbImpl implements IEruptDataService {
     public void editData(EruptModel eruptModel, Object data) {
         this.loadSupport(data);
         eruptJpaDao.editEntity(eruptModel.getClazz(), data);
+    }
+
+    @Override
+    public void editScope(EruptModel eruptModel, Runnable edit) {
+        // a model on its own data source is loaded through a session that is closed by now: nothing to hold back
+        if (null != eruptModel.getClazz().getAnnotation(EruptDataSource.class)) {
+            edit.run();
+            return;
+        }
+        entityManagerService.getEntityManager(eruptModel.getClazz(), (em) -> {
+            FlushModeType flushMode = em.getFlushMode();
+            em.setFlushMode(FlushModeType.COMMIT);
+            try {
+                edit.run();
+                // write the edit now, so afterUpdate and the rest of the transaction query the saved row
+                em.flush();
+            } finally {
+                em.setFlushMode(flushMode);
+            }
+            return null;
+        });
     }
 
     @Override

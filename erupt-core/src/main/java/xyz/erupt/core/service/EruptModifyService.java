@@ -209,11 +209,8 @@ public class EruptModifyService {
         field.setAccessible(true);
         field.set(data, value.isJsonNull() ? null
                 : GsonFactory.getGson().fromJson(value, field.getGenericType()));
-        EruptUtil.dataTargetField(fieldModel, data, old, SceneEnum.EDIT);
         Object obj = old;
-        eruptTreeLevelService.verify(eruptModel, obj, false);
-        DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.beforeUpdate(obj)));
-        DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).editData(eruptModel, obj);
+        this.saveEdit(eruptModel, obj, () -> EruptUtil.dataTargetField(fieldModel, data, obj, SceneEnum.EDIT));
         eruptService.verifyRowWritten(eruptModel, id);
         JsonObject maskedCell = new JsonObject();
         maskedCell.add(fieldName, value);
@@ -276,10 +273,8 @@ public class EruptModifyService {
             oldData = GsonFactory.getGson().toJson(realOld);
         }
         OldEntityTL.set(oldData);
-        Object obj = EruptUtil.dataTarget(eruptModel, o, old, SceneEnum.EDIT);
-        eruptTreeLevelService.verify(eruptModel, obj, false);
-        DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.beforeUpdate(obj)));
-        DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).editData(eruptModel, obj);
+        Object obj = old;
+        this.saveEdit(eruptModel, obj, () -> EruptUtil.dataTarget(eruptModel, o, obj, SceneEnum.EDIT));
         if (verifyIdPermissions) {
             eruptService.verifyRowWritten(eruptModel, data.get(eruptModel.getErupt().primaryKeyCol()).getAsString());
         }
@@ -289,6 +284,17 @@ public class EruptModifyService {
         this.modifyLog(eruptModel, "UPDATE", oldData + " -> " + maskedData);
         DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.afterUpdate(obj)));
         applicationEventPublisher.publishEvent(new EruptEditEvent<>(eruptModel.getClazz(), obj, realOld));
+    }
+
+    // write the submitted values onto the loaded row, run beforeUpdate and save, inside the store's edit scope
+    private void saveEdit(EruptModel eruptModel, Object obj, Runnable apply) {
+        IEruptDataService dataService = DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz());
+        dataService.editScope(eruptModel, () -> {
+            apply.run();
+            eruptTreeLevelService.verify(eruptModel, obj, false);
+            DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.beforeUpdate(obj)));
+            dataService.editData(eruptModel, obj);
+        });
     }
 
     @SneakyThrows
