@@ -1,0 +1,33 @@
+key,zh-CN,zh-TW,en-US,fr-FR,ja-JP,ko-KR,ru-RU,es-ES,de-DE,pt-PT,id-ID,ar-SA
+Feedback,反馈,回饋,Feedback,Retour,フィードバック,피드백,Отзыв,Comentarios,Feedback,Feedback,Umpan Balik,ملاحظات
+Feedback Target,反馈元素,回饋元素,Feedback Target,Élément du retour,フィードバック対象,피드백 대상,Элемент отзыва,Elemento del comentario,Feedback-Element,Elemento do feedback,Elemen Umpan Balik,عنصر الملاحظة
+Submit Feedback,提交反馈,提交回饋,Submit Feedback,Envoyer un retour,フィードバック送信,피드백 제출,Отправить отзыв,Enviar comentario,Feedback senden,Enviar feedback,Kirim Umpan Balik,إرسال ملاحظة
+feedback.kind,类型,類型,Type,Type,種類,유형,Тип,Tipo,Art,Tipo,Jenis,النوع
+feedback.content,内容,內容,Content,Contenu,内容,내용,Содержание,Contenido,Inhalt,Conteúdo,Isi,المحتوى
+feedback.status,状态,狀態,Status,Statut,状態,상태,Статус,Estado,Status,Estado,Status,الحالة
+feedback.assignee,处理人,處理人,Assignee,Responsable,担当者,담당자,Исполнитель,Responsable,Bearbeiter,Responsável,Penanggung Jawab,المسؤول
+feedback.reply,回复,回覆,Reply,Réponse,返信,답변,Ответ,Respuesta,Antwort,Resposta,Balasan,الرد
+feedback.erupt,模型,模型,Model,Modèle,モデル,모델,Модель,Modelo,Modell,Modelo,Model,النموذج
+feedback.route,页面,頁面,Page,Page,ページ,페이지,Страница,Página,Seite,Página,Halaman,الصفحة
+feedback.record,记录,記錄,Record,Enregistrement,レコード,레코드,Запись,Registro,Datensatz,Registo,Data,السجل
+feedback.client,客户端,客戶端,Client,Client,クライアント,클라이언트,Клиент,Cliente,Client,Cliente,Klien,العميل
+feedback.locate,定位,定位,Locate,Localiser,位置を表示,위치 찾기,Показать,Localizar,Anzeigen,Localizar,Temukan,تحديد الموقع
+feedback.targets,元素,元素,Elements,Éléments,要素,요소,Элементы,Elementos,Elemente,Elementos,Elemen,العناصر
+feedback.label,名称,名稱,Label,Libellé,ラベル,이름,Название,Etiqueta,Bezeichnung,Rótulo,Label,التسمية
+feedback.field,字段,欄位,Field,Champ,フィールド,필드,Поле,Campo,Feld,Campo,Field,الحقل
+feedback.field_title,字段标题,欄位標題,Field Title,Titre du champ,フィールド名,필드 제목,Заголовок поля,Título del campo,Feldtitel,Título do campo,Judul Field,عنوان الحقل
+feedback.view,视图,視圖,View,Vue,ビュー,보기,Вид,Vista,Ansicht,Vista,Tampilan,العرض
+feedback.depth,栏位,欄位層級,Panel,Panneau,パネル,패널,Панель,Panel,Bereich,Painel,Panel,اللوحة
+feedback.trail,记录路径,記錄路徑,Record Path,Chemin,レコードパス,레코드 경로,Путь записи,Ruta,Datensatzpfad,Caminho,Jalur Data,مسار السجل
+feedback.selector,选择器,選擇器,Selector,Sélecteur,セレクタ,선택자,Селектор,Selector,Selektor,Seletor,Selector,المحدد
+feedback.bug,Bug,Bug,Bug,Bug,バグ,버그,Ошибка,Error,Fehler,Erro,Bug,خطأ
+feedback.suggestion,建议,建議,Suggestion,Suggestion,提案,제안,Предложение,Sugerencia,Vorschlag,Sugestão,Saran,اقتراح
+feedback.style,样式,樣式,Style,Style,スタイル,스타일,Оформление,Estilo,Gestaltung,Estilo,Tampilan,التنسيق
+feedback.open,待处理,待處理,Open,Ouvert,未対応,대기,Открыт,Abierto,Offen,Aberto,Terbuka,مفتوح
+feedback.accepted,已受理,已受理,Accepted,Accepté,受付済,접수됨,Принят,Aceptado,Angenommen,Aceite,Diterima,مقبول
+feedback.done,已完成,已完成,Done,Terminé,完了,완료,Готово,Hecho,Erledigt,Concluído,Selesai,منجز
+feedback.rejected,不处理,不處理,Rejected,Rejeté,対応しない,반려,Отклонён,Rechazado,Abgelehnt,Rejeitado,Ditolak,مرفوض
+feedback.table,列表,列表,List,Liste,一覧,목록,Список,Lista,Liste,Lista,Daftar,القائمة
+feedback.sheet,多维表格,多維表格,Sheet,Feuille,シート,시트,Таблица,Hoja,Tabelle,Folha,Lembar,الجدول
+feedback.form,编辑,編輯,Form,Formulaire,フォーム,양식,Форма,Formulario,Formular,Formulário,Formulir,النموذج
+feedback.page,页面,頁面,Page,Page,ページ,페이지,Страница,Página,Seite,Página,Halaman,الصفحة
