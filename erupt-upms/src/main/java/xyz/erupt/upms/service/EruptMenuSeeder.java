@@ -243,15 +243,18 @@ public class EruptMenuSeeder {
             all.add(menu);
             if (null == menu.getType() || null == menu.getValue()) continue;
             EruptFunPermissions[] permissions = EruptFunPermissions.byMenuType(menu.getType());
-            EruptModel model = null == permissions ? null : EruptCoreService.getErupt(menu.getValue());
+            EruptModel model = null == permissions ? null : EruptCoreService.getErupt(UPMSUtil.eruptName(menu.getValue()));
             if (null == model) continue;
             Power power = model.getErupt().power();
             int sort = 0;
             for (EruptFunPermissions permission : permissions) {
                 if (!permission.verifyPower(power)) continue;
-                String code = UPMSUtil.getEruptFunPermissionsCode(menu.getValue(), permission);
-                if (!seen.add(code)) continue;
-                all.add(MetaMenu.createSimpleMenu(code, permission.getName(), code, menu, sort += 10, MenuTypeEnum.BUTTON.getCode()));
+                // the button grants by its value, so a second menu on the same model (a tab, say) gets
+                // buttons of its own under its own code, granting the same thing
+                String value = UPMSUtil.getEruptFunPermissionsCode(menu.getValue(), permission);
+                String code = seen.add(value) ? value : menu.getCode() + "@" + permission.name();
+                if (!value.equals(code) && !seen.add(code)) continue;
+                all.add(MetaMenu.createSimpleMenu(code, permission.getName(), value, menu, sort += 10, MenuTypeEnum.BUTTON.getCode()));
             }
         }
         return all;

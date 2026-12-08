@@ -136,7 +136,7 @@ public class EruptMenuService implements DataProxy<EruptMenu> {
             EruptFunPermissions[] permissions = EruptFunPermissions.byMenuType(eruptMenu.getType());
             if (null != permissions) {
                 int i = 0;
-                EruptModel eruptModel = EruptCoreService.getErupt(eruptMenu.getValue());
+                EruptModel eruptModel = EruptCoreService.getErupt(UPMSUtil.eruptName(eruptMenu.getValue()));
                 for (EruptFunPermissions value : permissions) {
                     if (eruptModel == null || value.verifyPower(eruptModel.getErupt().power())) {
                         eruptDao.persist(new EruptMenu(
@@ -158,8 +158,9 @@ public class EruptMenuService implements DataProxy<EruptMenu> {
                 String[] arr = subMenu.getValue().split("@");
                 try {
                     EruptFunPermissions.valueOf(arr[1]);
-                    if (!arr[0].equals(eruptMenu.getValue())) {
-                        subMenu.setValue(eruptMenu.getValue() + "@" + arr[1]);
+                    String erupt = UPMSUtil.eruptName(eruptMenu.getValue());
+                    if (!arr[0].equals(erupt)) {
+                        subMenu.setValue(erupt + "@" + arr[1]);
                         eruptDao.merge(subMenu);
                     }
                 } catch (Exception ignore) {
