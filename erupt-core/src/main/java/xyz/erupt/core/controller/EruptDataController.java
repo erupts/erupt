@@ -94,7 +94,11 @@ public class EruptDataController {
         if (tableQuery.getPageSize() > MAX_PAGE_SIZE) {
             tableQuery.setPageSize(MAX_PAGE_SIZE);
         }
-        return eruptService.getEruptData(EruptCoreService.getErupt(eruptName), tableQuery, null);
+        EruptModel eruptModel = EruptCoreService.getErupt(eruptName);
+        Page page = eruptService.getEruptData(eruptModel, tableQuery, null);
+        // (only the list on screen: exports and totals read rows through the service as well)
+        eruptService.markSubTables(eruptModel, page.getList());
+        return page;
     }
 
     /**

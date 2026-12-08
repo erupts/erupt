@@ -9,7 +9,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import xyz.erupt.annotation.EruptField;
 import xyz.erupt.annotation.Vis;
+import xyz.erupt.annotation.sub_field.EditType;
+import xyz.erupt.core.util.ReflectUtil;
 import xyz.erupt.annotation.sub_field.View;
+import xyz.erupt.annotation.sub_field.ViewType;
 import xyz.erupt.annotation.config.QueryExpression;
 import xyz.erupt.annotation.fun.FieldPowerHandler;
 import xyz.erupt.annotation.fun.PowerObject;
@@ -44,6 +47,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -88,6 +92,46 @@ public class EruptService {
         return page;
     }
 
+
+    // sub tables a list has no column for: it shows a mark per row that opens the record on them
+    private static final List<EditType> SUB_TABLE_TYPES = Arrays.asList(EditType.TAB_TABLE_ADD, EditType.TAB_TABLE_REFER, EditType.TAB_TREE, EditType.MULTI_FORM);
+
+    /**
+     * A list does not read the to-many fields of its rows: their column only shows a mark that
+     * opens them, and a sub table with no column gets one too. Each row gets a flag under the
+     * column's key, whether it holds anything there, so the mark is drawn only where there is
+     * something to open; a source that cannot tell leaves the flag out.
+     */
+    public void markSubTables(EruptModel eruptModel, Collection<Map<String, Object>> rows) {
+        if (null == rows || rows.isEmpty() || eruptModel.isRemote()) return;
+        String pk = eruptModel.getErupt().primaryKeyCol();
+        List<Object> ids = rows.stream().map(row -> row.get(pk)).filter(Objects::nonNull).collect(Collectors.toList());
+        if (ids.isEmpty()) return;
+        IEruptDataService dataService = DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz());
+        for (EruptFieldModel fieldModel : eruptModel.getEruptFieldModels()) {
+            if (null == fieldModel.getField() || !Collection.class.isAssignableFrom(fieldModel.getField().getType())) continue;
+            EruptField eruptField = fieldModel.getEruptField();
+            List<String> keys = new ArrayList<>();
+            for (View view : eruptField.views()) {
+                // (a view drawing the values themselves has them, or a template of its own)
+                if (ViewType.TAB_VIEW != view.type()) continue;
+                keys.add(view.column().isEmpty() ? fieldModel.getFieldName()
+                        : fieldModel.getFieldName() + "_" + view.column().replace(EruptConst.DOT, "_"));
+            }
+            // (as the list does: a field with columns of its own shows them, it gets no mark)
+            if (keys.isEmpty() && eruptField.views().length == 0 && SUB_TABLE_TYPES.contains(eruptField.edit().type()) && eruptField.edit().show()) {
+                keys.add(fieldModel.getFieldName());
+            }
+            if (keys.isEmpty()) continue;
+            Set<String> filled = dataService.filledKeys(eruptModel, fieldModel.getFieldName(), ids);
+            if (null == filled) continue;
+            for (Map<String, Object> row : rows) {
+                boolean has = filled.contains(String.valueOf(row.get(pk)));
+                // a source that did read the column keeps what it read
+                keys.forEach(key -> row.putIfAbsent(key, has));
+            }
+        }
+    }
 
     /**
      * Applies the user's field permissions to the rows, for the scene they are read for (a list

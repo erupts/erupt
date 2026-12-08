@@ -1,5 +1,6 @@
 package xyz.erupt.core.service;
 
+
 import xyz.erupt.annotation.config.Comment;
 import xyz.erupt.annotation.fun.PowerObject;
 import xyz.erupt.core.query.Aggregate;
@@ -12,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * @author YuePeng
@@ -40,6 +42,12 @@ public interface IEruptDataService {
 
     @Comment("Query paginated data")
     Page queryList(EruptModel eruptModel, @Comment("Pagination object") Page page, @Comment("Conditions") EruptQuery eruptQuery);
+
+    @Comment("Of the rows with the given keys, the keys (as text) of those whose to-many field holds anything; " +
+            "null when the source cannot tell")
+    default Set<String> filledKeys(EruptModel eruptModel, @Comment("To-many field") String field, @Comment("Primary key values") Collection<?> ids) {
+        return null;
+    }
 
     @Comment("Number of rows the conditions match; a source with a cheaper way than a one-row page overrides this")
     default long count(EruptModel eruptModel, @Comment("Conditions") EruptQuery eruptQuery) {

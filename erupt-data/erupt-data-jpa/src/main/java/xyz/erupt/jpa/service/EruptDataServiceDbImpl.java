@@ -112,6 +112,26 @@ public class EruptDataServiceDbImpl implements IEruptDataService {
     }
 
 
+    // One query per chunk of keys: the rows that join to at least one element of the field
+    @Override
+    @Transactional(propagation = Propagation.SUPPORTS)
+    public Set<String> filledKeys(EruptModel eruptModel, String field, Collection<?> ids) {
+        Class<?> clazz = eruptModel.getClazz();
+        String pk = eruptModel.getErupt().primaryKeyCol();
+        List<?> keys = new ArrayList<>(new LinkedHashSet<>(ids));
+        return entityManagerService.getEntityManager(clazz, (em) -> {
+            Set<String> filled = new HashSet<>();
+            for (int i = 0; i < keys.size(); i += FIND_ID_CHUNK) {
+                CriteriaQuery<Object> query = em.getCriteriaBuilder().createQuery(Object.class);
+                Root<?> root = query.from(clazz);
+                root.join(field);
+                query.select(root.get(pk)).distinct(true).where(root.get(pk).in(keys.subList(i, Math.min(i + FIND_ID_CHUNK, keys.size()))));
+                em.createQuery(query).getResultList().forEach(key -> filled.add(String.valueOf(key)));
+            }
+            return filled;
+        });
+    }
+
     @Override
     public Page queryList(EruptModel eruptModel, Page page, EruptQuery query) {
         return eruptJpaDao.queryEruptList(eruptModel, page, query);
