@@ -15,6 +15,7 @@ import xyz.erupt.ai_dev.scope.ProjectRepoFetch;
 import xyz.erupt.ai_dev.scope.DevProjectScope;
 import xyz.erupt.annotation.Erupt;
 import xyz.erupt.annotation.EruptField;
+import xyz.erupt.annotation.EruptExtensible;
 import xyz.erupt.annotation.EruptI18n;
 import xyz.erupt.annotation.EruptScope;
 import xyz.erupt.annotation.config.QueryExpression;
@@ -83,6 +84,7 @@ import java.util.Set;
 @Setter
 @Entity
 @EruptI18n
+@EruptExtensible
 public class DevRequirement extends MetaModelUpdateVo {
 
     @ManyToOne
