@@ -17,6 +17,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * Generate a real erupt class at runtime: plain fields with proper java types so that the
@@ -45,6 +46,11 @@ public class DesignerClassFactory {
     }
 
     public static Class<?> build(DesignerForm form) {
+        return build(form, DesignerClassFactory::javaType);
+    }
+
+    // with the java type of each field chosen by the caller (extension fields hold column types)
+    public static Class<?> build(DesignerForm form, Function<DesignerForm.DesignerField, Class<?>> javaType) {
         DynamicType.Builder<?> builder = new ByteBuddy()
                 .subclass(BaseModel.class)
                 .name(PKG + form.getClassName())
@@ -55,7 +61,7 @@ public class DesignerClassFactory {
             builder = builder.annotateType(AnnotationDescription.Builder.ofType(ERUPT_FLOW).build());
         }
         for (DesignerForm.DesignerField field : form.getFields()) {
-            builder = builder.defineField(field.getFieldName(), javaType(field), Visibility.PRIVATE);
+            builder = builder.defineField(field.getFieldName(), javaType.apply(field), Visibility.PRIVATE);
         }
         return builder.make().load(DesignerClassFactory.class.getClassLoader(), ClassLoadingStrategy.Default.WRAPPER)
                 .getLoaded();
@@ -70,7 +76,7 @@ public class DesignerClassFactory {
         }
     }
 
-    private static Class<?> javaType(DesignerForm.DesignerField field) {
+    public static Class<?> javaType(DesignerForm.DesignerField field) {
         String type = LambdaSee.method(Edit::type);
         EditType editType = Optional.ofNullable(field.getEdit())
                 .filter(it -> it.has(type))

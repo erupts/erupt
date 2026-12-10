@@ -75,6 +75,17 @@ public interface IEruptDataService {
         edit.run();
     }
 
+    @Comment("Values of the fields added to the model at runtime (erupt-designer extend mode) for one record, " +
+            "keyed by field name; the store keeps them in extension columns of the model's table")
+    default Map<String, Object> readExtend(EruptModel eruptModel, @Comment("Primary key value") Object id) {
+        return Map.of();
+    }
+
+    @Comment("Write values of the fields added to the model at runtime to one record that already exists")
+    default void writeExtend(EruptModel eruptModel, @Comment("Primary key value") Object id, @Comment("Values by field name") Map<String, Object> values) {
+        if (!values.isEmpty()) throw new UnsupportedOperationException("This store cannot hold added fields");
+    }
+
     @Comment("Delete data")
     void deleteData(EruptModel eruptModel, @Comment("Data object") Object object);
 

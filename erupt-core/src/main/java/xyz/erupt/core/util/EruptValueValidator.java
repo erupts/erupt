@@ -244,7 +244,8 @@ public final class EruptValueValidator {
     }
 
     private static Object read(Field field, Object bean) {
-        if (null == field || null == bean) return null;
+        // a field added at runtime (erupt-designer extend mode) belongs to no entity class: nothing to read
+        if (null == field || null == bean || !field.getDeclaringClass().isInstance(bean)) return null;
         try {
             field.setAccessible(true);
             return field.get(bean);
