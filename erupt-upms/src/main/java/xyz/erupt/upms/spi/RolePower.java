@@ -40,11 +40,17 @@ public interface RolePower {
     /**
      * @param owner the model's field that says whose a row is: a to-one reference to a user or to an organization
      * @param orgs  the organizations a CUSTOM_ORG rule names
+     * @param where what the rows have to meet besides, as an HQL condition under the model's name: the rule reaches the
+     *              rows of its scope that meet it; null: all of them. Written by the bean, never out of what a user typed
      */
-    record Row(Scope scope, String owner, Collection<Long> orgs) {
+    record Row(Scope scope, String owner, Collection<Long> orgs, String where) {
 
         public Row(Scope scope, String owner) {
             this(scope, owner, List.of());
+        }
+
+        public Row(Scope scope, String owner, Collection<Long> orgs) {
+            this(scope, owner, orgs, null);
         }
 
     }

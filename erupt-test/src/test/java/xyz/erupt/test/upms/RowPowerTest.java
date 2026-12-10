@@ -61,6 +61,8 @@ class RowPowerTest extends EruptApplicationTests {
 
     private static final String ORG = LambdaSee.field(RowPowerModel::getOrg);
 
+    private static final String KIND = LambdaSee.field(RowPowerModel::getKind);
+
     private static final String CREATOR = LambdaSee.field(RowPowerSelfModel::getCreateUser);
 
     @Resource
@@ -168,6 +170,39 @@ class RowPowerTest extends EruptApplicationTests {
         assertThrows(EruptWebApiRuntimeException.class, () -> eruptService.verifyIdPermissions(EruptCoreService.getErupt(ERUPT), String.valueOf(bossRow)));
         assertThrows(EruptWebApiRuntimeException.class, () -> eruptService.verifyIdPermissions(EruptCoreService.getErupt(ERUPT),
                 List.of(String.valueOf(clerkRow), String.valueOf(bossRow))), "one row out of reach refuses the batch");
+    }
+
+    // ---------- what a rule asks besides ----------
+
+    @Test
+    void theRowsOfTheScopeThatMeetWhatTheRuleAsks() {
+        EruptModel model = EruptCoreService.getErupt(ERUPT);
+        String closed = ERUPT + "." + KIND + " = 'closed'";
+        assertEquals(closed, condition(member(7L, role(true, asking(Scope.ALL, OWNER, closed))), model), "every row that meets it");
+        assertEquals("(" + ERUPT + "." + OWNER + ".id = 7 and " + closed + ")", condition(member(7L, role(true, asking(Scope.SELF, OWNER, closed))), model));
+        assertEquals(UpmsRowPowerHandler.NONE, condition(member(7L, role(true, asking(Scope.ALL, OWNER, UpmsRowPowerHandler.NONE))), model), "a condition nothing meets");
+        assertEquals(UpmsRowPowerHandler.NONE, condition(member(7L, role(true, asking(Scope.SELF, ORG, closed))), model), "a scope nothing meets stays so");
+        this.as(clerk, asking(Scope.ALL, OWNER, closed));
+        assertEquals(List.of("boss", "outsider"), this.listed(ERUPT));
+        assertThrows(EruptWebApiRuntimeException.class, () -> eruptService.verifyIdPermissions(EruptCoreService.getErupt(ERUPT), String.valueOf(clerkRow)));
+        this.as(clerk, asking(Scope.SELF, OWNER, ERUPT + "." + KIND + " in ('open', 'closed')"));
+        assertEquals(List.of("clerk"), this.listed(ERUPT));
+        this.as(clerk, asking(Scope.SELF, OWNER, closed));
+        assertEquals(List.of(), this.listed(ERUPT));
+        // the way a bean writes it: the values read where a rule keeps them, compared as the field's own type
+        transactionTemplate.executeWithoutResult(tx -> eruptDao.find(RowPowerModel.class, bossRow).setAsked(new HashMap<>(Map.of(0, "open", 1, String.valueOf(clerkRow), 2, "cl%"))));
+        String asked = "(select %s from " + ERUPT + " w join w." + LambdaSee.field(RowPowerModel::getAsked) + " v where w.id = " + bossRow + " and key(v) %s)";
+        this.as(clerk, asking(Scope.ALL, OWNER, ERUPT + "." + KIND + " = " + String.format(asked, "v", "= 0")));
+        assertEquals(List.of("clerk"), this.listed(ERUPT));
+        String number = String.format(asked, "cast(v as BigDecimal)", "= 1");
+        this.as(clerk, asking(Scope.ALL, OWNER, "(" + ERUPT + ".id >= " + number + " and " + ERUPT + ".id <= " + number + ")"));
+        assertEquals(List.of("clerk"), this.listed(ERUPT));
+        this.as(clerk, asking(Scope.ALL, OWNER, ERUPT + ".id != " + number));
+        assertEquals(List.of("boss", "outsider"), this.listed(ERUPT));
+        this.as(clerk, asking(Scope.ALL, OWNER, ERUPT + ".id in " + String.format(asked, "cast(v as BigDecimal)", "in (1)")));
+        assertEquals(List.of("clerk"), this.listed(ERUPT));
+        this.as(clerk, asking(Scope.ALL, OWNER, ERUPT + "." + KIND + " like " + String.format(asked, "v", "= 2")));
+        assertEquals(List.of("boss", "outsider"), this.listed(ERUPT));
     }
 
     // ---------- the wider scopes ----------
@@ -400,6 +435,8 @@ class RowPowerTest extends EruptApplicationTests {
             row.setName(name);
             row.setOwner(new EruptUserVo(owner.getId()));
             row.setOrg(org);
+            // the clerk's row is open, every other closed
+            row.setKind(owner == clerk ? "open" : "closed");
             return row;
         }).getId();
     }
@@ -430,6 +467,10 @@ class RowPowerTest extends EruptApplicationTests {
 
     private static Rule rule(String erupt, Scope scope, String owner) {
         return new Rule(erupt, new RolePower.Row(scope, owner));
+    }
+
+    private static Rule asking(Scope scope, String owner, String where) {
+        return new Rule(ERUPT, new RolePower.Row(scope, owner, List.of(), where));
     }
 
     private String condition(EruptUser user, EruptModel model) {
