@@ -103,7 +103,9 @@ public class EruptMenuService implements DataProxy<EruptMenu> {
 
     @Override
     public void validate(EruptMenu eruptMenu) throws EruptException {
-        if (StringUtils.isNotBlank(eruptMenu.getType()) && StringUtils.isBlank(eruptMenu.getValue())) {
+        // a tabs menu is made of its children and has no value of its own
+        boolean tabs = MenuTypeEnum.TABS.getCode().equals(eruptMenu.getType());
+        if (StringUtils.isNotBlank(eruptMenu.getType()) && StringUtils.isBlank(eruptMenu.getValue()) && !tabs) {
             throw new EruptException("When selecting a menu type, the type value cannot be empty");
         } else if (StringUtils.isNotBlank(eruptMenu.getValue()) && StringUtils.isBlank(eruptMenu.getType())) {
             throw new EruptException("When has menu value, the menu type cannot be empty");
