@@ -17,6 +17,7 @@ import xyz.erupt.annotation.sub_field.EditType;
 import xyz.erupt.annotation.sub_field.View;
 import xyz.erupt.annotation.sub_field.sub_edit.BoolType;
 import xyz.erupt.annotation.sub_field.sub_edit.Search;
+import xyz.erupt.upms.handler.AdminScopeFilter;
 import xyz.erupt.upms.handler.RoleMenuFilter;
 import xyz.erupt.upms.helper.HyperModelUpdateVo;
 import xyz.erupt.upms.helper.UpmsTenant;
@@ -32,6 +33,8 @@ import java.util.Set;
 @Table(name = "e_upms_role", uniqueConstraints = @UniqueConstraint(name = "uk_upms_role_code", columnNames = {"tenantId", "code"}))
 @Erupt(name = "Role Management", dataProxy = EruptRoleDataProxy.class,
         dragSort = @DragSort(field = "sort"),
+        // an administrator narrowed to some roles sees those only (UpmsAdminScope)
+        filter = @Filter(conditionHandler = AdminScopeFilter.class, params = AdminScopeFilter.ROLE),
         orderBy = "EruptRole.sort asc")
 @EruptI18n
 @Getter

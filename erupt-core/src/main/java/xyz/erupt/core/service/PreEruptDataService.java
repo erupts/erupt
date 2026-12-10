@@ -78,7 +78,7 @@ public class PreEruptDataService {
         if (StringUtils.isBlank(pid)) {
             return treeModels;
         } else {
-            return DataHandlerUtil.quoteTree(treeModels);
+            return DataHandlerUtil.quoteTree(treeModels, StringUtils.isBlank(root));
         }
     }
 
