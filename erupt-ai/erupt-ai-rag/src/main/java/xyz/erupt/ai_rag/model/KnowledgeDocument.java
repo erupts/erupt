@@ -8,6 +8,7 @@ import xyz.erupt.ai_rag.handler.KnowledgeDocumentDataProxy;
 import xyz.erupt.ai_rag.scope.KbScope;
 import xyz.erupt.annotation.Erupt;
 import xyz.erupt.annotation.EruptField;
+import xyz.erupt.annotation.EruptExtensible;
 import xyz.erupt.annotation.EruptI18n;
 import xyz.erupt.annotation.EruptScope;
 import xyz.erupt.annotation.config.QueryExpression;
@@ -40,6 +41,7 @@ import xyz.erupt.jpa.model.MetaModelUpdateVo;
 @Table(name = "e_ai_kb_document")
 @Entity
 @EruptI18n
+@EruptExtensible
 public class KnowledgeDocument extends MetaModelUpdateVo {
 
     @ManyToOne

@@ -7,6 +7,7 @@ import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.TenantId;
 import xyz.erupt.annotation.Erupt;
 import xyz.erupt.annotation.EruptField;
+import xyz.erupt.annotation.EruptExtensible;
 import xyz.erupt.annotation.EruptI18n;
 import xyz.erupt.annotation.config.QueryExpression;
 import xyz.erupt.annotation.constant.AnnotationConst;
@@ -39,6 +40,7 @@ import java.util.Set;
 @EruptI18n
 @Getter
 @Setter
+@EruptExtensible
 public class EruptRole extends HyperModelUpdateVo {
 
     // Owner tenant, UpmsTenant.PLATFORM for the platform, restricted and stamped by Hibernate

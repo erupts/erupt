@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import xyz.erupt.annotation.constant.SceneEnum;
 import xyz.erupt.annotation.config.QueryExpression;
 import xyz.erupt.annotation.fun.PowerObject;
 import xyz.erupt.annotation.query.Condition;
@@ -35,6 +37,7 @@ import xyz.erupt.core.service.EruptService;
 import xyz.erupt.core.util.DateUtil;
 import xyz.erupt.core.util.EruptUtil;
 import xyz.erupt.core.util.Erupts;
+import xyz.erupt.core.util.ReflectUtil;
 import xyz.erupt.core.util.SecurityUtil;
 import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.core.view.Page;
@@ -48,8 +51,10 @@ import xyz.erupt.excel.util.ExcelUtil;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -173,28 +178,45 @@ public class EruptExcelController {
             throw new EruptWebApiRuntimeException(String.format(I18nTranslate.$translate("excel.parse_error"), xlsxCodec.name(), e.getMessage()), e);
         }
         try {
-            List<Object> eruptDataList = new ArrayList<>();
-            int row = 1;
-            for (JsonObject data : list) {
-                row++;
-                R<Void> validation = EruptUtil.validateEruptValue(eruptModel, data);
-                if (!validation.isSuccess()) {
-                    throw new EruptWebApiRuntimeException(String.format(I18nTranslate.$translate("excel.row_error"), row, validation.getMessage()));
-                }
-                try {
-                    EruptValueValidator.validate(eruptModel, data, null);
-                } catch (EruptApiErrorTip e) {
-                    throw new EruptWebApiRuntimeException(String.format(I18nTranslate.$translate("excel.row_error"), row, e.getMessage()));
-                }
-                eruptDataList.add(eruptModifyService.eruptInsertDataProcess(eruptModel, data));
-            }
-            DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.excelImportProcess(eruptDataList)));
-            eruptModifyController.batchAddEruptData(eruptModel, eruptDataList);
+            this.importRecords(eruptModel, list);
         } catch (Exception e) {
             log.error("import error {}", eruptModel.getEruptName(), e);
             throw new EruptWebApiRuntimeException(String.format(I18nTranslate.$translate("excel.import_error"), e.getMessage()));
         }
         return R.ok();
+    }
+
+    // Validate every record and insert them all; a record's row in the file is its index + 2
+    @SneakyThrows
+    @Transactional
+    public void importRecords(EruptModel eruptModel, List<JsonObject> records) {
+        List<Object> eruptDataList = new ArrayList<>();
+        // an entity cannot hold the values of the fields added at runtime: they wait here for its key
+        Map<Object, JsonObject> sources = new IdentityHashMap<>();
+        int row = 1;
+        for (JsonObject data : records) {
+            row++;
+            R<Void> validation = EruptUtil.validateEruptValue(eruptModel, data);
+            if (!validation.isSuccess()) {
+                throw new EruptWebApiRuntimeException(String.format(I18nTranslate.$translate("excel.row_error"), row, validation.getMessage()));
+            }
+            try {
+                EruptValueValidator.validate(eruptModel, data, null);
+            } catch (EruptApiErrorTip e) {
+                throw new EruptWebApiRuntimeException(String.format(I18nTranslate.$translate("excel.row_error"), row, e.getMessage()));
+            }
+            Object entity = eruptModifyService.eruptInsertDataProcess(eruptModel, data);
+            sources.put(entity, data);
+            eruptDataList.add(entity);
+        }
+        DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.excelImportProcess(eruptDataList)));
+        eruptModifyController.batchAddEruptData(eruptModel, eruptDataList);
+        if (!eruptModel.extended()) return;
+        Field pk = ReflectUtil.findClassField(eruptModel.getClazz(), eruptModel.getErupt().primaryKeyCol());
+        for (Object entity : eruptDataList) {
+            JsonObject data = sources.get(entity);
+            if (null != data) eruptModifyService.writeExtend(eruptModel, pk.get(entity), EruptUtil.extendValues(eruptModel, data, SceneEnum.ADD));
+        }
     }
 
 }

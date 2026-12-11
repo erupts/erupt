@@ -52,6 +52,9 @@ public class EruptDataServiceDbImpl implements IEruptDataService {
     }
 
     @Resource
+    private EruptExtendColumnService extendColumnService;
+
+    @Resource
     private EruptJpaDao eruptJpaDao;
 
     @Resource
@@ -202,6 +205,16 @@ public class EruptDataServiceDbImpl implements IEruptDataService {
     }
 
     @Override
+    public Map<String, Object> readExtend(EruptModel eruptModel, Object id) {
+        return extendColumnService.read(eruptModel, id);
+    }
+
+    @Override
+    public void writeExtend(EruptModel eruptModel, Object id, Map<String, Object> values) {
+        extendColumnService.write(eruptModel, id, values);
+    }
+
+    @Override
     public void deleteData(EruptModel eruptModel, Object object) {
         eruptJpaDao.removeEntity(eruptModel.getClazz(), object);
     }
@@ -219,8 +232,8 @@ public class EruptDataServiceDbImpl implements IEruptDataService {
     public Collection<Map<String, Object>> queryColumn(EruptModel eruptModel, List<Column> columns, EruptQuery query) {
         StringBuilder hql = new StringBuilder();
         List<String> columnStrList = new ArrayList<>();
-        columns.forEach(column -> columnStrList.add(EruptJpaUtils.completeHqlPath(eruptModel.getEruptName()
-                , column.getName()) + " as " + column.getAlias()));
+        columns.forEach(column -> columnStrList.add(EruptJpaUtils.fieldPath(eruptModel, column.getName())
+                + " as " + column.getAlias()));
         hql.append("select new map(").append(String.join(", ", columnStrList))
                 .append(") from ").append(eruptModel.getEruptName()).append(" as ").append(eruptModel.getEruptName());
         Set<String> aliasSet = new HashSet<>();
@@ -241,7 +254,8 @@ public class EruptDataServiceDbImpl implements IEruptDataService {
         for (Condition condition : conditions) {
             String param = "p" + params.size();
             EruptFieldModel fieldModel = eruptModel.getEruptFieldMap().get(condition.getKey());
-            hql.append(EruptJpaUtils.AND).append(EruptJpaUtils.legalPath(condition.getKey())).append(" = :").append(param);
+            hql.append(EruptJpaUtils.AND).append(null != fieldModel && fieldModel.isExtend()
+                    ? EruptJpaUtils.extendColumn(eruptModel, fieldModel) : EruptJpaUtils.legalPath(condition.getKey())).append(" = :").append(param);
             params.put(param, null == fieldModel ? condition.getValue()
                     : EruptUtil.convertObjectType(fieldModel, condition.getValue()));
         }

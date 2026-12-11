@@ -16,6 +16,7 @@ import xyz.erupt.core.query.Column;
 import xyz.erupt.core.query.EruptQuery;
 import xyz.erupt.core.util.DataHandlerUtil;
 import xyz.erupt.core.util.EruptUtil;
+import xyz.erupt.core.util.ReflectUtil;
 import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.core.view.TreeModel;
 
@@ -32,7 +33,17 @@ public class PreEruptDataService {
         Object data = DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz())
                 .findDataById(eruptModel, EruptUtil.toEruptId(eruptModel, id));
         DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.editBehavior(data)));
-        return EruptUtil.generateEruptDataMap(eruptModel, data, valueMapping);
+        return this.withExtend(eruptModel, data, EruptUtil.generateEruptDataMap(eruptModel, data, valueMapping));
+    }
+
+    // the record's map with the values of the fields added to its model at runtime
+    @lombok.SneakyThrows
+    private Map<String, Object> withExtend(EruptModel eruptModel, Object data, Map<String, Object> map) {
+        if (null == data || !eruptModel.extended()) return map;
+        Object pk = ReflectUtil.findFieldChain(eruptModel.getErupt().primaryKeyCol(), data);
+        if (null == pk) return map;
+        EruptUtil.putExtendValues(eruptModel, DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).readExtend(eruptModel, pk), map);
+        return map;
     }
 
     // get by several pks: one read of the store for all of them where it can (IEruptDataService.findDataByIds)
@@ -41,7 +52,7 @@ public class PreEruptDataService {
         for (Object data : DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz())
                 .findDataByIds(eruptModel, ids.stream().map(id -> EruptUtil.toEruptId(eruptModel, id)).toList())) {
             DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.editBehavior(data)));
-            list.add(EruptUtil.generateEruptDataMap(eruptModel, data, valueMapping));
+            list.add(this.withExtend(eruptModel, data, EruptUtil.generateEruptDataMap(eruptModel, data, valueMapping)));
         }
         return list;
     }
