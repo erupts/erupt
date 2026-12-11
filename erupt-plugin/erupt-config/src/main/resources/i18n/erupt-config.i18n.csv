@@ -21,6 +21,8 @@ Key / value,键值对,鍵值對,Key / value,Clé / valeur,キー / 値,키 / 값
 JSON,JSON,JSON,JSON,JSON,JSON,JSON,JSON,JSON,JSON,JSON,JSON,JSON
 config.json_invalid,JSON 格式不正确,JSON 格式不正確,Invalid JSON,JSON invalide,JSON の形式が正しくありません,잘못된 JSON입니다,Некорректный JSON,JSON no válido,Ungültiges JSON,JSON inválido,JSON tidak valid,JSON غير صالح
 config.yaml_invalid,YAML 格式不正确,YAML 格式不正確,Invalid YAML,YAML invalide,YAML の形式が正しくありません,잘못된 YAML입니다,Некорректный YAML,YAML no válido,Ungültiges YAML,YAML inválido,YAML tidak valid,YAML غير صالح
+config.number_invalid,数字格式不正确,數字格式不正確,Invalid number,Nombre invalide,数値の形式が正しくありません,잘못된 숫자입니다,Некорректное число,Número no válido,Ungültige Zahl,Número inválido,Angka tidak valid,رقم غير صالح
+config.date_invalid,日期格式不正确,日期格式不正確,Invalid date,Date invalide,日付の形式が正しくありません,잘못된 날짜입니다,Некорректная дата,Fecha no válida,Ungültiges Datum,Data inválida,Tanggal tidak valid,تاريخ غير صالح
 List,列表,列表,List,Liste,リスト,목록,Список,Lista,Liste,Lista,Daftar,قائمة
 Datetime,日期时间,日期時間,Datetime,Date et heure,日時,날짜 및 시간,Дата и время,Fecha y hora,Datum und Uhrzeit,Data e hora,Tanggal dan waktu,التاريخ والوقت
 Color,颜色,顏色,Color,Couleur,色,색상,Цвет,Color,Farbe,Cor,Warna,اللون
