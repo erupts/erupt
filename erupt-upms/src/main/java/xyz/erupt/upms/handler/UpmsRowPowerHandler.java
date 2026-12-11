@@ -2,6 +2,7 @@ package xyz.erupt.upms.handler;
 
 import jakarta.annotation.Resource;
 import jakarta.persistence.Table;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -132,8 +133,15 @@ public class UpmsRowPowerHandler implements RowPowerHandler {
         return reach.size() == 1 ? reach.iterator().next() : reach.stream().collect(Collectors.joining(" or ", "(", ")"));
     }
 
-    // the reach of a rule; a rule whose owner field the model no longer has reaches nothing
+    // the reach of a rule: the rows of its scope that meet what it asks besides
     private static String ruled(EruptUser user, EruptModel model, RolePower.Row rule, LongFunction<Collection<Long>> below) {
+        String scoped = scoped(user, model, rule, below), where = rule.where();
+        if (StringUtils.isBlank(where) || NONE.equals(scoped)) return scoped;
+        return null == scoped ? where : "(" + scoped + " and " + where + ")";
+    }
+
+    // the reach of a rule's scope; a rule whose owner field the model no longer has reaches nothing
+    private static String scoped(EruptUser user, EruptModel model, RolePower.Row rule, LongFunction<Collection<Long>> below) {
         if (Scope.ALL == rule.scope()) return null;
         Field owner = owners(model).get(rule.owner());
         if (null == owner) return NONE;

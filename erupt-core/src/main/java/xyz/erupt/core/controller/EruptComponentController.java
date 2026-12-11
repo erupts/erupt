@@ -1,5 +1,6 @@
 package xyz.erupt.core.controller;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import org.springframework.web.bind.annotation.*;
@@ -41,6 +42,9 @@ import java.util.List;
 @RequestMapping(EruptRestPath.ERUPT_COMP)
 public class EruptComponentController {
 
+    // keys of the form a row sits in, in the body of choice-item-filter
+    private static final String PARENT = "$parent", PARENT_ERUPT = "erupt", PARENT_DATA = "data";
+
     /**
      * Auto-complete suggestions for an AUTO_COMPLETE field.
      *
@@ -48,7 +52,7 @@ public class EruptComponentController {
      * @param eruptName Simple class name of the @Erupt model
      * @param field Field name with edit type AUTO_COMPLETE
      * @param val Text typed so far
-     * @param data Current form values keyed by field name
+     * @param data Current form values keyed by field name; for a row of a sub-table, with the form it sits in under {@code $parent} as {@code {erupt, data}}
      * @return suggestions
      */
     @SuppressWarnings("unchecked")
@@ -104,7 +108,7 @@ public class EruptComponentController {
      * @apiNote Same as choice-item but the ChoiceFetchHandler sees the form values, so options can depend on other fields.
      * @param eruptName Simple class name of the @Erupt model
      * @param field Field name with edit type CHOICE
-     * @param data Current form values keyed by field name
+     * @param data Current form values keyed by field name; for a row of a sub-table, with the form it sits in under {@code $parent} as {@code {erupt, data}}
      * @return value/label pairs
      */
     @PostMapping("/choice-item-filter/{erupt}/{field}")
@@ -116,8 +120,16 @@ public class EruptComponentController {
         EruptFieldModel fieldModel = eruptModel.getEruptFieldMap().get(field);
         // a node erupt reaches here only for options no handler fetches: the form cannot change them
         if (eruptModel.isRemote()) return EruptUtil.getChoiceList(eruptModel, fieldModel);
-        Object o = GsonFactory.getGson().fromJson(data.toString(), eruptModel.getClazz());
-        return EruptUtil.getChoiceListFilter(eruptModel, fieldModel, o);
+        return EruptUtil.getChoiceListFilter(eruptModel, fieldModel, GsonFactory.getGson().fromJson(data, eruptModel.getClazz()), parent(data));
+    }
+
+    // the form a sub-table's row sits in, as the page sends it along with the row: {erupt, data}
+    private static Object parent(JsonObject row) {
+        JsonElement sent = row.remove(PARENT);
+        if (null == sent || !sent.isJsonObject()) return null;
+        JsonElement erupt = sent.getAsJsonObject().get(PARENT_ERUPT), data = sent.getAsJsonObject().get(PARENT_DATA);
+        EruptModel parent = null == erupt || !erupt.isJsonPrimitive() ? null : EruptCoreService.getErupt(erupt.getAsString());
+        return null == parent || null == data || !data.isJsonObject() ? null : GsonFactory.getGson().fromJson(data, parent.getClazz());
     }
 
     /**
@@ -125,7 +137,7 @@ public class EruptComponentController {
      *
      * @param eruptName Simple class name of the @Erupt model
      * @param field Field name with edit type TAGS
-     * @param data Current form values keyed by field name
+     * @param data Current form values keyed by field name; for a row of a sub-table, with the form it sits in under {@code $parent} as {@code {erupt, data}}
      * @return tags
      */
     @PostMapping("/tags-item/{erupt}/{field}")
@@ -153,7 +165,7 @@ public class EruptComponentController {
      *
      * @param eruptName Simple class name of the @Erupt model
      * @param field Field name with edit type TEXTAREA
-     * @param data Current form values keyed by field name
+     * @param data Current form values keyed by field name; for a row of a sub-table, with the form it sits in under {@code $parent} as {@code {erupt, data}}
      * @return mention candidates
      */
     @PostMapping("/textarea-mention/{erupt}/{field}")
@@ -174,7 +186,7 @@ public class EruptComponentController {
      * @apiNote Hands the whole form to the EruptButtonHandler and returns what it wants the frontend to do: a script to evaluate, form values to populate and edit expressions to apply.
      * @param eruptName Simple class name of the @Erupt model
      * @param field Field name with edit type BUTTON
-     * @param data Current form values keyed by field name
+     * @param data Current form values keyed by field name; for a row of a sub-table, with the form it sits in under {@code $parent} as {@code {erupt, data}}
      * @return handler result
      */
     @SuppressWarnings("unchecked")

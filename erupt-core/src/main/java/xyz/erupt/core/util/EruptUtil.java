@@ -214,7 +214,12 @@ public class EruptUtil {
     }
 
     public static List<VLModel> getChoiceListFilter(EruptModel eruptModel, EruptFieldModel fieldModel, Object data) {
-        return enumFallback(eruptModel, fieldModel, getChoiceListFilter(eruptModel, fieldModel.getEruptField().edit(), data));
+        return getChoiceListFilter(eruptModel, fieldModel, data, null);
+    }
+
+    // parent: the form the row sits in, for a row of a sub-table
+    public static List<VLModel> getChoiceListFilter(EruptModel eruptModel, EruptFieldModel fieldModel, Object data, Object parent) {
+        return enumFallback(eruptModel, fieldModel, getChoiceListFilter(eruptModel, fieldModel.getEruptField().edit(), data, parent));
     }
 
     // A CHOICE field typed as a Java enum needs neither vl nor fetchHandler: its constants are the options,
@@ -250,15 +255,20 @@ public class EruptUtil {
 
     @SuppressWarnings("unchecked")
     public static List<VLModel> getChoiceListFilter(EruptModel eruptModel, Edit edit, Object data) {
+        return getChoiceListFilter(eruptModel, edit, data, null);
+    }
+
+    @SuppressWarnings("unchecked")
+    public static List<VLModel> getChoiceListFilter(EruptModel eruptModel, Edit edit, Object data, Object parent) {
         List<VLModel> vls = new ArrayList<>();
         if (edit.type() == EditType.CHOICE) {
             vls.addAll(Stream.of(edit.choiceType().vl()).map(vl -> new VLModel(vl.value(), vl.label(), vl.desc(), vl.color(), vl.disable())).toList());
             Stream.of(edit.choiceType().fetchHandler()).filter(clazz -> !clazz.isInterface()).forEach(clazz ->
-                    Optional.ofNullable(EruptSpringUtil.getBean(clazz).fetchFilter(data, edit.choiceType().fetchHandlerParams())).ifPresent(vls::addAll));
+                    Optional.ofNullable(EruptSpringUtil.getBean(clazz).fetchFilter(data, parent, edit.choiceType().fetchHandlerParams())).ifPresent(vls::addAll));
         } else if (edit.type() == EditType.MULTI_CHOICE) {
             vls.addAll(Stream.of(edit.multiChoiceType().vl()).map(vl -> new VLModel(vl.value(), vl.label(), vl.desc(), vl.color(), vl.disable())).toList());
             Stream.of(edit.multiChoiceType().fetchHandler()).filter(clazz -> !clazz.isInterface()).forEach(clazz ->
-                    Optional.ofNullable(EruptSpringUtil.getBean(clazz).fetchFilter(data, edit.multiChoiceType().fetchHandlerParams())).ifPresent(vls::addAll));
+                    Optional.ofNullable(EruptSpringUtil.getBean(clazz).fetchFilter(data, parent, edit.multiChoiceType().fetchHandlerParams())).ifPresent(vls::addAll));
         }
         if (eruptModel.isI18n()) {
             vls.forEach(vl -> vl.setLabel(I18nTranslate.$translate(vl.getLabel())));
