@@ -24,6 +24,7 @@ import xyz.erupt.core.view.EruptBuildModel;
 import xyz.erupt.core.view.EruptFieldModel;
 import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.designer.model.DesignerEntity;
+import xyz.erupt.designer.EruptDesigned;
 import xyz.erupt.designer.pojo.DesignerForm;
 import xyz.erupt.core.proxy.JsonAnnotationProxy;
 import xyz.erupt.designer.store.DesignerStore;
@@ -34,6 +35,7 @@ import xyz.erupt.linq.lambda.LambdaSee;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.util.*;
+import java.util.function.Function;
 
 /**
  * Convert designer json to a runtime {@link EruptModel}: the template class supplies real
@@ -54,10 +56,17 @@ public class EruptDesignerService {
     @Resource
     private DesignerStore designerStore;
 
-    @SneakyThrows
     public EruptModel toEruptModel(DesignerForm form) {
+        EruptModel model = this.toEruptModel(form, DesignerClassFactory::javaType, 0);
+        model.getTags().put(EruptDesigned.class.getSimpleName(), new JsonObject());
+        return model;
+    }
+
+    // javaType: what each field holds; sortBase: where the fields' sort order starts
+    @SneakyThrows
+    public EruptModel toEruptModel(DesignerForm form, Function<DesignerForm.DesignerField, Class<?>> javaType, int sortBase) {
         // template class supplies annotation instances; the real carrier class is generated via bytecode (real fields → full Gson/reflection pipeline)
-        Class<?> dynamicClass = DesignerClassFactory.build(form);
+        Class<?> dynamicClass = DesignerClassFactory.build(form, javaType);
         EruptModel model = new EruptModel(EruptDesignerTemplate.class);
         model.setClazz(dynamicClass);
         // EruptModel constructor scans tags from the template class; re-scan the dynamic class here so @EruptFlow and other @EruptTag annotations are recognized
@@ -79,7 +88,7 @@ public class EruptDesignerService {
         model.getEruptFieldModels().add(idField);
         model.getEruptFieldMap().put(idField.getFieldName(), idField);
         String editTypeMember = LambdaSee.method(Edit::type);
-        int sort = 0;
+        int sort = sortBase;
         for (DesignerForm.DesignerField designerField : Optional.ofNullable(form.getFields()).orElse(new ArrayList<>())) {
             EditType editType = Optional.ofNullable(designerField.getEdit())
                     .filter(it -> it.has(editTypeMember))

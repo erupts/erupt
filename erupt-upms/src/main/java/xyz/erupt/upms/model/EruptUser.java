@@ -7,6 +7,7 @@ import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.TenantId;
 import xyz.erupt.annotation.Erupt;
 import xyz.erupt.annotation.EruptField;
+import xyz.erupt.annotation.EruptExtensible;
 import xyz.erupt.annotation.EruptI18n;
 import xyz.erupt.annotation.config.QueryExpression;
 import xyz.erupt.annotation.constant.AnnotationConst;
@@ -23,6 +24,7 @@ import xyz.erupt.annotation.sub_field.ViewType;
 import xyz.erupt.annotation.sub_field.sub_edit.*;
 import xyz.erupt.core.constant.RegexConst;
 import xyz.erupt.core.module.MetaUserinfo;
+import xyz.erupt.upms.handler.AdminScopeFilter;
 import xyz.erupt.upms.handler.ViaMenuValueCtrl;
 import xyz.erupt.upms.helper.HyperModelCreatorVo;
 import xyz.erupt.upms.helper.UpmsSecurityHelper;
@@ -51,6 +53,8 @@ import java.util.stream.Collectors;
         dataProxy = EruptUserDataProxy.class,
         linkTree = @LinkTree(field = "eruptOrg"),
         orderBy = "EruptUser.id",
+        // an administrator narrowed to some organizations sees their users only (UpmsAdminScope)
+        filter = @Filter(conditionHandler = AdminScopeFilter.class, params = AdminScopeFilter.USER),
         layout = @Layout(tableLeftFixed = 1),
         rowOperation = {
                 @RowOperation(code = "resetPwd", title = "Reset Password",
@@ -72,6 +76,7 @@ import java.util.stream.Collectors;
         }
 )
 @EruptI18n
+@EruptExtensible
 @Getter
 @Setter
 public class EruptUser extends HyperModelCreatorVo implements UpmsSecurityHelper.PasswordHolder {
@@ -187,7 +192,8 @@ public class EruptUser extends HyperModelCreatorVo implements UpmsSecurityHelper
     @ManyToOne
     @EruptField(
             views = @View(title = "Org", column = "name"),
-            edit = @Edit(title = "Org", type = EditType.REFERENCE_TREE, referenceTreeType = @ReferenceTreeType(pid = "parentOrg.id"))
+            edit = @Edit(title = "Org", type = EditType.REFERENCE_TREE, referenceTreeType = @ReferenceTreeType(pid = "parentOrg.id"),
+                    filter = @Filter(conditionHandler = AdminScopeFilter.class, params = AdminScopeFilter.ORG))
     )
     private EruptOrg eruptOrg;
 

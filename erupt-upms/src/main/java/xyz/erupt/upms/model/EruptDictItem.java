@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import xyz.erupt.annotation.Erupt;
 import xyz.erupt.annotation.EruptField;
+import xyz.erupt.annotation.EruptExtensible;
 import xyz.erupt.annotation.EruptI18n;
 import xyz.erupt.annotation.config.QueryExpression;
 import xyz.erupt.annotation.constant.AnnotationConst;
@@ -31,6 +32,7 @@ import xyz.erupt.jpa.model.MetaModelUpdateVo;
 @Getter
 @Setter
 @EruptI18n
+@EruptExtensible
 public class EruptDictItem extends MetaModelUpdateVo {
 
     @Column(length = AnnotationConst.CODE_LENGTH)

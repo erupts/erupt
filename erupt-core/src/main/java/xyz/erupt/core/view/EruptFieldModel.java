@@ -37,6 +37,10 @@ public class EruptFieldModel extends CloneSupport<EruptFieldModel> {
 
     private transient boolean starting;
 
+    // a field added at runtime (erupt-designer extend mode): its value lives in an extension column
+    // of the model's table, not in the entity, so it is never read or written through the field
+    private transient boolean extend;
+
     private String fieldName;
 
     private String fieldReturnName;

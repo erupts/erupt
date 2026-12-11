@@ -18,21 +18,30 @@ public class DataHandlerUtil {
 
     // Reference method: Generate tree structure data
     public static List<TreeModel> quoteTree(List<TreeModel> treeModels) {
+        return quoteTree(treeModels, false);
+    }
+
+    /**
+     * @param orphansAsRoots whether a node whose parent is not among the nodes stands as a root: so it does where
+     *                       the parent was filtered out (a row filter, a data scope), but not under a configured root
+     *                       id, which leaves out what is above it on purpose
+     */
+    public static List<TreeModel> quoteTree(List<TreeModel> treeModels, boolean orphansAsRoots) {
         Map<String, TreeModel> treeModelMap = new LinkedHashMap<>(treeModels.size());
         treeModels.forEach(treeModel -> treeModelMap.put(treeModel.getId(), treeModel));
         List<TreeModel> resultTreeModels = new ArrayList<>();
         treeModels.forEach(treeModel -> {
-            if (treeModel.isRoot()) {
+            TreeModel parentTreeModel = treeModel.isRoot() ? null : treeModelMap.get(treeModel.getPid());
+            if (null == parentTreeModel) {
+                if (!treeModel.isRoot() && !orphansAsRoots) return;
                 treeModel.setLevel(1);
                 resultTreeModels.add(treeModel);
                 return;
             }
-            Optional.ofNullable(treeModelMap.get(treeModel.getPid())).ifPresent(parentTreeModel -> {
-                Collection<TreeModel> children = CollectionUtils.isEmpty(parentTreeModel.getChildren()) ? new ArrayList<>() : parentTreeModel.getChildren();
-                children.add(treeModel);
-                children.forEach(child -> child.setLevel(Optional.ofNullable(parentTreeModel.getLevel()).orElse(1) + 1));
-                parentTreeModel.setChildren(children);
-            });
+            Collection<TreeModel> children = CollectionUtils.isEmpty(parentTreeModel.getChildren()) ? new ArrayList<>() : parentTreeModel.getChildren();
+            children.add(treeModel);
+            children.forEach(child -> child.setLevel(Optional.ofNullable(parentTreeModel.getLevel()).orElse(1) + 1));
+            parentTreeModel.setChildren(children);
         });
         return resultTreeModels;
     }

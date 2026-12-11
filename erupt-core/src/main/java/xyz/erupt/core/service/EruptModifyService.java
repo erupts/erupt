@@ -132,6 +132,7 @@ public class EruptModifyService {
         DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.beforeAdd(obj)));
         DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).addData(eruptModel, obj);
         Object pk = ReflectUtil.findClassField(eruptModel.getClazz(), eruptModel.getErupt().primaryKeyCol()).get(obj);
+        this.writeExtend(eruptModel, pk, EruptUtil.extendValues(eruptModel, data, SceneEnum.ADD));
         eruptService.verifyRowWritten(eruptModel, pk);
         DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.afterAdd(obj)));
         applicationEventPublisher.publishEvent(new EruptAddEvent<>(eruptModel.getClazz(), obj));
@@ -187,11 +188,24 @@ public class EruptModifyService {
         // exactly the rules the edit form runs: every field's own rules, a @Dynamic rule that reads
         // another field, and DataProxy#validate against a complete entity
         JsonObject merged = GsonFactory.getGson().toJsonTree(old).getAsJsonObject();
+        Object pk = pkField.get(old);
+        // the fields added at runtime are not in the entity: the row is whole only with their stored values
+        if (eruptModel.extended()) {
+            DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).readExtend(eruptModel, pk)
+                    .forEach((name, stored) -> merged.add(name, GsonFactory.getGson().toJsonTree(stored)));
+        }
         merged.add(fieldName, value);
         R<Void> validation = EruptUtil.validateEruptValue(eruptModel, merged, FieldPowerHandler.Scene.EDIT);
         EruptValueValidator.validate(eruptModel, merged, old);
         if (!validation.isSuccess()) {
             throw new EruptApiErrorTip(validation);
+        }
+        if (fieldModel.isExtend()) {
+            JsonObject cell = new JsonObject();
+            cell.add(fieldName, value);
+            this.writeExtend(eruptModel, pk, EruptUtil.extendValues(eruptModel, cell, SceneEnum.EDIT));
+            this.modifyLog(eruptModel, "UPDATE", eruptModel.getErupt().primaryKeyCol() + "=" + id + " -> " + cell);
+            return;
         }
         Object realOld = eruptModel.getClazz().getDeclaredConstructor().newInstance();
         // reflective copy: runtime-generated carrier classes (erupt-designer) have no accessors
@@ -275,6 +289,8 @@ public class EruptModifyService {
         OldEntityTL.set(oldData);
         Object obj = old;
         this.saveEdit(eruptModel, obj, () -> EruptUtil.dataTarget(eruptModel, o, obj, SceneEnum.EDIT));
+        this.writeExtend(eruptModel, ReflectUtil.findClassField(eruptModel.getClazz(), eruptModel.getErupt().primaryKeyCol()).get(obj),
+                EruptUtil.extendValues(eruptModel, data, SceneEnum.EDIT));
         if (verifyIdPermissions) {
             eruptService.verifyRowWritten(eruptModel, data.get(eruptModel.getErupt().primaryKeyCol()).getAsString());
         }
@@ -284,6 +300,11 @@ public class EruptModifyService {
         this.modifyLog(eruptModel, "UPDATE", oldData + " -> " + maskedData);
         DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.afterUpdate(obj)));
         applicationEventPublisher.publishEvent(new EruptEditEvent<>(eruptModel.getClazz(), obj, realOld));
+    }
+
+    // the values of the fields added to the model at runtime go to their columns once the row exists
+    public void writeExtend(EruptModel eruptModel, Object pk, Map<String, Object> values) {
+        if (!values.isEmpty()) DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).writeExtend(eruptModel, pk, values);
     }
 
     // write the submitted values onto the loaded row, run beforeUpdate and save, inside the store's edit scope
