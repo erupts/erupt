@@ -126,4 +126,22 @@ public class EruptTokenService {
         return count;
     }
 
+    /**
+     * End every live session of a user, found by the user id each session keeps (ids are unique
+     * across tenants, accounts are not). Used when what a user may reach shrinks behind their back
+     * (a role taken away): the menus a session cached at sign-in would otherwise outlive it.
+     */
+    public int logoutUser(Long uid) {
+        int count = 0;
+        for (String key : eruptSessionService.keys(SessionKey.TOKEN_OLINE)) {
+            String token = key.substring(SessionKey.TOKEN_OLINE.length());
+            MetaUserinfo userinfo = eruptSessionService.get(SessionKey.USER_INFO + token, MetaUserinfo.class);
+            if (null != userinfo && Objects.equals(uid, userinfo.getId())) {
+                this.logoutToken(userinfo.getAccount(), token);
+                count++;
+            }
+        }
+        return count;
+    }
+
 }

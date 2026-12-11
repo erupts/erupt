@@ -210,7 +210,7 @@ public class UpmsRowPowerHandler implements RowPowerHandler {
     }
 
     // an organization and every one under it
-    private Collection<Long> below(long org) {
+    public Collection<Long> below(long org) {
         Map<Long, List<Long>> children = new HashMap<>();
         List<Object[]> rows = eruptDao.getEntityManager().createQuery(String.format("select o.%s, p.%s from %s o left join o.%s p",
                 ID, ID, EruptOrg.class.getSimpleName(), PARENT), Object[].class).getResultList();
