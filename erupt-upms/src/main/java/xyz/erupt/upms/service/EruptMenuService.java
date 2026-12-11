@@ -12,6 +12,7 @@ import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.util.Erupts;
 import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.jpa.dao.EruptDao;
+import xyz.erupt.linq.lambda.LambdaSee;
 import xyz.erupt.upms.enums.EruptFunPermissions;
 import xyz.erupt.upms.model.EruptMenu;
 import xyz.erupt.upms.model.EruptRole;
@@ -50,6 +51,21 @@ public class EruptMenuService implements DataProxy<EruptMenu> {
 
     @Resource
     private ObjectProvider<UpmsMenuScope> menuScope;
+
+    private static final String MENU_VALUES = String.format("select m.%s from %s m where m.%s is not null",
+            LambdaSee.field(EruptMenu::getValue), EruptMenu.class.getSimpleName(), LambdaSee.field(EruptMenu::getValue));
+
+    /**
+     * The models a menu opens: the pages a user reaches, as against the models that only serve
+     * one (the form of a dialog, the rows of a sub-table, a slim view to pick from). What is set
+     * per model (permissions, for instance) is offered for these.
+     */
+    public Set<String> pageErupts() {
+        return eruptDao.getEntityManager().createQuery(MENU_VALUES, String.class).getResultStream()
+                // a menu value may carry parameters after a "?"
+                .map(it -> EruptCoreService.getErupt(it.split("\\?")[0])).filter(Objects::nonNull)
+                .map(EruptModel::getEruptName).collect(Collectors.toSet());
+    }
 
     /**
      * Menus of a user: every menu for an administrator, the menus of the active roles otherwise,
