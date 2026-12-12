@@ -2,6 +2,7 @@ package xyz.erupt.ai_claw.tool;
 
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import jakarta.annotation.Resource;
@@ -142,9 +143,9 @@ public class EruptModelTools {
     @Tool("Insert a new record into the specified erupt model. Call eruptSchema first to ensure the data object contains all required fields with correct types.")
     public String insertEruptData(
             @P(ERUPT_NAME_PARAM_HINT) String eruptName,
-            @P("JSON object representing the new record. Field names and types must match the model schema obtained from eruptSchema.") Map<String, Object> data) {
+            @P("The new record as a JSON object text, e.g. {\"code\":\"HQ\",\"name\":\"Headquarters\"}. Field names and types must match the model schema obtained from eruptSchema.") String data) {
         checkErupt(eruptName, PowerObject::isAdd);
-        JsonObject jsonObject = GsonFactory.getGson().toJsonTree(data).getAsJsonObject();
+        JsonObject jsonObject = JsonParser.parseString(data).getAsJsonObject();
         return "Insert success, Primary key:" + eruptModifyService.insertEruptData(EruptCoreService.getEruptWithRemote(eruptName), jsonObject);
     }
 
@@ -160,9 +161,9 @@ public class EruptModelTools {
     @Tool("Update an existing record in the specified erupt model. It is strongly recommended to call findEruptDataByPk first to retrieve the current record, then modify only the necessary fields before submitting the update. The data object must include the primary key field.")
     public String updateEruptData(
             @P(ERUPT_NAME_PARAM_HINT) String eruptName,
-            @P("JSON object representing the updated record. Must include the primary key field. Obtain the full record via findEruptDataByPk first to avoid overwriting fields with null or incorrect values.") Map<String, Object> data) {
+            @P("The updated record as a JSON object text. Must include the primary key field. Obtain the full record via findEruptDataByPk first to avoid overwriting fields with null or incorrect values.") String data) {
         checkErupt(eruptName, PowerObject::isEdit);
-        JsonObject jsonObject = GsonFactory.getGson().toJsonTree(data).getAsJsonObject();
+        JsonObject jsonObject = JsonParser.parseString(data).getAsJsonObject();
         eruptModifyService.updateEruptData(EruptCoreService.getEruptWithRemote(eruptName), jsonObject);
         return "success";
     }
@@ -192,7 +193,7 @@ public class EruptModelTools {
             @P(ERUPT_NAME_PARAM_HINT) String eruptName,
             @P("Operation code, from eruptOperations") String code,
             @P(value = "Primary keys of the rows to act on; omit for a BUTTON operation", required = false) List<String> ids,
-            @P(value = "Form values, for an operation that asks for a form", required = false) Map<String, Object> form) {
+            @P(value = "Form values as a JSON object text, for an operation that asks for a form", required = false) String form) {
         RowOperation operation = Arrays.stream(this.operable(eruptName).getErupt().rowOperation())
                 .filter(it -> it.code().equals(code)).filter(EruptModelTools::callable).findFirst()
                 .orElseThrow(() -> new EruptWebApiRuntimeException("No such row operation: " + code));
@@ -206,7 +207,7 @@ public class EruptModelTools {
         JsonObject body = new JsonObject();
         body.add(OPERATION_IDS, GsonFactory.getGson().toJsonTree(operation.mode() == RowOperation.Mode.BUTTON || null == ids ? List.of() : ids));
         body.add(OPERATION_PARAM, void.class == operation.eruptClass() ? JsonNull.INSTANCE
-                : GsonFactory.getGson().toJsonTree(null == form ? Map.of() : form));
+                : null == form || form.isBlank() ? new JsonObject() : JsonParser.parseString(form));
         R<?> result = eruptDataController.eruptOperatorExec(eruptName, code, body);
         Erupts.requireTrue(result.isSuccess(), result.getMessage());
         return StringUtils.defaultIfBlank(result.getMessage(), "success");
