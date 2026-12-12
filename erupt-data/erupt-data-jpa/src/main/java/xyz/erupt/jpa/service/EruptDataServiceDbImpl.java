@@ -10,6 +10,7 @@ import jakarta.persistence.PersistenceUnitUtil;
 import jakarta.persistence.Query;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
+import jakarta.persistence.metamodel.PluralAttribute;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -123,6 +124,8 @@ public class EruptDataServiceDbImpl implements IEruptDataService {
         String pk = eruptModel.getErupt().primaryKeyCol();
         List<?> keys = new ArrayList<>(new LinkedHashSet<>(ids));
         return entityManagerService.getEntityManager(clazz, (em) -> {
+            // a collection stored in a column of its own (a JSON Set) is read with the row: nothing to join, the list has it
+            if (!(em.getMetamodel().entity(clazz).getAttribute(field) instanceof PluralAttribute)) return null;
             Set<String> filled = new HashSet<>();
             for (int i = 0; i < keys.size(); i += FIND_ID_CHUNK) {
                 CriteriaQuery<Object> query = em.getCriteriaBuilder().createQuery(Object.class);
