@@ -20,12 +20,9 @@ import xyz.erupt.config.boot.ConfigValues;
 import xyz.erupt.config.form.ConfigCopyForm;
 import xyz.erupt.config.handler.ConfigItemHandler;
 import xyz.erupt.config.handler.ConfigRefreshHandler;
+import xyz.erupt.config.handler.ConfigValueShape;
 import xyz.erupt.config.proxy.ConfigItemDataProxy;
 import xyz.erupt.jpa.model.MetaModel;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Map;
 
 /**
  * One key of one profile. The page lists the profiles on the left and the picked profile's keys
@@ -78,7 +75,8 @@ public class ConfigItem extends MetaModel {
     private String key;
 
     @Column(name = TYPE_COLUMN)
-    @EruptField(views = @View(title = "Type"), edit = @Edit(title = "Type", notNull = true, search = @Search, type = EditType.CHOICE, choiceType = @ChoiceType(vl = {
+    @EruptField(views = @View(title = "Type"), edit = @Edit(title = "Type", notNull = true, search = @Search, type = EditType.CHOICE,
+            onchange = ConfigValueShape.class, choiceType = @ChoiceType(vl = {
             @VL(value = ConfigValues.STRING, label = "String"), @VL(value = ConfigValues.PASSWORD, label = "Password"),
             @VL(value = ConfigValues.TEXT, label = "Multiline Text"), @VL(value = ConfigValues.NUMBER, label = "Number"),
             @VL(value = ConfigValues.BOOLEAN, label = "Boolean"), @VL(value = ConfigValues.LIST, label = "List"),
@@ -91,92 +89,10 @@ public class ConfigItem extends MetaModel {
     })))
     private String type = ConfigValues.STRING;
 
-    // What is stored and read, whatever the type; the editors below write it on save
+    // One column of text whatever the type: the control it is typed in follows the type (ConfigValueShape)
     @Column(name = VALUE_COLUMN, length = AnnotationConst.CONFIG_LENGTH)
-    @EruptField(views = @View(title = "Value"), edit = @Edit(title = "Value", cellEdit = false,
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'STRING'")))
+    @EruptField(views = @View(title = "Value"), edit = @Edit(title = "Value", cellEdit = false))
     private String value;
-
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.PASSWORD, desc = "Always a secret: masked in the table and the form",
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'PASSWORD'")))
-    private String passwordValue;
-
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.TEXTAREA, textareaType = @TextareaType(length = 4000, minRows = 3, maxRows = 12),
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'TEXT'")))
-    private String textValue;
-
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.NUMBER, dynamic = @Dynamic(dependField = "type", condition = "value === 'NUMBER'")))
-    private Double numberValue;
-
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.BOOLEAN, boolType = @BoolType(trueText = "true", falseText = "false"),
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'BOOLEAN'")))
-    private Boolean boolValue;
-
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.TAGS, tagsType = @TagsType(joinSeparator = ","), desc = "Stored comma-separated; binds to a List or an array",
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'LIST'")))
-    private String listValue;
-
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.KEY_VALUE, desc = "Each entry becomes key.entry, so a Map property binds to it",
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'KEY_VALUE'")))
-    private Map<String, String> mapValue;
-
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.CODE_EDITOR, codeEditType = @CodeEditorType(language = "json"), desc = "Flattened into key.path and key[i] properties, the raw text kept under key",
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'JSON'")))
-    private String jsonValue;
-
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.CODE_EDITOR, codeEditType = @CodeEditorType(language = "yaml"), desc = "A yml fragment; flattened into key.path properties the way Spring reads a file",
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'YAML'")))
-    private String yamlValue;
-
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.DATE, dateType = @DateType(type = DateType.Type.DATE),
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'DATE'")))
-    private LocalDate dateValue;
-
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.DATE, dateType = @DateType(type = DateType.Type.DATE_TIME),
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'DATETIME'")))
-    private LocalDateTime dateTimeValue;
-
-    // A String on purpose: erupt's Gson has no LocalTime adapter, and the picker already hands over HH:mm:ss
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.DATE, dateType = @DateType(type = DateType.Type.TIME),
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'TIME'")))
-    private String timeValue;
-
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.COLOR, colorType = @ColorType,
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'COLOR'")))
-    private String colorValue;
-
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.ICON, desc = "A Font Awesome class list, read by the application as a string",
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'ICON'")))
-    private String iconValue;
-
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.HTML_EDITOR, htmlEditorType = @HtmlEditorType(HtmlEditorType.Type.CKEDITOR),
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'HTML'")))
-    private String htmlValue;
-
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.ATTACHMENT, attachmentType = @AttachmentType(type = AttachmentType.Type.IMAGE),
-            desc = "The property is the picture's path under erupt.upload-path",
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'IMAGE'")))
-    private String imageValue;
-
-    @Transient
-    @EruptField(edit = @Edit(title = "Value", type = EditType.ATTACHMENT, attachmentType = @AttachmentType, desc = "The property is the file's path under erupt.upload-path",
-            dynamic = @Dynamic(dependField = "type", condition = "value === 'ATTACHMENT'")))
-    private String fileValue;
 
     @Column(name = ENABLED_COLUMN)
     @EruptField(views = @View(title = "Enabled"), edit = @Edit(title = "Enabled", notNull = true, search = @Search,

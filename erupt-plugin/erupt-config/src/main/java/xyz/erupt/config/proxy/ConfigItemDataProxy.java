@@ -1,6 +1,7 @@
 package xyz.erupt.config.proxy;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.springframework.stereotype.Component;
 import xyz.erupt.annotation.fun.DataProxy;
@@ -9,7 +10,6 @@ import xyz.erupt.config.model.ConfigItem;
 import xyz.erupt.config.model.ConfigProfile;
 import xyz.erupt.config.service.EruptConfigService;
 import xyz.erupt.config.view.ConfigValueHtml;
-import xyz.erupt.core.config.GsonFactory;
 import xyz.erupt.core.context.OldEntityTL;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
 import xyz.erupt.core.i18n.I18nTranslate;
@@ -17,13 +17,15 @@ import xyz.erupt.core.util.DateUtil;
 import xyz.erupt.jpa.dao.EruptDao;
 import xyz.erupt.linq.lambda.LambdaSee;
 
+import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
- * One key per profile, the editor of the item's type reading and writing the stored value,
+ * One key per profile, the value kept the way the application reads its type,
  * secrets masked wherever text leaves the server, and the running values refreshed on every write.
  *
  * @author YuePeng
@@ -63,75 +65,52 @@ public class ConfigItemDataProxy implements DataProxy<ConfigItem> {
         }
     }
 
-    // The editor of the item's type writes the stored value
+    // The control of the item's type has written the value; it is kept the way the application reads the type
     private void store(ConfigItem item) {
-        String type = null == item.getType() ? ConfigValues.STRING : item.getType();
+        String type = null == item.getType() ? ConfigValues.STRING : item.getType(), value = item.getValue();
         if (ConfigValues.PASSWORD.equals(type)) item.setSecret(true);
+        if (ConfigItem.MASK.equals(value)) return;
+        boolean blank = null == value || value.isBlank();
         switch (type) {
-            case ConfigValues.PASSWORD -> item.setValue(item.getPasswordValue());
-            case ConfigValues.TEXT -> item.setValue(item.getTextValue());
-            case ConfigValues.NUMBER -> item.setValue(null == item.getNumberValue() ? null
-                    : item.getNumberValue() == Math.rint(item.getNumberValue()) ? String.valueOf(item.getNumberValue().longValue()) : String.valueOf(item.getNumberValue()));
-            case ConfigValues.BOOLEAN -> item.setValue(String.valueOf(Boolean.TRUE.equals(item.getBoolValue())));
-            case ConfigValues.LIST -> item.setValue(item.getListValue());
-            case ConfigValues.KEY_VALUE -> item.setValue(GsonFactory.getGson().toJson(null == item.getMapValue() ? Map.of() : item.getMapValue()));
+            case ConfigValues.NUMBER -> {
+                if (!blank) item.setValue(this.read(() -> new BigDecimal(value.trim()).stripTrailingZeros().toPlainString(), "config.number_invalid"));
+            }
+            case ConfigValues.BOOLEAN -> item.setValue(String.valueOf(Boolean.parseBoolean(value)));
+            case ConfigValues.KEY_VALUE -> {
+                JsonElement map = blank ? new JsonObject() : ConfigValues.parseJson(value);
+                if (null == map || !map.isJsonObject()) throw new EruptWebApiRuntimeException(I18nTranslate.$translate("config.json_invalid"));
+                item.setValue(map.toString());
+            }
             case ConfigValues.JSON -> {
-                if (!ConfigItem.MASK.equals(item.getJsonValue()) && null == ConfigValues.parseJson(item.getJsonValue())) {
-                    throw new EruptWebApiRuntimeException(I18nTranslate.$translate("config.json_invalid"));
-                }
-                item.setValue(item.getJsonValue());
+                if (null == ConfigValues.parseJson(value)) throw new EruptWebApiRuntimeException(I18nTranslate.$translate("config.json_invalid"));
             }
             case ConfigValues.YAML -> {
-                if (!ConfigItem.MASK.equals(item.getYamlValue()) && null == ConfigValues.parseYaml(item.getYamlValue())) {
-                    throw new EruptWebApiRuntimeException(I18nTranslate.$translate("config.yaml_invalid"));
-                }
-                item.setValue(item.getYamlValue());
+                if (null == ConfigValues.parseYaml(value)) throw new EruptWebApiRuntimeException(I18nTranslate.$translate("config.yaml_invalid"));
             }
-            case ConfigValues.DATE -> item.setValue(null == item.getDateValue() ? null : item.getDateValue().toString());
-            case ConfigValues.DATETIME -> item.setValue(null == item.getDateTimeValue() ? null : item.getDateTimeValue().toString());
-            case ConfigValues.TIME -> item.setValue(item.getTimeValue());
-            case ConfigValues.COLOR -> item.setValue(item.getColorValue());
-            case ConfigValues.ICON -> item.setValue(item.getIconValue());
-            case ConfigValues.IMAGE -> item.setValue(item.getImageValue());
-            case ConfigValues.HTML -> item.setValue(item.getHtmlValue());
-            case ConfigValues.ATTACHMENT -> item.setValue(item.getFileValue());
+            // ISO, the way Spring binds them
+            case ConfigValues.DATE -> item.setValue(blank ? null : this.read(() -> DateUtil.parseLocalDate(value).toString(), "config.date_invalid"));
+            case ConfigValues.DATETIME -> item.setValue(blank ? null : this.read(() -> DateUtil.parseLocalDateTime(value).toString(), "config.date_invalid"));
             default -> {
             }
         }
     }
 
-    // The stored value fills the editor of the item's type when the form opens; a secret shows the mask instead
+    private String read(Supplier<String> value, String invalid) {
+        try {
+            return value.get();
+        } catch (RuntimeException e) {
+            throw new EruptWebApiRuntimeException(I18nTranslate.$translate(invalid));
+        }
+    }
+
+    // The form opens on the stored value, a secret on the mask; the control of the item's type shows it
     @Override
     public void editBehavior(ConfigItem item) {
         String type = null == item.getType() ? ConfigValues.STRING : item.getType();
-        String value = Boolean.TRUE.equals(item.getSecret()) && MASKABLE.contains(type) ? ConfigItem.MASK : item.getValue();
-        item.setValue(value);
-        switch (type) {
-            case ConfigValues.PASSWORD -> item.setPasswordValue(value);
-            case ConfigValues.TEXT -> item.setTextValue(value);
-            case ConfigValues.NUMBER -> item.setNumberValue(null == value || value.isBlank() ? null : Double.valueOf(value));
-            case ConfigValues.BOOLEAN -> item.setBoolValue(Boolean.parseBoolean(value));
-            case ConfigValues.LIST -> item.setListValue(value);
-            case ConfigValues.KEY_VALUE -> {
-                JsonElement element = ConfigValues.parseJson(value);
-                Map<String, String> map = new LinkedHashMap<>();
-                if (null != element && element.isJsonObject()) {
-                    element.getAsJsonObject().entrySet().forEach(e -> map.put(e.getKey(), e.getValue().isJsonPrimitive() ? e.getValue().getAsString() : e.getValue().toString()));
-                }
-                item.setMapValue(map);
-            }
-            case ConfigValues.JSON -> item.setJsonValue(value);
-            case ConfigValues.YAML -> item.setYamlValue(value);
-            case ConfigValues.DATE -> item.setDateValue(null == value || value.isBlank() ? null : DateUtil.parseLocalDate(value));
-            case ConfigValues.DATETIME -> item.setDateTimeValue(null == value || value.isBlank() ? null : DateUtil.parseLocalDateTime(value));
-            case ConfigValues.TIME -> item.setTimeValue(value);
-            case ConfigValues.COLOR -> item.setColorValue(value);
-            case ConfigValues.ICON -> item.setIconValue(value);
-            case ConfigValues.IMAGE -> item.setImageValue(value);
-            case ConfigValues.HTML -> item.setHtmlValue(value);
-            case ConfigValues.ATTACHMENT -> item.setFileValue(value);
-            default -> {
-            }
+        if (Boolean.TRUE.equals(item.getSecret()) && MASKABLE.contains(type)) item.setValue(ConfigItem.MASK);
+        // the picker reads a date-time the way erupt writes one, not the ISO text Spring binds
+        else if (ConfigValues.DATETIME.equals(type) && null != item.getValue() && !item.getValue().isBlank()) {
+            item.setValue(DateUtil.parseLocalDateTime(item.getValue()).format(DateTimeFormatter.ofPattern(DateUtil.DATE_TIME.substring(0, 19))));
         }
     }
 
