@@ -12,29 +12,29 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import xyz.erupt.config.boot.ConfigJdbcReader;
+import xyz.erupt.config.boot.ConfigValues;
 import xyz.erupt.config.form.ConfigCopyForm;
 import xyz.erupt.config.handler.ConfigItemHandler;
+import xyz.erupt.config.handler.ConfigRefreshHandler;
 import xyz.erupt.config.model.ConfigEffectiveValue;
 import xyz.erupt.config.model.ConfigItem;
 import xyz.erupt.config.model.ConfigProfile;
 import xyz.erupt.config.service.EruptConfig;
 import xyz.erupt.config.service.EruptConfigService;
-import xyz.erupt.config.boot.ConfigValues;
-import xyz.erupt.config.handler.ConfigRefreshHandler;
 import xyz.erupt.core.context.MetaContext;
-import xyz.erupt.core.controller.EruptDataController;
-import xyz.erupt.core.view.TreeModel;
 import xyz.erupt.core.context.MetaErupt;
 import xyz.erupt.core.context.MetaUser;
+import xyz.erupt.core.controller.EruptDataController;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
 import xyz.erupt.core.module.MetaMenu;
 import xyz.erupt.core.module.MetaUserinfo;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.service.EruptModifyService;
-import xyz.erupt.core.service.PreEruptDataService;
 import xyz.erupt.core.service.EruptService;
+import xyz.erupt.core.service.PreEruptDataService;
 import xyz.erupt.core.util.Erupts;
 import xyz.erupt.core.view.TableQuery;
+import xyz.erupt.core.view.TreeModel;
 import xyz.erupt.test.EruptApplicationTests;
 import xyz.erupt.upms.service.EruptTokenService;
 
@@ -315,7 +315,7 @@ class ConfigTest extends EruptApplicationTests {
     @Test
     void theEditorOfTheTypeWritesTheValueAndKeyValuesFlattenToProperties() {
         JsonObject number = this.form("demo.port", "NUMBER");
-        number.addProperty("numberValue", 8080);
+        number.addProperty("value", 8080.0);
         MetaContext.register(new MetaErupt(ConfigItem.class.getSimpleName()));
         Object id = eruptModifyService.insertEruptData(EruptCoreService.getErupt(ConfigItem.class.getSimpleName()), number);
         assertEquals("8080", eruptDao.find(ConfigItem.class, id).getValue(), "a whole number is stored without a decimal part");
@@ -325,13 +325,13 @@ class ConfigTest extends EruptApplicationTests {
         JsonObject map = new JsonObject();
         map.addProperty("team", "data");
         map.addProperty("tier", "gold");
-        labels.add("mapValue", map);
+        labels.addProperty("value", map.toString());
         eruptModifyService.insertEruptData(EruptCoreService.getErupt(ConfigItem.class.getSimpleName()), labels);
         assertEquals("data", environment.getProperty("demo.labels.team"), "each entry is a property of its own");
         assertEquals("gold", environment.getProperty("demo.labels.tier"));
 
         JsonObject file = this.form("demo.logo", ConfigValues.ATTACHMENT);
-        file.addProperty("fileValue", "/config/logo.png");
+        file.addProperty("value", "/config/logo.png");
         eruptModifyService.insertEruptData(EruptCoreService.getErupt(ConfigItem.class.getSimpleName()), file);
         assertEquals("/config/logo.png", environment.getProperty("demo.logo"), "an attachment's property is its upload path");
         TableQuery query = new TableQuery();
@@ -344,24 +344,24 @@ class ConfigTest extends EruptApplicationTests {
         assertFalse(String.valueOf(cell.get("value")).contains("<img"), "an attachment is a link, whatever its extension");
 
         JsonObject image = this.form("demo.banner", ConfigValues.IMAGE);
-        image.addProperty("imageValue", "/config/banner.png");
+        image.addProperty("value", "/config/banner.png");
         eruptModifyService.insertEruptData(EruptCoreService.getErupt(ConfigItem.class.getSimpleName()), image);
         Map<String, Object> picture = eruptService.getEruptData(EruptCoreService.getErupt(ConfigItem.class.getSimpleName()), query, null).getList().stream()
                 .filter(row -> "demo.banner".equals(row.get("key"))).findFirst().orElseThrow();
         assertTrue(String.valueOf(picture.get("value")).contains("<img src='/erupt-attachment/config/banner.png'"), "an image shows itself");
 
         JsonObject icon = this.form("demo.icon", ConfigValues.ICON);
-        icon.addProperty("iconValue", "fa fa-bell");
+        icon.addProperty("value", "fa fa-bell");
         eruptModifyService.insertEruptData(EruptCoreService.getErupt(ConfigItem.class.getSimpleName()), icon);
         assertEquals("fa fa-bell", environment.getProperty("demo.icon"));
 
         JsonObject time = this.form("demo.opensAt", ConfigValues.TIME);
-        time.addProperty("timeValue", "09:30:00");
+        time.addProperty("value", "09:30:00");
         eruptModifyService.insertEruptData(EruptCoreService.getErupt(ConfigItem.class.getSimpleName()), time);
         assertEquals(java.time.LocalTime.of(9, 30), config.get("demo.opensAt", java.time.LocalTime.class), "an ISO time binds to a LocalTime");
 
         JsonObject bad = this.form("demo.json", "JSON");
-        bad.addProperty("jsonValue", "{not json");
+        bad.addProperty("value", "{not json");
         assertThrows(EruptWebApiRuntimeException.class, () -> eruptModifyService.insertEruptData(EruptCoreService.getErupt(ConfigItem.class.getSimpleName()), bad));
     }
 
@@ -369,7 +369,7 @@ class ConfigTest extends EruptApplicationTests {
     void structuredTypesFlattenLikeAFileAndKeepTheRawText() {
         MetaContext.register(new MetaErupt(ConfigItem.class.getSimpleName()));
         JsonObject json = this.form("demo.rules", ConfigValues.JSON);
-        json.addProperty("jsonValue", "{\"maxRetries\": 3, \"backoff\": [1, 2, 4], \"nested\": {\"on\": true}}");
+        json.addProperty("value", "{\"maxRetries\": 3, \"backoff\": [1, 2, 4], \"nested\": {\"on\": true}}");
         eruptModifyService.insertEruptData(EruptCoreService.getErupt(ConfigItem.class.getSimpleName()), json);
         assertEquals(3, config.get("demo.rules.maxRetries", Integer.class));
         assertEquals("2", environment.getProperty("demo.rules.backoff[1]"), "arrays index the way Spring binds a List");
@@ -377,23 +377,23 @@ class ConfigTest extends EruptApplicationTests {
         assertTrue(environment.getProperty("demo.rules").startsWith("{"), "the raw JSON stays under the key");
 
         JsonObject yaml = this.form("demo.mail", ConfigValues.YAML);
-        yaml.addProperty("yamlValue", "host: smtp.example.com\nport: 587\nto:\n  - a@example.com\n  - b@example.com\n");
+        yaml.addProperty("value", "host: smtp.example.com\nport: 587\nto:\n  - a@example.com\n  - b@example.com\n");
         eruptModifyService.insertEruptData(EruptCoreService.getErupt(ConfigItem.class.getSimpleName()), yaml);
         assertEquals("smtp.example.com", environment.getProperty("demo.mail.host"));
         assertEquals(587, config.get("demo.mail.port", Integer.class));
         assertEquals("b@example.com", environment.getProperty("demo.mail.to[1]"));
 
         JsonObject badYaml = this.form("demo.badYaml", ConfigValues.YAML);
-        badYaml.addProperty("yamlValue", "a: [unclosed");
+        badYaml.addProperty("value", "a: [unclosed");
         assertThrows(EruptWebApiRuntimeException.class, () -> eruptModifyService.insertEruptData(EruptCoreService.getErupt(ConfigItem.class.getSimpleName()), badYaml));
 
         JsonObject list = this.form("demo.origins", ConfigValues.LIST);
-        list.addProperty("listValue", "a.com,b.com");
+        list.addProperty("value", "a.com,b.com");
         eruptModifyService.insertEruptData(EruptCoreService.getErupt(ConfigItem.class.getSimpleName()), list);
         assertEquals(List.of("a.com", "b.com"), config.get("demo.origins", List.class), "a comma list binds to a List");
 
         JsonObject date = this.form("demo.since", ConfigValues.DATETIME);
-        date.addProperty("dateTimeValue", "2026-10-20 09:30:00");
+        date.addProperty("value", "2026-10-20 09:30:00");
         eruptModifyService.insertEruptData(EruptCoreService.getErupt(ConfigItem.class.getSimpleName()), date);
         assertEquals(java.time.LocalDateTime.of(2026, 10, 20, 9, 30), config.get("demo.since", java.time.LocalDateTime.class), "an ISO date-time binds to a LocalDateTime");
     }
@@ -418,21 +418,20 @@ class ConfigTest extends EruptApplicationTests {
     void aPasswordIsAlwaysASecretAndTheFormNeverSeesIt() {
         MetaContext.register(new MetaErupt(ConfigItem.class.getSimpleName()));
         JsonObject password = this.form("demo.password", ConfigValues.PASSWORD);
-        password.addProperty("passwordValue", "p@ss");
+        password.addProperty("value", "p@ss");
         Object id = eruptModifyService.insertEruptData(EruptCoreService.getErupt(ConfigItem.class.getSimpleName()), password);
         ConfigItem stored = eruptDao.find(ConfigItem.class, id);
         assertTrue(stored.getSecret(), "the type implies the flag");
         assertEquals("p@ss", environment.getProperty("demo.password"));
 
         Map<String, Object> form = preEruptDataService.getEruptData(EruptCoreService.getErupt(ConfigItem.class.getSimpleName()), String.valueOf(id), false);
-        assertEquals(ConfigItem.MASK, form.get("passwordValue"), "the edit form gets the mask, not the value");
-        assertEquals(ConfigItem.MASK, form.get("value"));
+        assertEquals(ConfigItem.MASK, form.get("value"), "the edit form gets the mask, not the value");
 
         JsonObject unchanged = new JsonObject();
         unchanged.addProperty("id", String.valueOf(id));
         unchanged.addProperty("key", "demo.password");
         unchanged.addProperty("type", ConfigValues.PASSWORD);
-        unchanged.addProperty("passwordValue", ConfigItem.MASK);
+        unchanged.addProperty("value", ConfigItem.MASK);
         unchanged.addProperty("secret", true);
         unchanged.addProperty("enabled", true);
         unchanged.addProperty("remark", "touched");
