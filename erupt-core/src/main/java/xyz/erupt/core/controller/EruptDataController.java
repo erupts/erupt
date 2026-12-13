@@ -1,8 +1,5 @@
 package xyz.erupt.core.controller;
 
-import xyz.erupt.annotation.fun.FieldPowerHandler;
-import xyz.erupt.core.invoke.FieldPowerInvoke;
-import xyz.erupt.core.scope.EruptScopeService;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -13,6 +10,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import xyz.erupt.annotation.config.QueryExpression;
 import xyz.erupt.annotation.constant.AnnotationConst;
+import xyz.erupt.annotation.fun.FieldPowerHandler;
 import xyz.erupt.annotation.fun.OperationHandler;
 import xyz.erupt.annotation.fun.PowerObject;
 import xyz.erupt.annotation.model.Row;
@@ -23,11 +21,7 @@ import xyz.erupt.annotation.sub_erupt.RowOperation;
 import xyz.erupt.annotation.sub_erupt.Tree;
 import xyz.erupt.annotation.sub_field.Edit;
 import xyz.erupt.annotation.sub_field.EditType;
-import xyz.erupt.annotation.sub_field.sub_edit.CheckboxType;
-import xyz.erupt.annotation.sub_field.sub_edit.TransferType;
-import xyz.erupt.annotation.sub_field.sub_edit.OnChange;
-import xyz.erupt.annotation.sub_field.sub_edit.ReferenceTableType;
-import xyz.erupt.annotation.sub_field.sub_edit.ReferenceTreeType;
+import xyz.erupt.annotation.sub_field.sub_edit.*;
 import xyz.erupt.core.annotation.EruptRecordOperate;
 import xyz.erupt.core.annotation.EruptRouter;
 import xyz.erupt.core.config.GsonFactory;
@@ -35,13 +29,11 @@ import xyz.erupt.core.constant.EruptConst;
 import xyz.erupt.core.constant.EruptRestPath;
 import xyz.erupt.core.exception.EruptNoLegalPowerException;
 import xyz.erupt.core.i18n.I18nTranslate;
-import xyz.erupt.core.invoke.DataProcessorManager;
-import xyz.erupt.core.invoke.DataProxyInvoke;
-import xyz.erupt.core.invoke.EruptRemoteRouterManager;
-import xyz.erupt.core.invoke.ExprInvoke;
+import xyz.erupt.core.invoke.*;
 import xyz.erupt.core.naming.EruptRowOperationNaming;
 import xyz.erupt.core.query.Column;
 import xyz.erupt.core.query.EruptQuery;
+import xyz.erupt.core.scope.EruptScopeService;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.service.EruptService;
 import xyz.erupt.core.service.PreEruptDataService;
@@ -160,6 +152,7 @@ public class EruptDataController {
      * @apiNote Requires edit or view-details permission. On an erupt-cloud server a remote erupt is forwarded to the node that owns it.
      * @param eruptName Simple class name of the @Erupt model
      * @param id Primary key
+     * @param scene Optional field-permission scene; pass EDIT when opening the record in an edit form
      * @return record as a map keyed by field name
      */
     @GetMapping("/{erupt}/{id}")

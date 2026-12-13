@@ -2076,7 +2076,6 @@ iam.access.org,组织,組織,Organization,Organisation,組織,조직,Орган�
 iam.access.via,通过,透過,Via,Via,付与元,부여 경로,Через,Vía,Über,Via,Melalui,عبر
 iam.access.inspect,查看权限,查看權限,Inspect,Inspecter,権限を見る,권한 보기,Просмотр,Inspeccionar,Prüfen,Inspecionar,Periksa,فحص
 iam.access.only_notable,只看有限制的模型,只看有限制的模型,Only models a role narrows,Seulement les modèles restreints,制限のあるモデルのみ,제한이 있는 모델만,Только ограниченные модели,Solo modelos restringidos,Nur eingeschränkte Modelle,Apenas modelos restritos,Hanya model terbatas,النماذج المقيدة فقط
-iam.access.until,临时授权，到期,臨時授權，到期,"Temporary, until","Temporaire, jusqu'au",一時付与、期限,"임시, 만료","Временно, до","Temporal, hasta",Befristet bis,"Temporário, até","Sementara, hingga",مؤقت حتى
 iam.access.model,模型,模型,Model,Modèle,モデル,모델,Модель,Modelo,Modell,Modelo,Model,النموذج
 iam.access.no_user,没有匹配的用户,沒有符合的使用者,No matching user,Aucun utilisateur,該当するユーザーなし,일치하는 사용자 없음,Нет пользователей,Sin usuarios,Kein Benutzer,Sem utilizadores,Tidak ada pengguna,لا يوجد مستخدم
 iam.access.row_error,无法计算,無法計算,Cannot tell,Indéterminé,算出できません,계산 불가,Не определить,No calculable,Nicht bestimmbar,Indeterminado,Tidak dapat dihitung,تعذر الحساب
