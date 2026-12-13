@@ -64,6 +64,8 @@ public @interface EruptRouter {
         PAGE,
         @Comment("The response is one record: references sent as keys get their label and flattened columns")
         RECORD,
+        @Comment("Several records asked for in one call: forwarded to a node that serves the batch, read one by one through the node's get for any other")
+        RECORDS,
         @Comment("A reference tree: built by the server from the referenced erupt's records, forwarded only for a field " +
                 "whose filter or orderBy the node evaluates")
         REFERENCE_TREE,
@@ -123,7 +125,9 @@ public @interface EruptRouter {
         @Comment("TableQuery against the erupt in the path: search conditions, sort and paging")
         TABLE_QUERY,
         @Comment("One record of the erupt in the path, as added or updated")
-        RECORD
+        RECORD,
+        @Comment("One row of the TAB_TABLE_ADD field last in the path, a record of the erupt that field holds")
+        TAB_RECORD
     }
 
     enum VerifyMethod {

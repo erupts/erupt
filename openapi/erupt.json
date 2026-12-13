@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Erupt",
-    "version": "2.4.0",
+    "version": "2.5.0",
     "description": "REST API of the erupt framework: every endpoint the admin UI calls, usable by any client.\n\n**Authentication.** `POST /erupt-api/login` returns a token (`token` field when `pass` is true). Server-to-server callers use `GET /erupt-api/open-api/create-token` with an appid and secret instead. Send the token in the `token` request header. Endpoints opened by the browser or by an editor (template pages, editor uploads) cannot set headers and take the same value as the `_token` query parameter. An expired or missing token answers 401, a missing menu or erupt permission answers 403.\n\n**The `erupt` header.** Data, build, component, file and export endpoints are scoped to one `@Erupt` class. The `erupt` header carries its simple class name and must match the `{erupt}` path segment, or name the parent erupt when the path addresses a nested erupt (tab, sub-form, reference).\n\n**Errors.** Business errors come back as HTTP 500 with an `R` body: `success` is false, `message` holds the text to show and `promptWay` tells the UI how to show it.\n",
     "license": {
       "name": "Apache-2.0",
@@ -79,6 +79,10 @@
     {
       "name": "Gantt view",
       "description": "Gantt view"
+    },
+    {
+      "name": "Saved views",
+      "description": "Saved views"
     },
     {
       "name": "Template pages",
@@ -1037,7 +1041,7 @@
       "get": {
         "summary": "Public application settings.",
         "deprecated": false,
-        "description": "Read by the frontend before login: title, login options, password transfer encoding, version and the attachment file domain. No session needed.",
+        "description": "Read by the frontend before login: title, login options, password transfer encoding, version, the attachment file domain and the site settings patch (site) laid over window.eruptSiteConfig. No session needed.",
         "tags": [
           "Permission and app settings"
         ],
@@ -1551,6 +1555,97 @@
             "description": "Primary key",
             "required": true,
             "name": "id"
+          },
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "query",
+            "description": "Optional field-permission scene; pass EDIT when opening the record in an edit form",
+            "required": false,
+            "name": "scene"
+          },
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "header",
+            "description": "Name of the @Erupt class the request is scoped to. Must match the {erupt} path segment, or name the parent erupt when the path addresses a nested erupt (tab, sub-form, reference).",
+            "required": true,
+            "name": "erupt"
+          }
+        ],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      }
+    },
+    "/erupt-api/data/batch/{erupt}": {
+      "post": {
+        "summary": "Several records by primary key, in one call.",
+        "deprecated": false,
+        "description": "Requires edit or view-details permission. What a page that edits many rows in place (the sheet view) reads its rows with, instead of one call per row. On an erupt-cloud server a remote erupt is forwarded to a node that serves the batch, and read row by row through any other node.",
+        "tags": [
+          "Data query"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Object"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "getEruptDataByIds",
+        "parameters": [
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "path",
+            "description": "Simple class name of the @Erupt model",
+            "required": true,
+            "name": "erupt"
           },
           {
             "schema": {
@@ -4909,6 +5004,262 @@
         ]
       }
     },
+    "/erupt-api/table-view/{erupt}": {
+      "post": {
+        "summary": "Save a new view.",
+        "deprecated": false,
+        "tags": [
+          "Saved views"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TableViewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RTableViewVo"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "add",
+        "parameters": [
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "path",
+            "description": "Model name",
+            "required": true,
+            "name": "erupt"
+          }
+        ],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      },
+      "get": {
+        "summary": "Saved views of a model: the shared ones, then the current user's private ones.",
+        "deprecated": false,
+        "tags": [
+          "Saved views"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RListTableViewVo"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "list",
+        "parameters": [
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "path",
+            "description": "Model name",
+            "required": true,
+            "name": "erupt"
+          }
+        ],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      }
+    },
+    "/erupt-api/table-view/{erupt}/{id}": {
+      "delete": {
+        "summary": "Delete a view; its creator or a super admin only.",
+        "deprecated": false,
+        "tags": [
+          "Saved views"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "delete",
+        "parameters": [
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "path",
+            "description": "Model name",
+            "required": true,
+            "name": "erupt"
+          },
+          {
+            "schema": {
+              "format": "int64",
+              "type": "number"
+            },
+            "in": "path",
+            "description": "   View id",
+            "required": true,
+            "example": 0,
+            "name": "id"
+          }
+        ],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Save over, rename or share a view; its creator or a super admin only.",
+        "deprecated": false,
+        "tags": [
+          "Saved views"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TableViewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RTableViewVo"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "update",
+        "parameters": [
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "path",
+            "description": "Model name",
+            "required": true,
+            "name": "erupt"
+          },
+          {
+            "schema": {
+              "format": "int64",
+              "type": "number"
+            },
+            "in": "path",
+            "description": "   View id",
+            "required": true,
+            "example": 0,
+            "name": "id"
+          }
+        ],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      }
+    },
     "/erupt-api/tpl/**": {
       "get": {
         "summary": "Render a template page.",
@@ -5736,6 +6087,49 @@
           }
         }
       },
+      "TableViewVo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "format": "int64",
+            "description": "No comments found.",
+            "type": "number",
+            "example": 0
+          },
+          "name": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "shared": {
+            "format": "boolean",
+            "description": "No comments found.",
+            "type": "boolean",
+            "example": true
+          },
+          "config": {
+            "description": "No comments found.(object)",
+            "type": "object"
+          },
+          "owner": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "mine": {
+            "format": "boolean",
+            "description": "No comments found.",
+            "type": "boolean",
+            "example": true
+          },
+          "editable": {
+            "format": "boolean",
+            "description": "No comments found.",
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
       "EruptButtonVo": {
         "type": "object",
         "properties": {
@@ -5811,6 +6205,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -5855,6 +6256,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -5899,6 +6307,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -6016,7 +6431,7 @@
             "type": "string"
           },
           "locales": {
-            "description": "Languages offered by the UI, as locale tags",
+            "description": "Languages offered by the UI, as locale tags; every language erupt ships by default (EruptLanguage)",
             "type": "array",
             "items": {
               "type": "string"
@@ -6058,6 +6473,10 @@
             "format": "string",
             "description": "Domain that hosts uploaded attachments, from the registered AttachmentProxy; null when erupt serves them itself",
             "type": "string"
+          },
+          "site": {
+            "description": "Site settings saved in the admin UI, as a patch over window.eruptSiteConfig: only the keys an\nadministrator filled in. Rendered per request by /erupt-app, not bound from configuration.(object)",
+            "$ref": "#/components/schemas/Object"
           }
         }
       },
@@ -6121,6 +6540,21 @@
           }
         }
       },
+      "RFieldError": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "format": "string",
+            "description": "The field name, a dotted path into a COMBINE ({@code address.city}); a MULTI_FORM / TAB_TABLE_ADD is\nnamed itself, its message naming the row. Null when the message is about the whole record",
+            "type": "string"
+          },
+          "message": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          }
+        }
+      },
       "AnnotationProxyEruptFieldVoid": {
         "type": "object",
         "properties": {
@@ -6179,6 +6613,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -6247,6 +6688,60 @@
           }
         }
       },
+      "RListTableViewVo": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Payload",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TableViewVo"
+            }
+          },
+          "message": {
+            "format": "string",
+            "description": "Message to show the user",
+            "type": "string"
+          },
+          "success": {
+            "format": "boolean",
+            "description": "Whether the call succeeded",
+            "type": "boolean",
+            "example": true
+          },
+          "status": {
+            "format": "enum",
+            "description": "SUCCESS, ERROR, INFO or WARNING<br/>[Enum: SUCCESS, ERROR, INFO, WARNING]",
+            "type": "string",
+            "enum": [
+              "SUCCESS",
+              "ERROR",
+              "INFO",
+              "WARNING"
+            ],
+            "example": "SUCCESS"
+          },
+          "promptWay": {
+            "format": "enum",
+            "description": "How the frontend shows the message: DIALOG, MESSAGE, NOTIFY or NONE<br/>[Enum: DIALOG, MESSAGE, NOTIFY, NONE]",
+            "type": "string",
+            "enum": [
+              "DIALOG",
+              "MESSAGE",
+              "NOTIFY",
+              "NONE"
+            ],
+            "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
+          }
+        }
+      },
       "defaultPrimitive": {
         "type": "object",
         "properties": {
@@ -6303,19 +6798,9 @@
             "type": "string"
           },
           "group": {
-            "format": "enum",
-            "description": "Null for a module that does not say where it belongs<br/>[Enum: PLATFORM, BUSINESS, AI, DEV_TOOLS, OPS, DATA, DEMO]",
-            "type": "string",
-            "enum": [
-              "PLATFORM",
-              "BUSINESS",
-              "AI",
-              "DEV_TOOLS",
-              "OPS",
-              "DATA",
-              "DEMO"
-            ],
-            "example": "PLATFORM"
+            "format": "string",
+            "description": "Translated group title, ready to display; the list arrives sorted by it",
+            "type": "string"
           },
           "description": {
             "format": "string",
@@ -6506,6 +6991,26 @@
           }
         }
       },
+      "TableViewInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "shared": {
+            "format": "boolean",
+            "description": "No comments found.",
+            "type": "boolean",
+            "example": true
+          },
+          "config": {
+            "description": "No comments found.(object)",
+            "type": "object"
+          }
+        }
+      },
       "TreeModel": {
         "type": "object",
         "properties": {
@@ -6614,6 +7119,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -6748,6 +7260,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -6933,6 +7452,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -7195,6 +7721,12 @@
             "type": "boolean",
             "example": true
           },
+          "extend": {
+            "format": "boolean",
+            "description": "No comments found.",
+            "type": "boolean",
+            "example": true
+          },
           "fieldName": {
             "format": "string",
             "description": "No comments found.",
@@ -7208,6 +7740,11 @@
           "eruptFieldJson": {
             "description": "No comments found.(object)",
             "$ref": "#/components/schemas/JsonObject"
+          },
+          "owner": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
           },
           "value": {
             "description": "No comments found.(object)",
@@ -7260,6 +7797,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -7395,6 +7939,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -7440,7 +7991,7 @@
           },
           "group": {
             "format": "string",
-            "description": "Group of the module declaring a root menu, the sidebar's section title; null for a user's own menu",
+            "description": "Translated title of the section the root menu belongs to; null for the untitled platform section and a user's own menus",
             "type": "string"
           }
         }
@@ -7487,6 +8038,13 @@
               "NONE"
             ],
             "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       },
@@ -7515,6 +8073,57 @@
               "error"
             ],
             "example": "success"
+          }
+        }
+      },
+      "RTableViewVo": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Payload(object)",
+            "$ref": "#/components/schemas/TableViewVo"
+          },
+          "message": {
+            "format": "string",
+            "description": "Message to show the user",
+            "type": "string"
+          },
+          "success": {
+            "format": "boolean",
+            "description": "Whether the call succeeded",
+            "type": "boolean",
+            "example": true
+          },
+          "status": {
+            "format": "enum",
+            "description": "SUCCESS, ERROR, INFO or WARNING<br/>[Enum: SUCCESS, ERROR, INFO, WARNING]",
+            "type": "string",
+            "enum": [
+              "SUCCESS",
+              "ERROR",
+              "INFO",
+              "WARNING"
+            ],
+            "example": "SUCCESS"
+          },
+          "promptWay": {
+            "format": "enum",
+            "description": "How the frontend shows the message: DIALOG, MESSAGE, NOTIFY or NONE<br/>[Enum: DIALOG, MESSAGE, NOTIFY, NONE]",
+            "type": "string",
+            "enum": [
+              "DIALOG",
+              "MESSAGE",
+              "NOTIFY",
+              "NONE"
+            ],
+            "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
           }
         }
       }
@@ -7572,7 +8181,8 @@
       "tags": [
         "Board view",
         "Calendar view",
-        "Gantt view"
+        "Gantt view",
+        "Saved views"
       ]
     },
     {

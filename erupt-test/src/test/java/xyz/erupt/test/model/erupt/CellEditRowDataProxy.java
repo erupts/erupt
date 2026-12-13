@@ -3,6 +3,7 @@ package xyz.erupt.test.model.erupt;
 import org.springframework.stereotype.Component;
 import xyz.erupt.annotation.exception.EruptException;
 import xyz.erupt.annotation.fun.DataProxy;
+import xyz.erupt.core.exception.EruptFieldException;
 
 @Component
 public class CellEditRowDataProxy implements DataProxy<CellEditRowModel> {
@@ -15,7 +16,7 @@ public class CellEditRowDataProxy implements DataProxy<CellEditRowModel> {
     public void validate(CellEditRowModel model) throws EruptException {
         if ("PUBLISHED".equals(model.getStatus())
                 && (null == model.getContent() || model.getContent().isBlank())) {
-            throw new EruptException("Published records need content");
+            throw EruptFieldException.of(CellEditRowModel::getContent, "Published records need content");
         }
     }
 }

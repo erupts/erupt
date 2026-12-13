@@ -7,9 +7,11 @@ import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.TenantId;
 import xyz.erupt.annotation.Erupt;
 import xyz.erupt.annotation.EruptField;
+import xyz.erupt.annotation.EruptExtensible;
 import xyz.erupt.annotation.EruptI18n;
 import xyz.erupt.annotation.config.QueryExpression;
 import xyz.erupt.annotation.constant.AnnotationConst;
+import xyz.erupt.annotation.expr.ExprBool;
 import xyz.erupt.annotation.sub_erupt.Filter;
 import xyz.erupt.annotation.sub_erupt.Layout;
 import xyz.erupt.annotation.sub_erupt.LinkTree;
@@ -22,6 +24,8 @@ import xyz.erupt.annotation.sub_field.ViewType;
 import xyz.erupt.annotation.sub_field.sub_edit.*;
 import xyz.erupt.core.constant.RegexConst;
 import xyz.erupt.core.module.MetaUserinfo;
+import xyz.erupt.upms.handler.AdminScopeFilter;
+import xyz.erupt.upms.handler.ViaMenuValueCtrl;
 import xyz.erupt.upms.helper.HyperModelCreatorVo;
 import xyz.erupt.upms.helper.UpmsSecurityHelper;
 import xyz.erupt.upms.helper.UpmsTenant;
@@ -49,17 +53,22 @@ import java.util.stream.Collectors;
         dataProxy = EruptUserDataProxy.class,
         linkTree = @LinkTree(field = "eruptOrg"),
         orderBy = "EruptUser.id",
+        // an administrator narrowed to some organizations sees their users only (UpmsAdminScope)
+        filter = @Filter(conditionHandler = AdminScopeFilter.class, params = AdminScopeFilter.USER),
         layout = @Layout(tableLeftFixed = 1),
         rowOperation = {
                 @RowOperation(code = "resetPwd", title = "Reset Password",
                         icon = "fa fa-refresh",
                         mode = RowOperation.Mode.SINGLE,
+                        // a button menu under the user menu: granted to a role like any other permission
+                        show = @ExprBool(exprHandler = ViaMenuValueCtrl.class, params = EruptUser.RESET_PWD_PERMISSION),
                         eruptClass = ResetPassword.class,
                         operationHandler = ResetPasswordExec.class),
                 // Recovery path for a user who lost both the authenticator and every recovery code
                 @RowOperation(code = "resetMfa", title = "Reset MFA",
                         icon = "fa fa-mobile",
                         mode = RowOperation.Mode.SINGLE,
+                        show = @ExprBool(exprHandler = ViaMenuValueCtrl.class, params = EruptUser.RESET_MFA_PERMISSION),
                         callHint = "upms.mfa.reset_hint",
                         ifExpr = "item.mfaEnabled",
                         ifExprBehavior = RowOperation.IfExprBehavior.DISABLE,
@@ -67,9 +76,16 @@ import java.util.stream.Collectors;
         }
 )
 @EruptI18n
+@EruptExtensible
 @Getter
 @Setter
 public class EruptUser extends HyperModelCreatorVo implements UpmsSecurityHelper.PasswordHolder {
+
+    // value of the button menu that grants resetting another user's password
+    public static final String RESET_PWD_PERMISSION = "erupt-user-reset-pwd";
+
+    // value of the button menu that grants resetting another user's MFA
+    public static final String RESET_MFA_PERMISSION = "erupt-user-reset-mfa";
 
     // Owner tenant, UpmsTenant.PLATFORM for the platform. Hibernate restricts every query to the
     // session's tenant and stamps it on insert, see UpmsTenantIdentifierResolver; the same column
@@ -176,7 +192,8 @@ public class EruptUser extends HyperModelCreatorVo implements UpmsSecurityHelper
     @ManyToOne
     @EruptField(
             views = @View(title = "Org", column = "name"),
-            edit = @Edit(title = "Org", type = EditType.REFERENCE_TREE, referenceTreeType = @ReferenceTreeType(pid = "parentOrg.id"))
+            edit = @Edit(title = "Org", type = EditType.REFERENCE_TREE, referenceTreeType = @ReferenceTreeType(pid = "parentOrg.id"),
+                    filter = @Filter(conditionHandler = AdminScopeFilter.class, params = AdminScopeFilter.ORG))
     )
     private EruptOrg eruptOrg;
 

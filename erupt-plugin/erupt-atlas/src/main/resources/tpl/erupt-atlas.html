@@ -283,6 +283,11 @@
         .detail tr:hover td { background: var(--bg); }
         .detail .dir { width: 74px; color: var(--faint); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; }
         .detail .mdl { cursor: pointer; font-weight: 500; }
+        .detail .dopen {
+            margin-left: auto; cursor: pointer; color: var(--fg); text-transform: none; letter-spacing: 0;
+            font-size: 11px; font-weight: 500; padding: 2px 8px; border: 1px solid var(--border); border-radius: 5px;
+        }
+        .detail .dopen:hover { background: var(--bg); }
         .detail .mdl:hover { color: var(--accent); }
         .detail .mod { color: var(--muted); }
         .detail .kind { width: 96px; }
@@ -1298,7 +1303,8 @@
     function relationTable(node) {
         if (!node) return;
         paintDetail(node);
-        if (detailTab !== 'relations' && !detailCache[node.id]) loadDetail(node);
+        // every tab wants it now: the header carries the way to the model's own page
+        if (!detailCache[node.id]) loadDetail(node);
     }
 
     function loadDetail(node) {
@@ -1321,7 +1327,10 @@
             + tab('fields', node.kind === 'cube' ? t('Dimensions') : t('Fields'),
                 node.kind === 'cube' ? node.dimensions + node.measures : node.fields)
             + tab('usage', t('Used by'), usageRows ? usesOf(node.id).length : null)
-            + tab('config', t('Config'), null) + '</div>';
+            + tab('config', t('Config'), null)
+            + (node.kind === 'cube' ? '' : tab('access', t('Access'), d && d.access ? d.access.length : null))
+            + (d && d.route ? '<span class="dopen" data-route="' + esc(d.route) + '">' + esc(t('Open page')) + ' ↗</span>' : '')
+            + '</div>';
         var body;
         if (detailTab === 'relations') {
             body = relationRows(node);
@@ -1330,7 +1339,8 @@
         } else if (!d) {
             body = '<div class="none">' + esc(t('Loading…')) + '</div>';
         } else {
-            body = detailTab === 'fields' ? fieldRows(node, d) : configRows(node, d);
+            body = detailTab === 'fields' ? fieldRows(node, d)
+                : detailTab === 'access' ? accessRows(d) : configRows(node, d);
         }
         detail.innerHTML = head + body;
         each(detail.querySelectorAll('.dtab'), function (t) {
@@ -1343,7 +1353,7 @@
         each(detail.querySelectorAll('.mdl, .ref'), function (td) {
             td.onclick = function () { select(td.getAttribute('data-id')); };
         });
-        each(detail.querySelectorAll('.own.link'), function (td) {
+        each(detail.querySelectorAll('.own.link, .dopen'), function (td) {
             td.onclick = function () { openRoute(td.getAttribute("data-route")); };
         });
     }
@@ -1396,6 +1406,21 @@
                 + (f.searchable ? esc(t('search')) : '—') + '</td>'
                 + '<td>' + (f.reference
                     ? '<span class="ref" data-id="' + esc(f.reference) + '">→ ' + esc(f.reference) + '</span>' : '')
+                + '</td></tr>';
+        });
+        return html + '</table>';
+    }
+
+    // Who can see the model: every menu that opens it and the roles granted that menu
+    function accessRows(d) {
+        if (!d.access || !d.access.length) return '<div class="none">' + esc(t('No menu opens this model.')) + '</div>';
+        var html = '<table>';
+        d.access.forEach(function (a) {
+            html += '<tr><td class="own" style="width:180px">' + esc(a.menu) + '</td>'
+                + '<td class="mod" style="width:70px">' + esc(a.type) + '</td>'
+                + '<td class="cfg" style="display:table-cell;padding:4px 0">' + (a.roles.length
+                    ? a.roles.map(function (r) { return '<span class="chip2">' + esc(r) + '</span>'; }).join('')
+                    : '<span class="mod">' + esc(t('No role holds this menu: administrators only.')) + '</span>')
                 + '</td></tr>';
         });
         return html + '</table>';

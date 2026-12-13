@@ -1,9 +1,19 @@
 package xyz.erupt.core.view;
 
+import com.google.gson.Gson;
+import com.google.gson.TypeAdapter;
+import com.google.gson.TypeAdapterFactory;
+import com.google.gson.annotations.JsonAdapter;
+import com.google.gson.reflect.TypeToken;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonWriter;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.IOException;
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * @author YuePeng
@@ -26,6 +36,40 @@ public class R<T> implements Serializable {
 
     /** How the frontend shows the message: DIALOG, MESSAGE, NOTIFY or NONE */
     private PromptWay promptWay = PromptWay.MESSAGE;
+
+    /**
+     * The fields a validation refused, one entry per field in form order. The edit form marks each under its
+     * control and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.
+     * Absent from the JSON when null, so every other response reads as before.
+     */
+    @JsonAdapter(value = OmitNull.class, nullSafe = false)
+    private List<FieldError> errors;
+
+    /**
+     * The field errors this result carries: its {@link #errors}, else its one message, about no field.
+     */
+    public List<FieldError> fieldErrors() {
+        return null != errors ? errors : List.of(new FieldError(null, message));
+    }
+
+    /**
+     * This result seen from the form holding the one it was raised in: every path gains that form's field in
+     * front; status and prompt way are kept.
+     */
+    public R<T> under(String path) {
+        R<T> r = error(fieldErrors().stream().map(e -> e.under(path)).toList());
+        r.setPromptWay(promptWay);
+        return r;
+    }
+
+    /**
+     * A refusal of fields, see {@link #errors}; the message is the first entry's.
+     */
+    public static <T> R<T> error(List<FieldError> errors) {
+        R<T> r = error(errors.get(0).getMessage());
+        r.setErrors(errors);
+        return r;
+    }
 
     public static <T> R<T> ok(T data) {
         R<T> r = new R<>();
@@ -93,6 +137,56 @@ public class R<T> implements Serializable {
 
     public static <T> R<T> errorNotIntercept(T data) {
         return errorNotIntercept(null, data);
+    }
+
+    @Getter
+    @AllArgsConstructor
+    public static class FieldError implements Serializable {
+
+        /**
+         * The field name, a dotted path into a COMBINE ({@code address.city}); a MULTI_FORM / TAB_TABLE_ADD is
+         * named itself, its message naming the row. Null when the message is about the whole record
+         */
+        private String field;
+
+        private String message;
+
+        /**
+         * This error seen from the form holding the one it was raised in: the path gains that form's field in front
+         */
+        public FieldError under(String path) {
+            return new FieldError(null == field ? path : path + "." + field, message);
+        }
+
+    }
+
+    // Leaves a null field out even though erupt's Gson writes nulls: the writer skips the pending name of a
+    // null value while nulls are off
+    static class OmitNull implements TypeAdapterFactory {
+
+        @Override
+        public <A> TypeAdapter<A> create(Gson gson, TypeToken<A> type) {
+            TypeAdapter<A> delegate = gson.getDelegateAdapter(this, type);
+            return new TypeAdapter<>() {
+                @Override
+                public void write(JsonWriter out, A value) throws IOException {
+                    if (null != value) {
+                        delegate.write(out, value);
+                        return;
+                    }
+                    boolean nulls = out.getSerializeNulls();
+                    out.setSerializeNulls(false);
+                    out.nullValue();
+                    out.setSerializeNulls(nulls);
+                }
+
+                @Override
+                public A read(JsonReader in) throws IOException {
+                    return delegate.read(in);
+                }
+            };
+        }
+
     }
 
     public enum Status {

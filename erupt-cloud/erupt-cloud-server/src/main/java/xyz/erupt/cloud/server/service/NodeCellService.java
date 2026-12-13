@@ -1,5 +1,6 @@
 package xyz.erupt.cloud.server.service;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -137,6 +138,21 @@ public class NodeCellService {
         String pk = model.getErupt().primaryKeyCol();
         if (!row.isJsonObject() || !row.getAsJsonObject().has(pk) || row.getAsJsonObject().get(pk).isJsonNull()) return null;
         return row.getAsJsonObject();
+    }
+
+    /**
+     * The rows a batch asks for, each read through the node's get; a row the node does not have is left out.
+     *
+     * @param body the primary keys, a JSON array
+     */
+    public JsonArray readAll(String erupt, EruptBuildModel build, byte[] body) {
+        EruptModel model = EruptModel.remote(erupt, erupt.substring(0, erupt.lastIndexOf(EruptConst.DOT)), build);
+        JsonArray rows = new JsonArray();
+        for (JsonElement id : JsonParser.parseString(new String(body, StandardCharsets.UTF_8)).getAsJsonArray()) {
+            JsonObject row = id.isJsonPrimitive() ? read(erupt, model, id.getAsString()) : null;
+            if (null != row) rows.add(row);
+        }
+        return rows;
     }
 
     /**

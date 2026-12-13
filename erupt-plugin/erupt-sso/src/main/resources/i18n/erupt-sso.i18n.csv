@@ -1,10 +1,6 @@
 key,zh-CN,zh-TW,en-US,fr-FR,ja-JP,ko-KR,ru-RU,es-ES,de-DE,pt-PT,id-ID,ar-SA
 SSO Provider,单点登录,單點登錄,SSO Provider,Fournisseur SSO,SSOプロバイダ,SSO 공급자,Провайдер SSO,Proveedor SSO,SSO-Anbieter,Provedor SSO,Penyedia SSO,مزود الدخول الموحد
 SSO Binding,单点登录绑定,單點登錄綁定,SSO Binding,Association SSO,SSO連携,SSO 연결,Привязка SSO,Vinculación SSO,SSO-Verknüpfung,Vínculo SSO,Ikatan SSO,ربط الدخول الموحد
-Code,编码,編碼,Code,Code,コード,코드,Код,Código,Code,Código,Kode,الرمز
-Name,名称,名稱,Name,Nom,名称,이름,Название,Nombre,Name,Nome,Nama,الاسم
-Status,状态,狀態,Status,Statut,状態,상태,Статус,Estado,Status,Status,Status,الحالة
-Sort,排序,排序,Sort,Tri,並び順,정렬,Сортировка,Orden,Sortierung,Ordem,Urutan,الترتيب
 Issuer,签发者,簽發者,Issuer,Émetteur,発行者,발급자,Издатель,Emisor,Aussteller,Emissor,Penerbit,الجهة المصدرة
 Authorize URL,授权地址,授權地址,Authorize URL,URL d'autorisation,認可URL,인증 URL,URL авторизации,URL de autorización,Autorisierungs-URL,URL de autorização,URL otorisasi,رابط التفويض
 Token URL,令牌地址,令牌地址,Token URL,URL du jeton,トークンURL,토큰 URL,URL токена,URL de token,Token-URL,URL do token,URL token,رابط الرمز
@@ -23,15 +19,14 @@ Every login,每次登录,每次登錄,Every login,À chaque connexion,ログイ�
 Fill empty only,仅补空字段,僅補空字段,Fill empty only,Remplir seulement les champs vides,空欄のみ補完,빈 항목만 채움,Только пустые поля,Solo campos vacíos,Nur leere Felder,Só campos vazios,Hanya yang kosong,الحقول الفارغة فقط
 Auto Create,自动建号,自動建號,Auto Create,Création auto,自動作成,자동 생성,Автосоздание,Creación automática,Automatisch anlegen,Criação automática,Buat otomatis,إنشاء تلقائي
 Create,创建,創建,Create,Créer,作成する,생성,Создавать,Crear,Anlegen,Criar,Buat,إنشاء
-Reject,拒绝,拒絕,Reject,Refuser,拒否する,거부,Отклонять,Rechazar,Ablehnen,Rejeitar,Tolak,رفض
 Default Roles,默认角色,默認角色,Default Roles,Rôles par défaut,既定のロール,기본 역할,Роли по умолчанию,Roles predeterminados,Standardrollen,Papéis padrão,Peran bawaan,الأدوار الافتراضية
 Grant Roles On Login,登录时补齐角色,登錄時補齊角色,Grant Roles On Login,Attribuer les rôles à la connexion,ログイン時にロール付与,로그인 시 역할 부여,Выдавать роли при входе,Asignar roles al iniciar sesión,Rollen bei Anmeldung vergeben,Conceder papéis no login,Beri peran saat login,منح الأدوار عند تسجيل الدخول
 Basic,基本信息,基本信息,Basic,Général,基本情報,기본 정보,Основное,General,Allgemein,Básico,Dasar,أساسي
 Endpoint,接入地址,接入地址,Endpoint,Points de terminaison,エンドポイント,엔드포인트,Адреса,Endpoints,Endpunkte,Endpoints,Endpoint,نقاط النهاية
 Client,客户端,客戶端,Client,Client,クライアント,클라이언트,Клиент,Cliente,Client,Cliente,Klien,العميل
 User Mapping,用户映射,用戶映射,User Mapping,Correspondance utilisateur,ユーザーマッピング,사용자 매핑,Сопоставление пользователей,Asignación de usuario,Benutzerzuordnung,Mapeamento de usuário,Pemetaan pengguna,تعيين المستخدم
-Provider,认证源,認證源,Provider,Fournisseur,プロバイダ,공급자,Провайдер,Proveedor,Anbieter,Provedor,Penyedia,المزود
-Subject,主体标识,主體標識,Subject,Sujet,サブジェクト,주체 식별자,Субъект,Sujeto,Subject,Sujeito,Subjek,المعرّف
+Identity Provider,认证源,認證源,Identity Provider,Fournisseur d'identité,IDプロバイダー,ID 공급자,Поставщик удостоверений,Proveedor de identidad,Identitätsanbieter,Provedor de identidade,Penyedia identitas,موفّر الهوية
+Subject ID,主体标识,主體標識,Subject ID,Identifiant du sujet,サブジェクト ID,주체 ID,Идентификатор субъекта,ID del sujeto,Subjekt-ID,ID do sujeito,ID subjek,معرّف الموضوع
 sso.state_invalid,登录请求已失效，请重新发起,登錄請求已失效，請重新發起,"Sign-in request is invalid or expired, please start again","Demande de connexion invalide ou expirée, veuillez recommencer",ログイン要求が無効か期限切れです。やり直してください,로그인 요청이 유효하지 않거나 만료되었습니다. 다시 시도하세요,"Запрос входа недействителен или просрочен, начните заново","La solicitud de inicio de sesión no es válida o caducó, inténtelo de nuevo","Anmeldeanfrage ungültig oder abgelaufen, bitte erneut starten","Pedido de login inválido ou expirado, comece novamente","Permintaan masuk tidak valid atau kedaluwarsa, mulai lagi",طلب تسجيل الدخول غير صالح أو منتهي الصلاحية، أعد المحاولة
 sso.no_subject,认证源未返回用户标识,認證源未返回用戶標識,The provider returned no user identifier,Le fournisseur n'a renvoyé aucun identifiant utilisateur,プロバイダがユーザー識別子を返しませんでした,공급자가 사용자 식별자를 반환하지 않았습니다,Провайдер не вернул идентификатор пользователя,El proveedor no devolvió ningún identificador de usuario,Der Anbieter hat keine Benutzerkennung zurückgegeben,O provedor não retornou nenhum identificador de usuário,Penyedia tidak mengembalikan pengenal pengguna,لم يُرجع المزود معرف المستخدم
 sso.no_account_claim,认证源未返回账号信息,認證源未返回賬號信息,The provider returned no account claim,Le fournisseur n'a renvoyé aucun claim de compte,プロバイダがアカウント情報を返しませんでした,공급자가 계정 클레임을 반환하지 않았습니다,Провайдер не вернул сведения об аккаунте,El proveedor no devolvió ningún claim de cuenta,Der Anbieter hat keinen Konto-Claim zurückgegeben,O provedor não retornou nenhum claim de conta,Penyedia tidak mengembalikan klaim akun,لم يُرجع المزود بيانات الحساب

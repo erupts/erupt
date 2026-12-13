@@ -10,6 +10,7 @@ import xyz.erupt.annotation.sub_field.EditType;
 import xyz.erupt.annotation.sub_field.View;
 import xyz.erupt.core.constant.EruptConst;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
+import xyz.erupt.core.invoke.FieldPowerInvoke;
 import xyz.erupt.core.query.EruptQuery;
 import xyz.erupt.core.util.ReflectUtil;
 import xyz.erupt.core.view.EruptFieldModel;
@@ -56,11 +57,31 @@ public class EruptJpaUtils {
         return path;
     }
 
+    /**
+     * A field added to the model at runtime (erupt-designer extend mode) maps to no attribute: Hibernate's
+     * {@code column()} reads its extension column, typed as the field's java type.
+     */
+    public static String extendColumn(EruptModel eruptModel, EruptFieldModel field) {
+        return "column(" + eruptModel.getEruptName() + EruptConst.DOT + legalPath(field.getFieldName())
+                + AS + field.getField().getType().getSimpleName() + ")";
+    }
+
+    // The hql of a field path on the model, an added field read through its extension column
+    public static String fieldPath(EruptModel eruptModel, String path) {
+        EruptFieldModel field = eruptModel.getEruptFieldMap().get(path);
+        if (null != field && field.isExtend()) return extendColumn(eruptModel, field);
+        return completeHqlPath(eruptModel.getEruptName(), path);
+    }
+
     public static Set<String> getEruptColJpaKeys(EruptModel eruptModel) {
         Set<String> cols = new HashSet<>();
         String eruptNameSymbol = eruptModel.getEruptName() + EruptConst.DOT;
         cols.add(eruptNameSymbol + eruptModel.getErupt().primaryKeyCol() + AS + eruptModel.getErupt().primaryKeyCol());
         eruptModel.getEruptFieldModels().forEach(field -> {
+            if (field.isExtend()) {
+                cols.add(extendColumn(eruptModel, field) + AS + field.getFieldName());
+                return;
+            }
             if (null != field.getField().getAnnotation(OneToMany.class) || null != field.getField().getAnnotation(ManyToMany.class) || null != field.getField().getAnnotation(ElementCollection.class)) {
                 return;
             }
@@ -152,7 +173,7 @@ public class EruptJpaUtils {
                         _key = condition.getKey() + EruptConst.DOT + edit.referenceTableType().id();
                         isReference = true;
                     } else {
-                        _key = EruptJpaUtils.completeHqlPath(eruptModel.getEruptName(), condition.getKey());
+                        _key = EruptJpaUtils.fieldPath(eruptModel, condition.getKey());
                     }
 
                     switch (condition.getExpression()) {
@@ -214,9 +235,12 @@ public class EruptJpaUtils {
     }
 
     public static String geneEruptHqlOrderBy(EruptModel eruptModel, List<Sort> sorts) {
+        // a field hidden from the rows being read, or masked in them, would still give its values away through their order
+        if (null != sorts) sorts = sorts.stream().filter(sort -> !FieldPowerInvoke.veiled(eruptModel.getEruptName(),
+                StringUtils.substringBefore(sort.getField(), EruptConst.DOT), FieldPowerInvoke.reading())).toList();
         if (sorts != null && !sorts.isEmpty()) {
             String hql = sorts.stream()
-                    .map(sort -> EruptJpaUtils.completeHqlPath(eruptModel.getEruptName(), legalPath(sort.getField())) + " " + sort.getDirection().name())
+                    .map(sort -> EruptJpaUtils.fieldPath(eruptModel, legalPath(sort.getField())) + " " + sort.getDirection().name())
                     .collect(Collectors.joining(","));
             return SqlLang.ORDER_BY + hql;
         } else if (StringUtils.isNotBlank(eruptModel.getErupt().orderBy())) {

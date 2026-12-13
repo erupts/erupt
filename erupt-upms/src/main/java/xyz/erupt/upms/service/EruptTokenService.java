@@ -9,11 +9,11 @@ import xyz.erupt.core.constant.MenuStatus;
 import xyz.erupt.core.i18n.I18nTranslate;
 import xyz.erupt.core.module.MetaMenu;
 import xyz.erupt.core.module.MetaUserinfo;
+import xyz.erupt.core.module.ModuleGroup;
 import xyz.erupt.core.util.EruptSpringUtil;
 import xyz.erupt.upms.constant.SessionKey;
 import xyz.erupt.upms.model.EruptMenu;
 import xyz.erupt.upms.model.EruptUser;
-import xyz.erupt.upms.prop.EruptUpmsProp;
 import xyz.erupt.upms.vo.EruptMenuVo;
 
 import java.util.*;
@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
 public class EruptTokenService {
 
     @Resource
-    private EruptUpmsProp eruptUpmsProp;
+    private EruptUpmsSettings eruptUpmsSettings;
 
     @Resource
     private EruptSessionService eruptSessionService;
@@ -49,7 +49,11 @@ public class EruptTokenService {
                 if (menu.getStatus() == MenuStatus.OPEN) {
                     EruptMenuVo vo = EruptMenuVo.fromMetaMenu(menu);
                     if (null == menu.getParentMenu()) {
-                        Optional.ofNullable(moduleCenterService.groupOf(menu.getCode())).ifPresent(it -> vo.setGroup(it.name()));
+                        // the platform's own menus sit in the untitled section above the groups:
+                        // only a titled group goes out, cached by its title and translated on read
+                        Optional.ofNullable(moduleCenterService.groupOf(menu.getCode()))
+                                .filter(group -> !ModuleGroup.PLATFORM.equals(group))
+                                .ifPresent(group -> vo.setGroup(group.getTitle()));
                     }
                     eruptMenuVos.add(vo);
                 }
@@ -67,7 +71,10 @@ public class EruptTokenService {
     public List<EruptMenuVo> menuView(String token) {
         List<EruptMenuVo> menus = eruptSessionService.get(SessionKey.MENU_VIEW + token, new TypeToken<List<EruptMenuVo>>() {
         }.getType());
-        if (null != menus) menus.forEach(it -> it.setName(I18nTranslate.$translate(it.getName())));
+        if (null != menus) menus.forEach(it -> {
+            it.setName(I18nTranslate.$translate(it.getName()));
+            if (null != it.getGroup()) it.setGroup(I18nTranslate.$translate(it.getGroup()));
+        });
         return menus;
     }
 
@@ -76,7 +83,7 @@ public class EruptTokenService {
         MetaUserinfo metaUserinfo = eruptSessionService.get(SessionKey.USER_INFO + token, MetaUserinfo.class);
         if (null == metaUserinfo) return;
         metaUserinfo.setUsername(username);
-        eruptSessionService.put(SessionKey.USER_INFO + token, GsonFactory.getGson().toJson(metaUserinfo), eruptUpmsProp.getExpireTimeByLogin() - 1, TimeUnit.MINUTES);
+        eruptSessionService.put(SessionKey.USER_INFO + token, GsonFactory.getGson().toJson(metaUserinfo), eruptUpmsSettings.sessionMinutes() - 1, TimeUnit.MINUTES);
     }
 
     public boolean tokenExist(String token) {
@@ -91,7 +98,7 @@ public class EruptTokenService {
     }
 
     public void loginToken(EruptUser eruptUser, String token) {
-        this.loginToken(eruptUser, token, eruptUpmsProp.getExpireTimeByLogin());
+        this.loginToken(eruptUser, token, eruptUpmsSettings.sessionMinutes());
     }
 
     public void logoutToken(String name, String token) {
@@ -113,6 +120,24 @@ public class EruptTokenService {
             Object owner = eruptSessionService.get(key);
             if (null != owner && account.equals(owner.toString())) {
                 this.logoutToken(account, token);
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * End every live session of a user, found by the user id each session keeps (ids are unique
+     * across tenants, accounts are not). Used when what a user may reach shrinks behind their back
+     * (a role taken away): the menus a session cached at sign-in would otherwise outlive it.
+     */
+    public int logoutUser(Long uid) {
+        int count = 0;
+        for (String key : eruptSessionService.keys(SessionKey.TOKEN_OLINE)) {
+            String token = key.substring(SessionKey.TOKEN_OLINE.length());
+            MetaUserinfo userinfo = eruptSessionService.get(SessionKey.USER_INFO + token, MetaUserinfo.class);
+            if (null != userinfo && Objects.equals(uid, userinfo.getId())) {
+                this.logoutToken(userinfo.getAccount(), token);
                 count++;
             }
         }

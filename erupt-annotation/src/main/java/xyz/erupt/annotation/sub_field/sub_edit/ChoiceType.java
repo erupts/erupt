@@ -12,6 +12,9 @@ import java.beans.Transient;
  */
 public @interface ChoiceType {
 
+    // before a dependField's name: the field is one of the form a sub-table's row sits in, not of the row
+    String PARENT = "$parent.";
+
     Type type() default Type.SELECT;
 
     @Transient
@@ -26,7 +29,7 @@ public @interface ChoiceType {
     Class<? extends ChoiceFetchHandler>[] fetchHandler() default {};
 
     //Linkage capability
-    @Comment("Linkage capability; dependent field name")
+    @Comment("Linkage capability; dependent field name, PARENT before it for a field of the form a sub-table's row sits in")
     @Language(value = "java", prefix = "Object get() { ", suffix = ";}")
     String dependField() default "";
 

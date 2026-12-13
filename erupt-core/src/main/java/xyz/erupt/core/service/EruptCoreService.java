@@ -51,6 +51,10 @@ public class EruptCoreService implements ApplicationRunner {
 
     private static final List<String> MODULES = new ArrayList<>();
 
+    // fields added at runtime to code models (erupt-designer extend mode), by lower-case erupt name;
+    // initEruptModel folds them into every build of the model
+    private static final Map<String, List<EruptFieldModel>> EXTEND_FIELDS = new java.util.concurrent.ConcurrentHashMap<>();
+
     // Read once at startup: getErupt is the hottest lookup in the framework and must not touch the bean factory
     private static volatile boolean hotBuild;
 
@@ -174,6 +178,23 @@ public class EruptCoreService implements ApplicationRunner {
         ERUPT_LIST.add(eruptModel);
     }
 
+    /**
+     * Give a code model the fields an administrator added to it at runtime, replacing those it had.
+     * The model is rebuilt and swapped in whole, so a request already holding the old one finishes
+     * with it undisturbed.
+     */
+    public static void extendErupt(String eruptName, List<EruptFieldModel> fields) {
+        EruptModel current = ERUPTS.get(eruptName);
+        if (null == current || RUNTIME_ERUPTS.contains(eruptName.toLowerCase())) {
+            throw new IllegalArgumentException("Not a code model: " + eruptName);
+        }
+        fields.forEach(it -> it.setExtend(true));
+        EXTEND_FIELDS.put(current.getEruptName().toLowerCase(), List.copyOf(fields));
+        EruptModel model = initEruptModel(current.getClazz(), false);
+        ERUPTS.put(current.getEruptName(), model);
+        ERUPT_LIST.replaceAll(it -> it == current ? model : it);
+    }
+
     // Remove the Erupt maintained in the container
     public static void unregisterErupt(Class<?> eruptClazz) {
         ERUPTS.remove(eruptClazz.getSimpleName());
@@ -207,12 +228,20 @@ public class EruptCoreService implements ApplicationRunner {
         ReflectUtil.findClassAllFields(clazz, field -> Optional.ofNullable(field.getAnnotation(EruptField.class))
                 .ifPresent(ignore -> {
                     EruptFieldModel eruptFieldModel = new EruptFieldModel(field, starting);
+                    eruptFieldModel.owner(eruptModel.getEruptName());
                     eruptModel.getEruptFieldModels().add(eruptFieldModel);
                     if (!eruptModel.getEruptFieldMap().containsKey(field.getName())) {
                         eruptModel.getEruptFieldMap().put(field.getName(), eruptFieldModel);
                     }
                 })
         );
+        for (EruptFieldModel field : EXTEND_FIELDS.getOrDefault(eruptModel.getEruptName().toLowerCase(), List.of())) {
+            // a field annotated in code keeps its name; an added field never shadows it
+            if (eruptModel.getEruptFieldMap().containsKey(field.getFieldName())) continue;
+            field.owner(eruptModel.getEruptName());
+            eruptModel.getEruptFieldModels().add(field);
+            eruptModel.getEruptFieldMap().put(field.getFieldName(), field);
+        }
         eruptModel.getEruptFieldModels().sort(Comparator.comparingInt((a) -> a.getEruptField().sort()));
         // erupt annotation validate
         EruptAnnotationException.validateEruptInfo(eruptModel);
@@ -222,6 +251,13 @@ public class EruptCoreService implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         hotBuild = eruptProp.isHotBuild();
+        // The registries are static and outlive the context: a restart in the same JVM (devtools, a cloud
+        // context refresh) runs this again, so start from empty instead of appending to the previous run
+        ERUPTS.clear();
+        ERUPT_LIST.clear();
+        RUNTIME_ERUPTS.clear();
+        EXTEND_FIELDS.clear();
+        MODULES.clear();
         TimeRecorder totalRecorder = new TimeRecorder();
         TimeRecorder timeRecorder = new TimeRecorder();
         EruptSpringUtil.scannerPackage(EruptApplication.getScanPackage(), new TypeFilter[]{

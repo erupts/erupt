@@ -8,6 +8,7 @@ import xyz.erupt.annotation.fun.TagsFetchHandler;
 import xyz.erupt.annotation.fun.VLModel;
 import xyz.erupt.annotation.sub_field.Edit;
 import xyz.erupt.annotation.sub_field.EditType;
+import xyz.erupt.annotation.sub_field.sub_edit.ChoiceType;
 import xyz.erupt.annotation.sub_field.sub_edit.DateType;
 import xyz.erupt.annotation.sub_field.sub_edit.NumberType;
 import xyz.erupt.annotation.sub_field.sub_edit.VL;
@@ -56,33 +57,47 @@ public final class EruptValueValidator {
 
     /**
      * @param old the stored record on an edit, null on an add
+     * @throws EruptApiErrorTip carrying every refused field, one per field in form order (see {@code R#errors})
      */
     public static void validate(EruptModel eruptModel, JsonObject data, Object old) {
+        validate(eruptModel, data, old, null);
+    }
+
+    // parent: the form the record sits in as a row of a sub-table, which its options may follow
+    private static void validate(EruptModel eruptModel, JsonObject data, Object old, Object parent) {
         // the form object the option handlers read, built once and only when a handler needs it
         Object[] form = {null};
         Supplier<Object> formOf = () -> null == form[0] ? form[0] = GsonFactory.getGson().fromJson(data, eruptModel.getClazz()) : form[0];
+        List<R.FieldError> errors = new ArrayList<>();
         for (EruptFieldModel fieldModel : eruptModel.getEruptFieldModels()) {
             Edit edit = fieldModel.getEruptField().edit();
-            JsonElement value = data.get(fieldModel.getFieldName());
+            String name = fieldModel.getFieldName();
+            JsonElement value = data.get(name);
             if (null == value || value.isJsonNull()) continue;
-            if (edit.type() == EditType.TAB_TABLE_ADD) {
-                rows(fieldModel, value, old);
-                continue;
-            }
-            if (!CHECKED.contains(edit.type())) continue;
-            validate(edit, value, stored(fieldModel, old), () -> switch (edit.type()) {
-                case CHOICE, MULTI_CHOICE -> {
-                    boolean multiple = edit.type() == EditType.MULTI_CHOICE;
-                    // a choice that declares no options at all (no vl, no handler, not an enum) has nothing to check against
-                    if (!declaresOptions(fieldModel, edit, multiple)) yield null;
-                    // the linkage handlers read the rest of the form, as the page's choice-item-filter call does
-                    yield options(eruptModel, fieldModel, formOf.get(),
-                            multiple ? edit.multiChoiceType().dependField() : edit.choiceType().dependField(), data);
+            try {
+                // a sub-table reports its first refused row, under the table
+                if (edit.type() == EditType.TAB_TABLE_ADD) {
+                    rows(fieldModel, value, old, formOf.get());
+                    continue;
                 }
-                case TAGS -> tags(eruptModel, fieldModel, formOf.get());
-                default -> null;
-            });
+                if (!CHECKED.contains(edit.type())) continue;
+                validate(edit, value, stored(fieldModel, old), () -> switch (edit.type()) {
+                    case CHOICE, MULTI_CHOICE -> {
+                        boolean multiple = edit.type() == EditType.MULTI_CHOICE;
+                        // a choice that declares no options at all (no vl, no handler, not an enum) has nothing to check against
+                        if (!declaresOptions(fieldModel, edit, multiple)) yield null;
+                        // the linkage handlers read the rest of the form, as the page's choice-item-filter call does
+                        yield options(eruptModel, fieldModel, formOf.get(),
+                                multiple ? edit.multiChoiceType().dependField() : edit.choiceType().dependField(), data, parent);
+                    }
+                    case TAGS -> tags(eruptModel, fieldModel, formOf.get());
+                    default -> null;
+                });
+            } catch (EruptApiErrorTip e) {
+                errors.add(new R.FieldError(name, e.getMessage()));
+            }
         }
+        if (!errors.isEmpty()) throw new EruptApiErrorTip(R.error(errors));
     }
 
     /**
@@ -153,7 +168,7 @@ public final class EruptValueValidator {
     // ------------------------------------------------------------------ sub-table rows
 
     // Each row is checked like a record of the sub model: its own rules, then the ones above against the stored row
-    private static void rows(EruptFieldModel fieldModel, JsonElement value, Object old) {
+    private static void rows(EruptFieldModel fieldModel, JsonElement value, Object old, Object parent) {
         if (!value.isJsonArray()) return;
         EruptModel subModel = EruptCoreService.getErupt(fieldModel.getFieldReturnName());
         if (null == subModel) return;
@@ -173,7 +188,7 @@ public final class EruptValueValidator {
             JsonElement id = row.get(pk);
             Object storedRow = null == id || id.isJsonNull() ? null : stored.get(id.getAsString());
             try {
-                validate(subModel, row, storedRow);
+                validate(subModel, row, storedRow, parent);
             } catch (EruptApiErrorTip e) {
                 throw new EruptApiErrorTip(prefix + e.getMessage(), R.PromptWay.MESSAGE);
             }
@@ -235,7 +250,8 @@ public final class EruptValueValidator {
     }
 
     private static Object read(Field field, Object bean) {
-        if (null == field || null == bean) return null;
+        // a field added at runtime (erupt-designer extend mode) belongs to no entity class: nothing to read
+        if (null == field || null == bean || !field.getDeclaringClass().isInstance(bean)) return null;
         try {
             field.setAccessible(true);
             return field.get(bean);
@@ -303,13 +319,14 @@ public final class EruptValueValidator {
         return (Map<String, Set<String>>) MetaContext.getVars().computeIfAbsent(CACHE, k -> new HashMap<>());
     }
 
-    private static Set<String> options(EruptModel eruptModel, EruptFieldModel fieldModel, Object form, String dependField, JsonObject data) {
+    private static Set<String> options(EruptModel eruptModel, EruptFieldModel fieldModel, Object form, String dependField, JsonObject data, Object parent) {
+        // options that follow the form a row sits in are that form's rows' alone
         String key = eruptModel.getEruptName() + "|" + fieldModel.getFieldName()
-                + (dependField.isEmpty() ? "" : "|" + data.get(dependField));
+                + (dependField.isEmpty() ? "" : "|" + (dependField.startsWith(ChoiceType.PARENT) ? System.identityHashCode(parent) : data.get(dependField)));
         return cache().computeIfAbsent(key, k -> {
             Set<String> values = new HashSet<>();
             // a disabled option cannot be picked on the page either; a record already holding it passes as unchanged
-            for (VLModel vl : EruptUtil.getChoiceListFilter(eruptModel, fieldModel, form)) if (!vl.isDisable()) values.add(vl.getValue());
+            for (VLModel vl : EruptUtil.getChoiceListFilter(eruptModel, fieldModel, form, parent)) if (!vl.isDisable()) values.add(vl.getValue());
             return values;
         });
     }

@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>xyz.erupt</groupId>
     <artifactId>erupt</artifactId>
-    <version>2.4.0</version>
+    <version>2.5.0</version>
 
     <packaging>pom</packaging>
     <name>Erupt : </name>
@@ -123,6 +123,7 @@
         <module>erupt-plugin/erupt-magic-api</module>
         <module>erupt-plugin/erupt-notice</module>
         <module>erupt-plugin/erupt-comment</module>
+        <module>erupt-plugin/erupt-feedback</module>
         <module>erupt-plugin/erupt-revision</module>
         <module>erupt-plugin/erupt-webhook</module>
         <module>erupt-plugin/erupt-print</module>
@@ -276,6 +277,13 @@
     </build>
 
     <profiles>
+        <!-- example nodes (erupt-cloud/examples): mvn -P node-examples package; never published -->
+        <profile>
+            <id>node-examples</id>
+            <modules>
+                <module>erupt-cloud/examples</module>
+            </modules>
+        </profile>
         <profile>
             <id>release</id>
             <properties>

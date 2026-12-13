@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.AsyncHandlerInterceptor;
 import xyz.erupt.core.annotation.EruptRouter;
+import xyz.erupt.core.constant.EruptConst;
 import xyz.erupt.core.context.MetaContext;
 import xyz.erupt.core.context.MetaErupt;
 import xyz.erupt.core.context.MetaUser;
@@ -25,7 +26,9 @@ import xyz.erupt.core.interceptor.SessionScopeGuard;
 import xyz.erupt.security.service.OperationService;
 import xyz.erupt.upms.constant.EruptReqHeaderConst;
 import xyz.erupt.upms.constant.SessionKey;
-import xyz.erupt.upms.prop.EruptUpmsProp;
+import xyz.erupt.upms.service.EruptUpmsSettings;
+import xyz.erupt.upms.service.EruptTokenService;
+import xyz.erupt.upms.service.EruptSiteSettingService;
 import xyz.erupt.upms.service.EruptSessionService;
 import xyz.erupt.upms.service.EruptUserService;
 
@@ -50,7 +53,13 @@ public class EruptSecurityInterceptor implements AsyncHandlerInterceptor {
     private EruptProp eruptProp;
 
     @Resource
-    private EruptUpmsProp eruptUpmsProp;
+    private EruptUpmsSettings eruptUpmsSettings;
+
+    @Resource
+    private EruptSiteSettingService eruptSiteSettingService;
+
+    @Resource
+    private EruptTokenService eruptTokenService;
 
     @Resource
     private OperationService operationService;
@@ -111,6 +120,18 @@ public class EruptSecurityInterceptor implements AsyncHandlerInterceptor {
             return false;
         }
         MetaUserinfo metaUserinfo = eruptUserService.getSimpleUserInfo();
+        if (null == metaUserinfo) {
+            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+            response.sendError(HttpStatus.UNAUTHORIZED.value());
+            return false;
+        }
+        // maintenance mode (site settings): a non-administrator's session ends at its next request
+        if (eruptSiteSettingService.maintenanceActive() && !metaUserinfo.isSuperAdmin()) {
+            eruptTokenService.logoutToken(metaUserinfo.getAccount(), token);
+            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+            response.sendError(HttpStatus.UNAUTHORIZED.value());
+            return false;
+        }
         MetaContext.registerToken(token);
         MetaContext.register(new MetaUser(metaUserinfo.getId(), metaUserinfo.getAccount(), metaUserinfo.getUsername(), metaUserinfo.getTenantId()));
         if (!this.scopeAllows(token, request, eruptRouter)) {
@@ -161,7 +182,7 @@ public class EruptSecurityInterceptor implements AsyncHandlerInterceptor {
                 }
                 if (null == eruptUserService.getEruptMenuByValue(eruptModel.getEruptName())) {
                     if (!eruptRouter.highSafe()) {
-                        if (null != eruptModel.getTags().get("EruptFlow")) {
+                        if (null != eruptModel.getTags().get(EruptConst.FLOW_TAG)) {
                             return true;
                         }
                     }
@@ -173,7 +194,7 @@ public class EruptSecurityInterceptor implements AsyncHandlerInterceptor {
         }
         if (eruptProp.isRedisSessionRefresh()) {
             for (String uk : SessionKey.USER_KEY_GROUP) {
-                sessionService.expire(uk + token, eruptUpmsProp.getExpireTimeByLogin(), TimeUnit.MINUTES);
+                sessionService.expire(uk + token, eruptUpmsSettings.sessionMinutes(), TimeUnit.MINUTES);
             }
         }
         return true;

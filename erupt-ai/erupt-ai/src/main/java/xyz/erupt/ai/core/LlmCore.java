@@ -24,6 +24,7 @@ import xyz.erupt.ai.service.LLMRoleService;
 import xyz.erupt.ai.service.LLMService;
 import xyz.erupt.ai.service.McpServerService;
 import xyz.erupt.ai.vo.mcp.McpClientInfo;
+import xyz.erupt.annotation.ai.AiToolbox;
 import xyz.erupt.annotation.fun.ChoiceFetchHandler;
 import xyz.erupt.annotation.fun.VLModel;
 import xyz.erupt.core.context.MetaContext;
@@ -33,7 +34,6 @@ import xyz.erupt.core.util.EruptSpringUtil;
 
 import java.time.Duration;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -75,7 +75,9 @@ public abstract class LlmCore {
 
     public String chat(LlmRequest llmRequest, List<ChatMessage> chatMessages) {
         String userMessage = ((dev.langchain4j.data.message.UserMessage) chatMessages.get(chatMessages.size() - 1)).singleText();
-        List<ChatMessage> historyMessages = chatMessages.subList(0, chatMessages.size() - 1);
+        // A copy: the memory adds the system message and the reply to this list, which must
+        // neither fail on an immutable argument (List.of) nor leak back into the caller's list
+        List<ChatMessage> historyMessages = new ArrayList<>(chatMessages.subList(0, chatMessages.size() - 1));
         ChatModel chatModel = this.buildChatModel(llmRequest, chatMessages);
         ChatMemory chatMemory = creatMemory(historyMessages);
         AiServices<EruptAiChat> eruptAiServices = AiServices.builder(EruptAiChat.class)
@@ -141,8 +143,13 @@ public abstract class LlmCore {
             // Provider prompts advertise toolbox tools; injecting them into calls that
             // did not opt in makes the model call tools that do not exist there
             if (Boolean.TRUE.equals(llmRequest.getSystemPromptProviders())) {
-                SystemPromptProvider.getRegisteredProviders().forEach(provider ->
-                        systemPrompt.append("\n\n").append(provider.getPrompt()));
+                // a tenant user is never granted a platform toolbox, so its prompt would only point at tools it lacks
+                boolean tenant = null != MetaContext.getUser() && null != MetaContext.getUser().getTenantId();
+                SystemPromptProvider.getRegisteredProviders().forEach(provider -> {
+                    AiToolbox toolbox = provider.getClass().getAnnotation(AiToolbox.class);
+                    if (tenant && null != toolbox && toolbox.platform()) return;
+                    systemPrompt.append("\n\n").append(provider.getPrompt());
+                });
             }
             String rolePrompt = EruptSpringUtil.getBean(LLMRoleService.class).getSystemPromptByUid(MetaContext.getUser().getUid());
             if (rolePrompt != null && !rolePrompt.isBlank()) {
@@ -191,7 +198,12 @@ public abstract class LlmCore {
     }
 
     private ToolProvider buildTools(Consumer<SseListener> listener) {
+        // A tool runs on whichever thread delivers the model's response. That thread holds the
+        // context it was created with, another chat's, unless the model streams partial tool calls
+        // (see streamingChat), so every tool starts by restoring the context of this chat
+        MetaContext metaContext = MetaContext.get();
         return (request) -> {
+            MetaContext.set(metaContext);
             ToolProviderResult.Builder builder = ToolProviderResult.builder();
             Set<String> allowedTools = EruptSpringUtil.getBean(LLMRoleService.class)
                     .getAllowedToolsByUid(MetaContext.getUser().getUid());
@@ -200,6 +212,7 @@ public abstract class LlmCore {
                     ToolSpecifications.toolSpecificationsFrom(obj).forEach(spec -> {
                         if (allowedTools.contains(spec.name())) {
                             builder.add(spec, (executionRequest, memoryId) -> {
+                                MetaContext.set(metaContext);
                                 if (chatStopRequested()) return CHAT_STOPPED_RESULT;
                                 Object result = AiToolboxManager.invoke(executionRequest);
                                 String resultStr = null == result ? "" : result.toString();
@@ -217,6 +230,7 @@ public abstract class LlmCore {
                 if (null != value.getMcpClient()) {
                     value.getMcpClient().listTools().forEach(spec ->
                             builder.add(spec, (executionRequest, memoryId) -> {
+                                MetaContext.set(metaContext);
                                 if (chatStopRequested()) return CHAT_STOPPED_RESULT;
                                 String result = value.getMcpClient().executeTool(executionRequest).toString();
                                 if (listener != null) {
@@ -236,7 +250,6 @@ public abstract class LlmCore {
 
     private void streamingChat(EruptAiChat eruptAiChat, String userMessage, List<ImageContent> images, MetaContext metaContext, Consumer<SseListener> listener) {
         MetaContext.set(metaContext);
-        AtomicBoolean toolCalling = new AtomicBoolean(false);
         TokenStream tokenStream;
         if (null == images || images.isEmpty()) {
             tokenStream = eruptAiChat.streamChat(userMessage);
@@ -246,25 +259,18 @@ public abstract class LlmCore {
             contents.addAll(images);
             tokenStream = eruptAiChat.streamChat(contents);
         }
-        tokenStream.onPartialResponse(partialResponse -> {
-                    toolCalling.set(true);
-                    listener.accept(SseListener.builder().currMessage(partialResponse).build());
-                })
-                .onCompleteResponse(chatResponse -> {
-                    toolCalling.set(false);
-                    listener.accept(SseListener.builder()
-                            .isFinish(true)
-                            .usage(chatResponse.tokenUsage())
-                            .finishReason(chatResponse.finishReason())
-                            .aiMessage(chatResponse.aiMessage()).build());
-                })
+        tokenStream.onPartialResponse(partialResponse -> listener.accept(SseListener.builder().currMessage(partialResponse).build()))
+                .onCompleteResponse(chatResponse -> listener.accept(SseListener.builder()
+                        .isFinish(true)
+                        .usage(chatResponse.tokenUsage())
+                        .finishReason(chatResponse.finishReason())
+                        .aiMessage(chatResponse.aiMessage()).build()))
+                // Tool failures are turned into tool results by toolExecutionErrorHandler, so an error
+                // here always ends the stream; forward it even mid-stream, or listeners never finish
                 .onError(e -> {
                     log.error("Failed to get response from server", e);
-                    if (!toolCalling.get()) {
-                        listener.accept(SseListener.builder().isFinish(true).throwable(e).build());
-                    }
+                    listener.accept(SseListener.builder().isFinish(true).throwable(e).build());
                 }).onPartialToolCall(toolCall -> {
-                    toolCalling.set(true);
                     MetaContext.set(metaContext);
                     String callMsg = toolCall.name();
                     listener.accept(SseListener.builder().call(callMsg).build());

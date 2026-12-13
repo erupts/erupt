@@ -8,6 +8,7 @@ import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import xyz.erupt.config.model.ConfigProfile;
 import xyz.erupt.config.service.EruptConfigService;
+import xyz.erupt.jpa.config.HibernateConfig;
 
 import java.util.List;
 import java.util.Map;
@@ -22,8 +23,6 @@ import java.util.Map;
  */
 public class EruptConfigEnvironmentPostProcessor implements EnvironmentPostProcessor {
 
-    private static final String QUOTED_IDENTIFIERS = "spring.jpa.properties.hibernate.globally_quoted_identifiers";
-
     private final Log log;
 
     public EruptConfigEnvironmentPostProcessor(DeferredLogFactory logFactory) {
@@ -37,7 +36,7 @@ public class EruptConfigEnvironmentPostProcessor implements EnvironmentPostProce
         List<String> profiles = ConfigProfile.layers(environment);
         try {
             Map<String, Object> values = ConfigJdbcReader.read(url, environment.getProperty("spring.datasource.username"),
-                    environment.getProperty("spring.datasource.password"), profiles, environment.getProperty(QUOTED_IDENTIFIERS, Boolean.class, false));
+                    environment.getProperty("spring.datasource.password"), profiles, HibernateConfig.quotedIdentifiers(environment, url));
             environment.getPropertySources().addFirst(new MapPropertySource(EruptConfigService.SOURCE, Map.copyOf(values)));
             log.info("erupt-config: " + values.size() + " values of profiles " + profiles);
         } catch (Exception e) {

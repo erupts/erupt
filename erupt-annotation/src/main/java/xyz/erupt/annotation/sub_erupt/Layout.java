@@ -38,6 +38,11 @@ public @interface Layout {
     //Collapse delete/edit/view buttons into a dropdown menu in the toolbar
     boolean collapseActionButton() default false;
 
+    //Query the table as soon as a pick-type search condition (choice, boolean, date, reference) changes;
+    //typed conditions (text, number) still wait for Enter or the query button.
+    //eruptSiteConfig.autoQuery = false turns it off for the whole site
+    boolean autoQuery() default true;
+
     enum FormSize {
         //Default
         DEFAULT,
@@ -50,7 +55,7 @@ public @interface Layout {
         BACKEND,
         //Frontend paging
         FRONT,
-        //No paging; maximum display: pageSizes[pageSizes.length - 1] * 10 records
+        //No paging: one request for pageSizes[pageSizes.length - 1] * 10 records, rows beyond that are not shown
         NONE
     }
 

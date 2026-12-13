@@ -1,5 +1,6 @@
 package xyz.erupt.cloud.server.service;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.BeforeAll;
@@ -99,6 +100,14 @@ class NodeCellServiceTest {
     void anEruptWithoutDragSortIsRefused() {
         assertFalse(service.dragSort("blog.Article", build(null), body("{\"1\":2}")).isSuccess());
         assertTrue(saved.isEmpty());
+    }
+
+    @Test
+    void aBatchReadsEachRowAndLeavesOutTheMissing() {
+        JsonArray rows = service.readAll("blog.Article", build(null), body("[2,\"1\",9]"));
+        assertEquals(2, rows.size());
+        assertEquals("2", rows.get(0).getAsJsonObject().get("id").getAsString());
+        assertEquals("t1", rows.get(1).getAsJsonObject().get("title").getAsString());
     }
 
 }

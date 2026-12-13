@@ -55,15 +55,16 @@ public class EruptShareAutoConfiguration implements EruptModule {
     @Override
     public ModuleInfo info() {
         return ModuleInfo.builder().name(ERUPT_SHARE).group(ModuleGroup.PLATFORM)
-                .description("Public links that open a form or a page without an account").build();
+                .description("Public links that open a form or a page without an account")
+                .docs(ModuleInfo.eruptDocs("modules/erupt-share")).build();
     }
 
     @Override
     public List<MetaMenu> initMenus() {
         List<MetaMenu> menus = new ArrayList<>();
-        MetaMenu manager = EruptUpmsAutoConfiguration.managerMenu();
-        menus.add(manager);
-        menus.add(MetaMenu.createEruptClassMenu(EruptShareLink.class, manager, 64));
+        MetaMenu integration = EruptUpmsAutoConfiguration.integrationMenu();
+        menus.add(integration);
+        menus.add(MetaMenu.createEruptClassMenu(EruptShareLink.class, integration, 40));
         return menus;
     }
 }

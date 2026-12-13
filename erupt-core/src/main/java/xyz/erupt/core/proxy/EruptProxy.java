@@ -55,6 +55,8 @@ public class EruptProxy extends AnnotationProxy<Erupt, Void> {
             return proxyVis.toArray(new Vis[0]);
         } else if (super.matchMethod(invocation, Erupt::name)) {
             return ProxyContext.translate(this.rawAnnotation.name());
+        } else if (super.matchMethod(invocation, Erupt::desc)) {
+            return ProxyContext.translate(this.rawAnnotation.desc());
         }
         return this.invoke(invocation);
     }

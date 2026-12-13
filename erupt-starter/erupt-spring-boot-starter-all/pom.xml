@@ -11,7 +11,7 @@
     <parent>
         <groupId>xyz.erupt</groupId>
         <artifactId>erupt</artifactId>
-        <version>2.4.0</version>
+        <version>2.5.0</version>
         <relativePath>../../pom.xml</relativePath>
     </parent>
 
@@ -73,6 +73,11 @@
         <dependency>
             <groupId>${erupt.groupId}</groupId>
             <artifactId>erupt-comment</artifactId>
+            <version>${project.parent.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>${erupt.groupId}</groupId>
+            <artifactId>erupt-feedback</artifactId>
             <version>${project.parent.version}</version>
         </dependency>
         <dependency>

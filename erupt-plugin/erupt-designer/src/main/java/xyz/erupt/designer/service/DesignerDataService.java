@@ -92,6 +92,11 @@ public class DesignerDataService implements IEruptDataService {
     }
 
     @Override
+    public List<Object> findDataByIds(EruptModel eruptModel, Collection<?> ids) {
+        return table.findByIds(eruptModel, ids);
+    }
+
+    @Override
     public Page queryList(EruptModel eruptModel, Page page, EruptQuery eruptQuery) {
         return table.query(eruptModel, page, eruptQuery);
     }

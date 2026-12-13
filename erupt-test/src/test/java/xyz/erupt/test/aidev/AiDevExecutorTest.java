@@ -65,6 +65,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -231,17 +232,33 @@ class AiDevExecutorTest extends EruptApplicationTests {
 
     // ------------------------------------------------------------------ fixtures
 
+    // Seeded remotes are built once per JVM and copied into each test: every git call is a process
+    private static final Map<String, Path> TEMPLATES = new HashMap<>();
+
     private Path remote(String name) throws IOException {
-        GitCli cli = eruptGit.getCli();
-        Path remote = tmp.resolve(name + ".git"), seed = tmp.resolve(name + "-seed");
-        cli.run(null, "init", "--bare", "--initial-branch=develop", remote.toString());
-        cli.run(null, "clone", remote.toUri().toString(), seed.toString());
-        cli.run(seed, "checkout", "-b", "develop");
-        Files.writeString(seed.resolve("README.md"), name + "\n");
-        cli.run(seed, "add", "--all");
-        cli.run(seed, GitAuth.NONE, IDENT, "commit", "-m", "init");
-        cli.run(seed, "push", "origin", "develop");
-        return remote;
+        Path template = TEMPLATES.get(name);
+        if (null == template) {
+            template = Files.createTempDirectory("ai-dev-remote-" + name);
+            GitCli cli = eruptGit.getCli();
+            Path remote = template.resolve(name + ".git"), seed = template.resolve(name + "-seed");
+            cli.run(null, "init", "--bare", "--initial-branch=develop", remote.toString());
+            cli.run(null, "clone", remote.toUri().toString(), seed.toString());
+            cli.run(seed, "checkout", "-b", "develop");
+            Files.writeString(seed.resolve("README.md"), name + "\n");
+            cli.run(seed, "add", "--all");
+            cli.run(seed, GitAuth.NONE, IDENT, "commit", "-m", "init");
+            cli.run(seed, "push", "origin", "develop");
+            // relative, so a copy of the seed pushes to the copy of the remote beside it
+            cli.run(seed, "remote", "set-url", "origin", "../" + name + ".git");
+            TEMPLATES.put(name, template);
+        }
+        try (var files = Files.walk(template)) {
+            for (Path from : (Iterable<Path>) files::iterator) {
+                if (from.equals(template)) continue;
+                Files.copy(from, tmp.resolve(template.relativize(from).toString()), StandardCopyOption.COPY_ATTRIBUTES);
+            }
+        }
+        return tmp.resolve(name + ".git");
     }
 
     private void as(Class<?> erupt, Long project) {

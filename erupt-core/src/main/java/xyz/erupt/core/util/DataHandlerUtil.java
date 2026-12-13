@@ -18,34 +18,32 @@ public class DataHandlerUtil {
 
     // Reference method: Generate tree structure data
     public static List<TreeModel> quoteTree(List<TreeModel> treeModels) {
+        return quoteTree(treeModels, false);
+    }
+
+    /**
+     * @param orphansAsRoots whether a node whose parent is not among the nodes stands as a root: so it does where
+     *                       the parent was filtered out (a row filter, a data scope), but not under a configured root
+     *                       id, which leaves out what is above it on purpose
+     */
+    public static List<TreeModel> quoteTree(List<TreeModel> treeModels, boolean orphansAsRoots) {
         Map<String, TreeModel> treeModelMap = new LinkedHashMap<>(treeModels.size());
         treeModels.forEach(treeModel -> treeModelMap.put(treeModel.getId(), treeModel));
         List<TreeModel> resultTreeModels = new ArrayList<>();
         treeModels.forEach(treeModel -> {
-            if (treeModel.isRoot()) {
+            TreeModel parentTreeModel = treeModel.isRoot() ? null : treeModelMap.get(treeModel.getPid());
+            if (null == parentTreeModel) {
+                if (!treeModel.isRoot() && !orphansAsRoots) return;
                 treeModel.setLevel(1);
                 resultTreeModels.add(treeModel);
                 return;
             }
-            Optional.ofNullable(treeModelMap.get(treeModel.getPid())).ifPresent(parentTreeModel -> {
-                Collection<TreeModel> children = CollectionUtils.isEmpty(parentTreeModel.getChildren()) ? new ArrayList<>() : parentTreeModel.getChildren();
-                children.add(treeModel);
-                children.forEach(child -> child.setLevel(Optional.ofNullable(parentTreeModel.getLevel()).orElse(1) + 1));
-                parentTreeModel.setChildren(children);
-            });
+            Collection<TreeModel> children = CollectionUtils.isEmpty(parentTreeModel.getChildren()) ? new ArrayList<>() : parentTreeModel.getChildren();
+            children.add(treeModel);
+            children.forEach(child -> child.setLevel(Optional.ofNullable(parentTreeModel.getLevel()).orElse(1) + 1));
+            parentTreeModel.setChildren(children);
         });
         return resultTreeModels;
-    }
-
-    private static EruptFieldModel cycleFindFieldByKey(EruptModel eruptModel, String key) {
-        EruptFieldModel fieldModel = eruptModel.getEruptFieldMap().get(key);
-        if (null != fieldModel) {
-            return fieldModel;
-        }
-        if (key.contains("_")) {
-            return cycleFindFieldByKey(eruptModel, key.substring(0, key.lastIndexOf("_")));
-        }
-        return null;
     }
 
     /**
@@ -55,19 +53,30 @@ public class DataHandlerUtil {
      * never leave the server.
      */
     public static void convertDataToEruptView(EruptModel eruptModel, Collection<Map<String, Object>> list) {
+        Set<String> passwords = passwordKeys(eruptModel);
+        if (passwords.isEmpty()) return;
         for (Map<String, Object> map : list) {
-            for (Map.Entry<String, Object> entry : map.entrySet()) {
-                EruptFieldModel fieldModel = cycleFindFieldByKey(eruptModel, entry.getKey());
-                if (null == fieldModel || null == entry.getValue()) {
-                    continue;
-                }
-                for (View view : fieldModel.getEruptField().views()) {
-                    if (ViewType.PASSWORD == view.type()) {
-                        map.put(entry.getKey(), EruptConst.PASSWORD_PLACEHOLDER);
-                    }
-                }
+            for (String key : passwords) {
+                if (null != map.get(key)) map.put(key, EruptConst.PASSWORD_PLACEHOLDER);
             }
         }
+    }
+
+    /**
+     * The row keys a PASSWORD view is read from, taken from the model rather than guessed from a key: the field itself,
+     * or field_column for a column of the referenced erupt, as the query aliases it. Splitting a key at its last "_"
+     * found the wrong field for snake_case names and masked every view of the field it found.
+     */
+    static Set<String> passwordKeys(EruptModel eruptModel) {
+        Set<String> keys = new HashSet<>();
+        for (EruptFieldModel fieldModel : eruptModel.getEruptFieldModels()) {
+            for (View view : fieldModel.getEruptField().views()) {
+                if (ViewType.PASSWORD != view.type()) continue;
+                keys.add(view.column().isEmpty() ? fieldModel.getFieldName()
+                        : fieldModel.getFieldName() + "_" + view.column().replace(EruptConst.DOT, "_"));
+            }
+        }
+        return keys;
     }
 
 }

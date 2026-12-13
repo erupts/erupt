@@ -1,6 +1,5 @@
 package xyz.erupt.core.controller;
 
-import xyz.erupt.core.scope.EruptScopeService;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -11,6 +10,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import xyz.erupt.annotation.config.QueryExpression;
 import xyz.erupt.annotation.constant.AnnotationConst;
+import xyz.erupt.annotation.fun.FieldPowerHandler;
 import xyz.erupt.annotation.fun.OperationHandler;
 import xyz.erupt.annotation.fun.PowerObject;
 import xyz.erupt.annotation.model.Row;
@@ -21,11 +21,7 @@ import xyz.erupt.annotation.sub_erupt.RowOperation;
 import xyz.erupt.annotation.sub_erupt.Tree;
 import xyz.erupt.annotation.sub_field.Edit;
 import xyz.erupt.annotation.sub_field.EditType;
-import xyz.erupt.annotation.sub_field.sub_edit.CheckboxType;
-import xyz.erupt.annotation.sub_field.sub_edit.TransferType;
-import xyz.erupt.annotation.sub_field.sub_edit.OnChange;
-import xyz.erupt.annotation.sub_field.sub_edit.ReferenceTableType;
-import xyz.erupt.annotation.sub_field.sub_edit.ReferenceTreeType;
+import xyz.erupt.annotation.sub_field.sub_edit.*;
 import xyz.erupt.core.annotation.EruptRecordOperate;
 import xyz.erupt.core.annotation.EruptRouter;
 import xyz.erupt.core.config.GsonFactory;
@@ -33,13 +29,11 @@ import xyz.erupt.core.constant.EruptConst;
 import xyz.erupt.core.constant.EruptRestPath;
 import xyz.erupt.core.exception.EruptNoLegalPowerException;
 import xyz.erupt.core.i18n.I18nTranslate;
-import xyz.erupt.core.invoke.DataProcessorManager;
-import xyz.erupt.core.invoke.DataProxyInvoke;
-import xyz.erupt.core.invoke.EruptRemoteRouterManager;
-import xyz.erupt.core.invoke.ExprInvoke;
+import xyz.erupt.core.invoke.*;
 import xyz.erupt.core.naming.EruptRowOperationNaming;
 import xyz.erupt.core.query.Column;
 import xyz.erupt.core.query.EruptQuery;
+import xyz.erupt.core.scope.EruptScopeService;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.service.EruptService;
 import xyz.erupt.core.service.PreEruptDataService;
@@ -92,7 +86,11 @@ public class EruptDataController {
         if (tableQuery.getPageSize() > MAX_PAGE_SIZE) {
             tableQuery.setPageSize(MAX_PAGE_SIZE);
         }
-        return eruptService.getEruptData(EruptCoreService.getErupt(eruptName), tableQuery, null);
+        EruptModel eruptModel = EruptCoreService.getErupt(eruptName);
+        Page page = eruptService.getEruptData(eruptModel, tableQuery, null);
+        // (only the list on screen: exports and totals read rows through the service as well)
+        eruptService.markSubTables(eruptModel, page.getList());
+        return page;
     }
 
     /**
@@ -154,11 +152,13 @@ public class EruptDataController {
      * @apiNote Requires edit or view-details permission. On an erupt-cloud server a remote erupt is forwarded to the node that owns it.
      * @param eruptName Simple class name of the @Erupt model
      * @param id Primary key
+     * @param scene Optional field-permission scene; pass EDIT when opening the record in an edit form
      * @return record as a map keyed by field name
      */
     @GetMapping("/{erupt}/{id}")
     @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, power = {EruptRouter.Power.EDIT, EruptRouter.Power.VIEW_DETAILS}, resolve = EruptRouter.Resolve.RECORD)
-    public Map<String, Object> getEruptDataById(@PathVariable("erupt") String eruptName, @PathVariable("id") String id) {
+    public Map<String, Object> getEruptDataById(@PathVariable("erupt") String eruptName, @PathVariable("id") String id,
+                                                @RequestParam(value = "scene", required = false) String scene) {
         // Remote resolution: called in-process by AI tools (findEruptDataByPk) with node erupt names
         EruptModel eruptModel = EruptCoreService.getEruptWithRemote(eruptName);
         // erupt-cloud: forward to the owning node, which enforces its own permission checks
@@ -167,7 +167,35 @@ public class EruptDataController {
         }
         Erupts.powerLegal(eruptModel, powerObject -> powerObject.isEdit() || powerObject.isViewDetails());
         eruptService.verifyIdPermissions(eruptModel, id);
-        return preEruptDataService.getEruptData(eruptModel, id, false);
+        // an edit form opening the record says so: it gets no more of a field than the user's EDIT scene shows
+        return FieldPowerHandler.Scene.EDIT.name().equalsIgnoreCase(scene)
+                ? FieldPowerInvoke.edit(() -> preEruptDataService.getEruptData(eruptModel, id, false))
+                : preEruptDataService.getEruptData(eruptModel, id, false);
+    }
+
+    // the record as its detail shows it
+    public Map<String, Object> getEruptDataById(String eruptName, String id) {
+        return this.getEruptDataById(eruptName, id, null);
+    }
+
+    /**
+     * Several records by primary key, in one call.
+     *
+     * @apiNote Requires edit or view-details permission. What a page that edits many rows in place (the sheet view) reads its rows with, instead of one call per row. On an erupt-cloud server a remote erupt is forwarded to a node that serves the batch, and read row by row through any other node.
+     * @param eruptName Simple class name of the @Erupt model
+     * @param ids Primary keys
+     * @return the records in the order asked for, each a map keyed by field name
+     */
+    @PostMapping("/batch/{erupt}")
+    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, power = {EruptRouter.Power.EDIT, EruptRouter.Power.VIEW_DETAILS}, resolve = EruptRouter.Resolve.RECORDS)
+    public List<Map<String, Object>> getEruptDataByIds(@PathVariable("erupt") String eruptName, @RequestBody List<String> ids) {
+        EruptModel eruptModel = EruptCoreService.getEruptWithRemote(eruptName);
+        if (eruptModel.isRemote()) {
+            return ids.stream().map(id -> EruptRemoteRouterManager.get().findById(eruptName, id)).collect(Collectors.toList());
+        }
+        Erupts.powerLegal(eruptModel, powerObject -> powerObject.isEdit() || powerObject.isViewDetails());
+        eruptService.verifyIdPermissions(eruptModel, ids);
+        return preEruptDataService.getEruptData(eruptModel, ids, false);
     }
 
     public static final String OPERATOR_PATH_STR = "/operator";
@@ -249,8 +277,10 @@ public class EruptDataController {
             if (StringUtils.isNotBlank(eval)) {
                 return R.success(eval);
             }
+            return R.success(I18nTranslate.$translate("erupt.exec_success"), null);
         }
-        return R.success(I18nTranslate.$translate("erupt.exec_success"), null);
+        // an operation on rows was given none: nothing ran, and saying it succeeded would be untrue
+        return R.error(I18nTranslate.$translate("erupt.exec_select_data"));
     }
 
     /**

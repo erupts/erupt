@@ -9,12 +9,14 @@ import xyz.erupt.annotation.query.Sort;
 import xyz.erupt.annotation.sub_erupt.Filter;
 import xyz.erupt.core.invoke.DataProcessorManager;
 import xyz.erupt.core.invoke.DataProxyInvoke;
+import xyz.erupt.core.invoke.RowPowerInvoke;
 import xyz.erupt.core.invoke.ExprInvoke;
 import xyz.erupt.core.i18n.I18nTranslate;
 import xyz.erupt.core.query.Column;
 import xyz.erupt.core.query.EruptQuery;
 import xyz.erupt.core.util.DataHandlerUtil;
 import xyz.erupt.core.util.EruptUtil;
+import xyz.erupt.core.util.ReflectUtil;
 import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.core.view.TreeModel;
 
@@ -31,7 +33,28 @@ public class PreEruptDataService {
         Object data = DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz())
                 .findDataById(eruptModel, EruptUtil.toEruptId(eruptModel, id));
         DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.editBehavior(data)));
-        return EruptUtil.generateEruptDataMap(eruptModel, data, valueMapping);
+        return this.withExtend(eruptModel, data, EruptUtil.generateEruptDataMap(eruptModel, data, valueMapping));
+    }
+
+    // the record's map with the values of the fields added to its model at runtime
+    @lombok.SneakyThrows
+    private Map<String, Object> withExtend(EruptModel eruptModel, Object data, Map<String, Object> map) {
+        if (null == data || !eruptModel.extended()) return map;
+        Object pk = ReflectUtil.findFieldChain(eruptModel.getErupt().primaryKeyCol(), data);
+        if (null == pk) return map;
+        EruptUtil.putExtendValues(eruptModel, DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).readExtend(eruptModel, pk), map);
+        return map;
+    }
+
+    // get by several pks: one read of the store for all of them where it can (IEruptDataService.findDataByIds)
+    public List<Map<String, Object>> getEruptData(EruptModel eruptModel, Collection<String> ids, boolean valueMapping) {
+        List<Map<String, Object>> list = new ArrayList<>();
+        for (Object data : DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz())
+                .findDataByIds(eruptModel, ids.stream().map(id -> EruptUtil.toEruptId(eruptModel, id)).toList())) {
+            DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.editBehavior(data)));
+            list.add(this.withExtend(eruptModel, data, EruptUtil.generateEruptDataMap(eruptModel, data, valueMapping)));
+        }
+        return list;
     }
 
     public Object getEruptById(EruptModel eruptModel, String id) {
@@ -66,7 +89,7 @@ public class PreEruptDataService {
         if (StringUtils.isBlank(pid)) {
             return treeModels;
         } else {
-            return DataHandlerUtil.quoteTree(treeModels);
+            return DataHandlerUtil.quoteTree(treeModels, StringUtils.isBlank(root));
         }
     }
 
@@ -99,6 +122,7 @@ public class PreEruptDataService {
         for (Filter filter : eruptModel.getErupt().filter()) {
             conditionStrings.add(filter.value());
         }
+        conditionStrings.addAll(RowPowerInvoke.conditions(eruptModel));
         Optional.ofNullable(query.getConditionStrings()).ifPresent(conditionStrings::addAll);
         conditionStrings.removeIf(Objects::isNull);
         List<Sort> sort = query.getSort();

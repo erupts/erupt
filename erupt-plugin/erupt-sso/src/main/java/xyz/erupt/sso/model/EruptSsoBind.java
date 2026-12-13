@@ -63,8 +63,8 @@ public class EruptSsoBind extends MetaModelUpdateVo {
 
     @ManyToOne
     @EruptField(
-            views = @View(title = "Provider", column = "name"),
-            edit = @Edit(title = "Provider", type = EditType.REFERENCE_TABLE, search = @Search)
+            views = @View(title = "Identity Provider", column = "name"),
+            edit = @Edit(title = "Identity Provider", type = EditType.REFERENCE_TABLE, search = @Search)
     )
     private EruptSso sso;
 
@@ -77,7 +77,7 @@ public class EruptSsoBind extends MetaModelUpdateVo {
 
     @Column(length = 255, nullable = false)
     @EruptField(
-            views = @View(title = "Subject", sortable = true)
+            views = @View(title = "Subject ID", sortable = true)
     )
     private String subject;
 

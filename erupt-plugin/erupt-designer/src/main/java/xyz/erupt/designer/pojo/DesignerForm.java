@@ -69,6 +69,9 @@ public class DesignerForm {
         // linked @Erupt class name for reference / tab types
         private String linkErupt;
 
+        // a field added to a code model that is switched off: it leaves the model, its column and data stay
+        private Boolean disabled;
+
         // @View annotation structure (nullable → no table column).
         // Declared as JsonElement: gson maps an explicit json null to JsonNull,
         // which fails to deserialize into a JsonObject-typed field.
@@ -141,9 +144,14 @@ public class DesignerForm {
             };
         }
 
-        private EditType editType() {
+        public EditType editType() {
             return Optional.ofNullable(edit).filter(it -> it.has(TYPE))
                     .map(it -> EditType.valueOf(it.get(TYPE).getAsString())).orElse(EditType.INPUT);
+        }
+
+        // whether a DATE field holds a time of day as well
+        public boolean dateTime() {
+            return DateType.Type.DATE_TIME.name().equals(this.editSubType(DATE_TYPE));
         }
 
         // type of an edit sub annotation, e.g. dateType: {type: "DATE_TIME"}

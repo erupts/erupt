@@ -129,6 +129,11 @@ public class EruptModel implements Cloneable {
         return null != remoteNode;
     }
 
+    // whether fields were added to the model at runtime (erupt-designer extend mode)
+    public boolean extended() {
+        return null != eruptFieldModels && eruptFieldModels.stream().anyMatch(EruptFieldModel::isExtend);
+    }
+
     public Erupt getErupt() {
         // Remote placeholder has no local class; its proxied annotation needs no i18n context
         if (null != clazz) ProxyContext.set(clazz);

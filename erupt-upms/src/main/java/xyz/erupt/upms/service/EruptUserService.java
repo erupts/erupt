@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import eu.bitwalker.useragentutils.UserAgent;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -19,6 +20,10 @@ import xyz.erupt.core.util.DateUtil;
 import xyz.erupt.core.util.EncryptUtil;
 import xyz.erupt.core.util.EruptSpringUtil;
 import xyz.erupt.core.util.Erupts;
+import xyz.erupt.core.view.EruptModel;
+import xyz.erupt.core.service.EruptCoreService;
+import xyz.erupt.core.context.MetaErupt;
+import xyz.erupt.core.context.MetaContext;
 import xyz.erupt.core.view.R;
 import xyz.erupt.jpa.dao.EruptDao;
 import xyz.erupt.upms.base.LoginModel;
@@ -30,14 +35,15 @@ import xyz.erupt.upms.fun.LoginProxy;
 import xyz.erupt.upms.helper.UpmsSecurityHelper;
 import xyz.erupt.upms.model.EruptMenu;
 import xyz.erupt.upms.model.EruptUser;
+import xyz.erupt.core.exception.EruptSessionInvalidException;
 import xyz.erupt.upms.model.log.EruptLoginLog;
-import xyz.erupt.upms.prop.EruptAppProp;
-import xyz.erupt.upms.prop.EruptUpmsProp;
 import xyz.erupt.upms.tenant.UpmsTenantSessions;
+import xyz.erupt.upms.spi.LoginPolicy;
 import xyz.erupt.upms.util.IpUtil;
 import xyz.erupt.upms.util.IpWhiteListMatcher;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -65,11 +71,7 @@ public class EruptUserService {
     @Resource
     private EruptFileService eruptFileService;
 
-    @Resource
-    private EruptAppProp eruptAppProp;
 
-    @Resource
-    private EruptUpmsProp eruptUpmsProp;
 
     @Resource
     private EruptContextService eruptContextService;
@@ -79,6 +81,13 @@ public class EruptUserService {
 
     @Resource
     private UpmsTenantSessions upmsTenantSessions;
+
+    @Resource
+    private EruptUpmsSettings eruptUpmsSettings;
+
+    // Login policies asked in order; the first refusal wins. None registered is the common case
+    @Autowired(required = false)
+    private List<LoginPolicy> loginPolicies = Collections.emptyList();
 
     private final Gson gson = GsonFactory.getGson();
 
@@ -100,27 +109,41 @@ public class EruptUserService {
         if (null != loginError) {
             loginErrorCount = Integer.parseInt(loginError.toString());
         }
-        sessionService.put(key, ++loginErrorCount + "", eruptUpmsProp.getExpireTimeByLogin(), TimeUnit.MINUTES);
-        EruptUpmsProp.LoginLock lock = eruptUpmsProp.getLoginLock();
-        if (lock.isEnable() && loginErrorCount >= lock.getMaxFailures()) {
+        sessionService.put(key, ++loginErrorCount + "", eruptUpmsSettings.sessionMinutes(), TimeUnit.MINUTES);
+        int lockMinutes = eruptUpmsSettings.loginLockMinutes();
+        if (eruptUpmsSettings.loginLockEnable() && loginErrorCount >= eruptUpmsSettings.loginLockMaxFailures()) {
             // the counter is dropped with the lock so the next window starts clean when it lifts
-            sessionService.put(SessionKey.LOGIN_LOCK + account + ":" + ip, "1", lock.getLockMinutes(), TimeUnit.MINUTES);
+            sessionService.put(SessionKey.LOGIN_LOCK + account + ":" + ip, "1", lockMinutes, TimeUnit.MINUTES);
             sessionService.remove(key);
-            log.warn("login locked for {} minutes after {} failures: {} @ {}", lock.getLockMinutes(), loginErrorCount, account, ip);
+            log.warn("login locked for {} minutes after {} failures: {} @ {}", lockMinutes, loginErrorCount, account, ip);
         }
-        return loginErrorCount >= eruptAppProp.getVerifyCodeCount();
+        return loginErrorCount >= eruptUpmsSettings.verifyCodeCount();
     }
 
     // Whether this account is still serving a lock from earlier failures made from the requesting IP
     public boolean isLoginLocked(String account) {
-        return eruptUpmsProp.getLoginLock().isEnable()
+        return eruptUpmsSettings.loginLockEnable()
                 && sessionService.exist(SessionKey.LOGIN_LOCK + account + ":" + IpUtil.getIpAddr(request));
     }
 
     public LoginModel lockedLoginModel() {
         String reason = I18nTranslate.$translate("upms.login_locked")
-                .replace("{0}", String.valueOf(eruptUpmsProp.getLoginLock().getLockMinutes()));
+                .replace("{0}", String.valueOf(eruptUpmsSettings.loginLockMinutes()));
         return new LoginModel(false, reason, true);
+    }
+
+    /**
+     * The first {@link LoginPolicy} refusal for a login attempt from the current request, in
+     * order, or null when every policy abstains. Consulted by the login controller and by
+     * delegated sign-on paths before the account is looked up; a refusal here is not a
+     * credential failure and does not feed the login lock.
+     */
+    public String refusedByPolicy(String account) {
+        for (LoginPolicy policy : loginPolicies) {
+            String refused = policy.beforeLogin(account, request);
+            if (null != refused) return refused;
+        }
+        return null;
     }
 
     /**
@@ -170,17 +193,32 @@ public class EruptUserService {
      * Mint the session token and record the login. Called once every factor has passed,
      * by whichever flow got the user this far. Transactional because the login log is
      * written from here, and a self call would never reach the proxy that opens one.
+     * <p>
+     * {@link LoginPolicy#beforeIssueToken} runs first: a policy may refuse the session
+     * outright — this method then marks the login model refused and returns false — or
+     * flag it, as the password-expiry policy does by setting {@code resetPwd}. The flag is
+     * only ever raised here, never lowered, so a policy decision survives the built-in
+     * resetPwdTime check.
      */
     @Transactional
-    public void completeLogin(LoginModel loginModel, LoginProxy loginProxy) {
+    public boolean completeLogin(LoginModel loginModel, LoginProxy loginProxy) {
         EruptUser eruptUser = loginModel.getEruptUser();
+        for (LoginPolicy policy : loginPolicies) {
+            String refused = policy.beforeIssueToken(eruptUser, loginModel, request);
+            if (null != refused) {
+                loginModel.setPass(false);
+                loginModel.setReason(refused);
+                return false;
+            }
+        }
         loginModel.setToken(Erupts.generateCode(22)); // 22 alphanumerics ~ 131 bits, meets the 128-bit session id guideline
-        loginModel.setExpire(LocalDateTime.now().plusMinutes(eruptUpmsProp.getExpireTimeByLogin()));
-        loginModel.setResetPwd(null == eruptUser.getResetPwdTime());
+        loginModel.setExpire(LocalDateTime.now().plusMinutes(eruptUpmsSettings.sessionMinutes()));
+        if (null == eruptUser.getResetPwdTime()) loginModel.setResetPwd(true);
         loginModel.setAccount(eruptUser.getAccount());
         if (null != loginProxy) loginProxy.loginSuccess(eruptUser, loginModel.getToken());
         eruptTokenService.loginToken(eruptUser, loginModel.getToken());
         this.saveLoginLog(eruptUser, loginModel.getToken()); //Record login log
+        return true;
     }
 
     public boolean checkPwd(EruptUser eruptUser, String inputPwd) {
@@ -196,7 +234,7 @@ public class EruptUserService {
         Object loginError = sessionService.get(SessionKey.LOGIN_ERROR + account + ":" + requestIp);
         long loginErrorCount = 0;
         if (null != loginError) loginErrorCount = Long.parseLong(loginError.toString());
-        if (loginErrorCount >= eruptAppProp.getVerifyCodeCount()) {
+        if (loginErrorCount >= eruptUpmsSettings.verifyCodeCount()) {
             if (StringUtils.isBlank(verifyCode)) return false;
             String key = SessionKey.VERIFY_CODE + verifyCodeMark;
             Object vc = sessionService.get(key);
@@ -270,6 +308,14 @@ public class EruptUserService {
             if (checkPwd(eruptUser, newPwd)) {
                 return R.error(I18nTranslate.$translate("upms.change_pwd_same_as_old"));
             }
+            // Login policies may refuse the new password: the change is not applied at all
+            for (LoginPolicy policy : loginPolicies) {
+                String violation = policy.validateNewPassword(eruptUser, newPwd);
+                if (null != violation) return R.error(violation);
+            }
+            // The outgoing pair is handed to the policies before the entity is rewritten
+            String supersededPassword = eruptUser.getPassword();
+            String supersededSalt = eruptUser.getSalt();
             if (eruptUser.getEncrypt()) {
                 String salt = EncryptUtil.generateSalt();
                 eruptUser.setSalt(salt);
@@ -287,6 +333,9 @@ public class EruptUserService {
             eruptTokenService.logoutOtherTokens(account, eruptContextService.getCurrentToken());
             if (null != loginProxy) {
                 loginProxy.afterChangePwd(eruptUser, pwd, newPwd);
+            }
+            for (LoginPolicy policy : loginPolicies) {
+                policy.afterPasswordChange(eruptUser, supersededPassword, supersededSalt, newPwd);
             }
             return R.ok();
         } else {
@@ -349,6 +398,26 @@ public class EruptUserService {
         return sessionService.getMapValue(SessionKey.MENU_VALUE_MAP + token, menuValue.toLowerCase(), EruptMenu.class);
     }
 
+    // The verdict @EruptMenuAuth gives, for a caller no interceptor stands in front of (an AI tool on a worker thread)
+    public void requireMenu(String menuValue) {
+        Erupts.powerLegal(null != this.getEruptMenuByValue(menuValue));
+    }
+
+    /**
+     * What an AI tool asks before it touches a model on the user's behalf: the model's menu and the
+     * model's own {@code @Power(ai)} opt-out. A cloud node model has no local annotation to opt out
+     * with; its node gates AI access itself. The model becomes the current erupt, which is where the
+     * power handlers further down read it from — on a tool thread the context still names the chat request.
+     */
+    public EruptModel requireAiModel(String eruptName) {
+        EruptModel model = EruptCoreService.getEruptWithRemote(eruptName);
+        Erupts.requireNonNull(model, "No such Erupt model: " + eruptName);
+        this.requireMenu(eruptName);
+        Erupts.requireTrue(model.isRemote() || model.getErupt().power().ai(), "AI access is disabled for this Erupt model: " + eruptName);
+        MetaContext.register(new MetaErupt(eruptName, eruptName));
+        return model;
+    }
+
     public List<String> getEruptMenuValues() {
         return getEruptMenuValues(eruptContextService.getCurrentToken());
     }
@@ -386,7 +455,15 @@ public class EruptUserService {
     //Get the current logged-in user object (from database)
     public EruptUser getCurrentEruptUser() {
         Long uid = this.getCurrentUid();
-        return null == uid ? null : eruptDao.getEntityManager().find(EruptUser.class, uid);
+        if (null == uid) return null;
+        EruptUser eruptUser = eruptDao.getEntityManager().find(EruptUser.class, uid);
+        if (null == eruptUser) {
+            // the token outlived its user (deleted, or the database rebuilt under a persistent session store)
+            String token = eruptContextService.getCurrentToken();
+            eruptTokenService.logoutToken("uid:" + uid, token);
+            throw new EruptSessionInvalidException("user of the session no longer exists, uid: " + uid);
+        }
+        return eruptUser;
     }
 
 }

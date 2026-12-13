@@ -63,6 +63,11 @@ public @interface Edit {
     @Comment("Form placeholder hint")
     String placeHolder() default "";
 
+    @Comment("How many columns of the form the field spans, from 1 to 3: 2 takes two of the three, " +
+            "3 the whole row. A form of fewer columns (a narrow screen, FormSize.FULL_LINE) never " +
+            "lets it take more than the row")
+    int colSpan() default 1;
+
     @Match("#value.condition() != ''")
     @Comment("Dynamic form processing")
     Dynamic dynamic() default @Dynamic(dependField = "", condition = "");

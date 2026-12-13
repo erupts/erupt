@@ -114,8 +114,8 @@ public class CloudNode extends MetaModelUpdateVo {
     private String version;
 
     @EruptField(
-            views = @View(title = "Duty", sortable = true),
-            edit = @Edit(title = "Duty", type = EditType.TAGS,
+            views = @View(title = "Owners", sortable = true),
+            edit = @Edit(title = "Owners", type = EditType.TAGS,
                     tagsType = @TagsType(fetchHandler = CloudNodeProcess.class))
     )
     private String duty;

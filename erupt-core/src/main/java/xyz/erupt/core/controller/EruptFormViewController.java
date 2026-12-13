@@ -64,14 +64,15 @@ public class EruptFormViewController {
      */
     @PostMapping("/{erupt}")
     @EruptRecordOperate(value = "FORM-VIEW", dynamicConfig = EruptRecordNaming.class)
-    @EruptRouter(skipAuthIndex = 3, authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, highSafe = true)
+    @EruptRouter(skipAuthIndex = 3, authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, highSafe = true,
+            power = {EruptRouter.Power.ADD, EruptRouter.Power.EDIT}, payload = EruptRouter.Payload.RECORD)
     @SneakyThrows
     public R<Void> saveFormView(@PathVariable("erupt") String eruptName, @RequestBody JsonObject data) {
         EruptModel eruptModel = EruptCoreService.getErupt(eruptName);
         Erupts.powerLegal(eruptModel, powerObject -> powerObject.isAdd() || powerObject.isEdit());
         R<Void> validation = EruptUtil.validateEruptValue(eruptModel, data);
         if (!validation.isSuccess()) {
-            throw new EruptApiErrorTip(validation.getMessage(), R.PromptWay.MESSAGE);
+            throw new EruptApiErrorTip(validation);
         }
         Object model = GsonFactory.getGson().fromJson(data, eruptModel.getClazz());
         DataProxyInvoke.invoke(eruptModel, dataProxy -> {

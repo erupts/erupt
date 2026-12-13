@@ -36,8 +36,8 @@ public class DevProjectMember extends BaseModel {
 
     @Enumerated(EnumType.STRING)
     @EruptField(
-            views = @View(title = "Role"),
-            edit = @Edit(title = "Role", notNull = true, type = EditType.CHOICE)
+            views = @View(title = "Project Role"),
+            edit = @Edit(title = "Project Role", notNull = true, type = EditType.CHOICE)
     )
     private MemberRole role = MemberRole.MEMBER;
 

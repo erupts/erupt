@@ -1,11 +1,16 @@
 package xyz.erupt.jpa.service;
 
 import jakarta.annotation.Resource;
+import jakarta.persistence.FlushModeType;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.PersistenceUnitUtil;
 import jakarta.persistence.Query;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.metamodel.PluralAttribute;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -15,6 +20,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import xyz.erupt.annotation.query.Condition;
 import xyz.erupt.annotation.sub_erupt.Filter;
+import xyz.erupt.core.annotation.EruptDataSource;
 import xyz.erupt.core.constant.EruptConst;
 import xyz.erupt.core.invoke.DataProcessorManager;
 import xyz.erupt.core.query.Aggregate;
@@ -47,6 +53,9 @@ public class EruptDataServiceDbImpl implements IEruptDataService {
     }
 
     @Resource
+    private EruptExtendColumnService extendColumnService;
+
+    @Resource
     private EruptJpaDao eruptJpaDao;
 
     @Resource
@@ -67,6 +76,32 @@ public class EruptDataServiceDbImpl implements IEruptDataService {
         });
     }
 
+    // An IN list is bounded on some databases (Oracle: 1000 values)
+    private static final int FIND_ID_CHUNK = 500;
+
+    // One query per chunk of keys instead of one per key, written as a criteria so the dialect owns the SQL
+    @Override
+    @Transactional(propagation = Propagation.SUPPORTS)
+    public List<Object> findDataByIds(EruptModel eruptModel, Collection<?> ids) {
+        Class<?> clazz = eruptModel.getClazz();
+        List<?> keys = new ArrayList<>(new LinkedHashSet<>(ids));
+        return entityManagerService.getEntityManager(clazz, (em) -> {
+            PersistenceUnitUtil unit = em.getEntityManagerFactory().getPersistenceUnitUtil();
+            Map<Object, Object> found = new HashMap<>();
+            for (int i = 0; i < keys.size(); i += FIND_ID_CHUNK) {
+                CriteriaQuery<Object> query = em.getCriteriaBuilder().createQuery(Object.class);
+                Root<?> root = query.from(clazz);
+                query.select(root).where(root.get(eruptModel.getErupt().primaryKeyCol()).in(keys.subList(i, Math.min(i + FIND_ID_CHUNK, keys.size()))));
+                for (Object entity : em.createQuery(query).getResultList()) {
+                    this.initializeCollections(clazz, entity);
+                    found.put(unit.getIdentifier(entity), entity);
+                }
+            }
+            // in the order asked for, as the read of one key after the other answers them
+            return ids.stream().map(found::get).filter(Objects::nonNull).collect(Collectors.toList());
+        });
+    }
+
     private void initializeCollections(Class<?> clazz, Object entity) {
         ReflectUtil.findClassAllFields(clazz, field -> {
             if (null != field.getAnnotation(OneToMany.class) || null != field.getAnnotation(ManyToMany.class)) {
@@ -80,6 +115,28 @@ public class EruptDataServiceDbImpl implements IEruptDataService {
         });
     }
 
+
+    // One query per chunk of keys: the rows that join to at least one element of the field
+    @Override
+    @Transactional(propagation = Propagation.SUPPORTS)
+    public Set<String> filledKeys(EruptModel eruptModel, String field, Collection<?> ids) {
+        Class<?> clazz = eruptModel.getClazz();
+        String pk = eruptModel.getErupt().primaryKeyCol();
+        List<?> keys = new ArrayList<>(new LinkedHashSet<>(ids));
+        return entityManagerService.getEntityManager(clazz, (em) -> {
+            // a collection stored in a column of its own (a JSON Set) is read with the row: nothing to join, the list has it
+            if (!(em.getMetamodel().entity(clazz).getAttribute(field) instanceof PluralAttribute)) return null;
+            Set<String> filled = new HashSet<>();
+            for (int i = 0; i < keys.size(); i += FIND_ID_CHUNK) {
+                CriteriaQuery<Object> query = em.getCriteriaBuilder().createQuery(Object.class);
+                Root<?> root = query.from(clazz);
+                root.join(field);
+                query.select(root.get(pk)).distinct(true).where(root.get(pk).in(keys.subList(i, Math.min(i + FIND_ID_CHUNK, keys.size()))));
+                em.createQuery(query).getResultList().forEach(key -> filled.add(String.valueOf(key)));
+            }
+            return filled;
+        });
+    }
 
     @Override
     public Page queryList(EruptModel eruptModel, Page page, EruptQuery query) {
@@ -110,6 +167,27 @@ public class EruptDataServiceDbImpl implements IEruptDataService {
     }
 
     @Override
+    public void editScope(EruptModel eruptModel, Runnable edit) {
+        // a model on its own data source is loaded through a session that is closed by now: nothing to hold back
+        if (null != eruptModel.getClazz().getAnnotation(EruptDataSource.class)) {
+            edit.run();
+            return;
+        }
+        entityManagerService.getEntityManager(eruptModel.getClazz(), (em) -> {
+            FlushModeType flushMode = em.getFlushMode();
+            em.setFlushMode(FlushModeType.COMMIT);
+            try {
+                edit.run();
+                // write the edit now, so afterUpdate and the rest of the transaction query the saved row
+                em.flush();
+            } finally {
+                em.setFlushMode(flushMode);
+            }
+            return null;
+        });
+    }
+
+    @Override
     public void batchAddData(EruptModel eruptModel, List<?> objectList) {
         for (Object data : objectList) {
             this.loadSupport(data);
@@ -130,6 +208,16 @@ public class EruptDataServiceDbImpl implements IEruptDataService {
     }
 
     @Override
+    public Map<String, Object> readExtend(EruptModel eruptModel, Object id) {
+        return extendColumnService.read(eruptModel, id);
+    }
+
+    @Override
+    public void writeExtend(EruptModel eruptModel, Object id, Map<String, Object> values) {
+        extendColumnService.write(eruptModel, id, values);
+    }
+
+    @Override
     public void deleteData(EruptModel eruptModel, Object object) {
         eruptJpaDao.removeEntity(eruptModel.getClazz(), object);
     }
@@ -147,8 +235,8 @@ public class EruptDataServiceDbImpl implements IEruptDataService {
     public Collection<Map<String, Object>> queryColumn(EruptModel eruptModel, List<Column> columns, EruptQuery query) {
         StringBuilder hql = new StringBuilder();
         List<String> columnStrList = new ArrayList<>();
-        columns.forEach(column -> columnStrList.add(EruptJpaUtils.completeHqlPath(eruptModel.getEruptName()
-                , column.getName()) + " as " + column.getAlias()));
+        columns.forEach(column -> columnStrList.add(EruptJpaUtils.fieldPath(eruptModel, column.getName())
+                + " as " + column.getAlias()));
         hql.append("select new map(").append(String.join(", ", columnStrList))
                 .append(") from ").append(eruptModel.getEruptName()).append(" as ").append(eruptModel.getEruptName());
         Set<String> aliasSet = new HashSet<>();
@@ -169,7 +257,8 @@ public class EruptDataServiceDbImpl implements IEruptDataService {
         for (Condition condition : conditions) {
             String param = "p" + params.size();
             EruptFieldModel fieldModel = eruptModel.getEruptFieldMap().get(condition.getKey());
-            hql.append(EruptJpaUtils.AND).append(EruptJpaUtils.legalPath(condition.getKey())).append(" = :").append(param);
+            hql.append(EruptJpaUtils.AND).append(null != fieldModel && fieldModel.isExtend()
+                    ? EruptJpaUtils.extendColumn(eruptModel, fieldModel) : EruptJpaUtils.legalPath(condition.getKey())).append(" = :").append(param);
             params.put(param, null == fieldModel ? condition.getValue()
                     : EruptUtil.convertObjectType(fieldModel, condition.getValue()));
         }

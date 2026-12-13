@@ -72,7 +72,7 @@ public class EruptWebhook extends HyperModelUpdateVo {
 
     @Column(length = 255)
     @EruptField(
-            edit = @Edit(title = "Secret", type = EditType.PASSWORD, desc = "Signs each payload as X-Erupt-Signature (HMAC-SHA256); empty sends unsigned")
+            edit = @Edit(title = "Signing Secret", type = EditType.PASSWORD, desc = "Signs each payload as X-Erupt-Signature (HMAC-SHA256); empty sends unsigned")
     )
     private String secret;
 

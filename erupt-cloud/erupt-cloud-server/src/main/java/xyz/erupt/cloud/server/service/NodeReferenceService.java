@@ -74,6 +74,16 @@ public class NodeReferenceService {
     private CloudNodeRouter cloudNodeRouter;
 
     /**
+     * @param rows records as a node's get answers them
+     * @return the rows with their references resolved, as a table's are
+     */
+    public JsonArray resolve(String nodeName, EruptBuildModel build, JsonArray rows) {
+        JsonObject page = new JsonObject();
+        page.add(LIST, rows);
+        return JsonParser.parseString(resolve(nodeName, build, true, page.toString())).getAsJsonObject().getAsJsonArray(LIST);
+    }
+
+    /**
      * @param body the node's answer, a Page or one record as {@code resolve} says
      * @return the body with its references resolved
      */
@@ -261,7 +271,8 @@ public class NodeReferenceService {
         return labels;
     }
 
-    // The records of a referenced erupt, page by page, at most MAX_TARGET_RECORDS
+    // The records of a referenced erupt, page by page, at most MAX_TARGET_RECORDS. The query is the server's own (paging
+    // only), so it vouches for it as checked: a v2 node refuses a table read without "query" (PROTOCOL.md §12.2)
     private List<JsonObject> targets(String nodeName, String target) {
         List<JsonObject> records = new ArrayList<>();
         for (int index = 1; records.size() < MAX_TARGET_RECORDS; index++) {
@@ -269,7 +280,7 @@ public class NodeReferenceService {
             query.setPageIndex(index);
             query.setPageSize(TARGET_PAGE_SIZE);
             JsonObject page = JsonParser.parseString(cloudNodeRouter.proxy(nodeName + EruptConst.DOT + target, HttpMethod.POST,
-                    EruptRestPath.ERUPT_DATA + "/table" + EruptRestPath.ERUPT_NAME_HOLDER, query, VOUCHED)).getAsJsonObject();
+                    EruptRestPath.ERUPT_DATA + "/table" + EruptRestPath.ERUPT_NAME_HOLDER, query, QUERIED)).getAsJsonObject();
             JsonArray list = Optional.ofNullable(page.getAsJsonArray(LIST)).orElseGet(JsonArray::new);
             for (JsonElement row : list) if (row.isJsonObject()) records.add(row.getAsJsonObject());
             if (list.size() < TARGET_PAGE_SIZE) break;

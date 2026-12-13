@@ -132,6 +132,13 @@ public class DesignerSqliteTest extends EruptApplicationTests {
         assertEquals(Boolean.TRUE, this.field(loaded, "active"));
         assertInstanceOf(Date.class, this.field(loaded, "happenAt"));
 
+        // several keys in one read: in the order asked for, a missing row left out
+        List<Object> batch = service.findDataByIds(model, List.of(Long.MAX_VALUE, idA));
+        assertEquals(1, batch.size());
+        assertEquals("alpha", this.field(batch.get(0), "name"));
+        assertEquals(2, service.findDataByIds(model, this.query(service, model, null, null).getList().stream()
+                .map(it -> it.get("id")).toList()).size());
+
         // update / delete
         this.setField(loaded, "name", "alpha2");
         service.editData(model, loaded);

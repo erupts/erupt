@@ -9,7 +9,12 @@ import xyz.erupt.upms.enums.EruptFunPermissions;
 public class UPMSUtil {
 
     public static String getEruptFunPermissionsCode(String eruptName, EruptFunPermissions eruptFunPermissions) {
-        return eruptName + "@" + eruptFunPermissions.name();
+        return eruptName(eruptName) + "@" + eruptFunPermissions.name();
+    }
+
+    // the model a menu value opens: everything after a "?" is a parameter, as in "VisTask?vis=board"
+    public static String eruptName(String menuValue) {
+        return null == menuValue ? null : menuValue.split("\\?")[0];
     }
 
 }

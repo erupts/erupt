@@ -31,8 +31,7 @@ global.delete.hint,请确认是否要删除,請確認是否要刪除,Please conf
 global.delete.hint.check,请选中要删除的数据,請選中要刪除的數據,Please select delete data,Veuillez cocher les données que vous souhaitez supprimer,削除するデータを選択してください。,삭제할데이터를선택하십시오,"Пожалуйста, выберите удаленные данные",Seleccione los datos que desea eliminar,Bitte wählen sie die zu löschenden daten,Selecione os dados que você deseja excluir,Silahkan pilih data yang ingin anda hapus,اختر البيانات المراد حذفها
 global.reset_pwd,修改密码,修改密碼,Change pwd,Chg pwd,パス変更,비밀번호수정,Измени код.,Camb pwd,Codes ändern.,Alterar sua senha,Ubah sandi,تعديل كلمة المرور
 global.logout,退出登录,退出登錄,Log out,Déconnexion du login,ログアウト,로그인종료,Выход из системы.,Salir del login,Und loggen sie sich nicht ein.,Sair do login,Log masuk keluar,خروج تسجيل الدخول
-global.search.hint,搜索菜单,搜索菜單,Search menu,Rechercher le menu,検索メニュー,검색메뉴,Меню поиска.,Buscar el menú,Suche nach dem menü.,Procurar no menu,Menu pencarian,قائمة البحث
-global.refresh,刷新,刷新,Refresh,Actualiser,リフレッシュ,새로고침,Обновить,Actualizar,Aktualisieren,Atualizar,Segarkan,تحديث
+global.search.hint,搜索菜单、标签页、命令,搜尋選單、標籤頁、命令,"Search menus, tabs, commands","Rechercher menus, onglets, commandes",メニュー・タブ・コマンドを検索,"메뉴, 탭, 명령 검색","Поиск меню, вкладок, команд","Buscar menús, pestañas, comandos","Menüs, Tabs, Befehle suchen","Procurar menus, separadores, comandos","Cari menu, tab, perintah",ابحث في القوائم والعلامات والأوامر
 global.save_only,保存,保存,Save,Sauvegarder,保存,저장,Сохранить,Guardar,Speichern,Salvar,Simpan,حفظ
 global.save_close,保存并关闭,保存並關閉,Save & Close,Sauvegarder et fermer,保存して閉じる,저장 후 닫기,Сохранить и закрыть,Guardar y cerrar,Speichern und schließen,Salvar e fechar,Simpan dan tutup,حفظ وإغلاق
 global.confirm_logout,退出登录，是否继续?,退出系統，是否繼續?,Are you sure to log out and exit the system?,Sûr de se déconnecter et quitter le système?,ログアウトしてシステムを終了しますか？,로그아웃하고시스템을종료하시겠습니까?,"Вы уверены, что система списана и выведена из строя?",¿Seguro de salir y salir del sistema?,Und steigen sie aus Oder nicht?,Sair do login. Deseja continuar?,"Log keluar, apakah akan terus?",خروج تسجيل الدخول، هل تستمر؟
@@ -55,8 +54,6 @@ global.select_all,全选,全選,Select All,Tout sélectionner,すべて選択,�
 global.transfer.source,可选,可選,Available,Disponibles,選択可能,선택 가능,Доступные,Disponibles,Verfügbar,Disponíveis,Tersedia,المتاح
 global.transfer.target,已选,已選,Selected,Sélectionnés,選択済み,선택됨,Выбранные,Seleccionados,Ausgewählt,Selecionados,Terpilih,المحدد
 board.unset,未设置,未設置,Unset,Non défini,未設定,미설정,Не задано,Sin definir,Nicht gesetzt,Não definido,Belum diatur,غير محدد
-
-
 component.attachment.upload_hint,单击或拖动文件到此区域上传,單擊或拖動文件到此區域上傳,Click or drag the file to this area to upload,Cliquez ou faites glisser les fichiers dans cette zone pour les télécharger,ファイルをクリックまたはドラッグしてアップロードします,파일을이 영역으로 업로드하려면 누르거나 드래그하십시오,Нажмите или перетащите файл в эту область,Haga clic o arrastre los archivos a esta área para subir,Klicken Oder ziehen sie die datei in diese region zum aufladen,Clique ou arraste os arquivos para esta área para fazer upload,Klik atau tarik berkas untuk diunggah ke area ini,انقر أو اسحب الملف لتحميل في هذه المنطقة
 component.attachment.upload_format,文件格式,文件格式,File format,Format du fichier,ファイル形式です。,파일 형식,Формат файла,Formato de archivo,Format der dateien,Formato do arquivo,Format berkasname,تنسيق الملف
 table.totalLeft,共,共,Total,Total,合計,총계,всего,Total,Insgesamt.,Total,Total,مجموع
@@ -79,6 +76,7 @@ table.hint.operation,请确认是否执行此操作,請確認是否執行此操�
 table.validate.required_one_select,执行该操作时请至少选中一条数据,執行該操作時請至少選中一條數據,Select at least one data before performing this operation,Veuillez sélectionner au moins une donnée pour effectuer cette opération,この操作を行う場合は、少なくとも一つのデータを選択してください。,이작업을수행할때최소한하나의데이터를선택하십시오,"При выполнении этой операции, пожалуйста, выберите хотя бы Один файл","Por favor, seleccione al menos un dato para realizar esta operación","Bitte wählen sie mindestens eine datei, um diese operation durchzuführen","Por favor, selecione pelo menos um dado ao realizar esta operação",Pilih setidaknya satu data untuk melakukan operasi ini,انتقِ a على الأقل
 table.sort.select_field,选择字段,選擇欄位,Select field,Sélectionner un champ,フィールドを選択,필드 선택,Выбрать поле,Seleccionar campo,Feld auswählen,Selecionar campo,Pilih kolom,اختر الحقل
 table.sort.not_field,暂无排序字段,暫無排序欄位,No sort fields,Aucun champ de tri,並び替えフィールドなし,정렬 필드 없음,Нет полей сортировки,Sin campos de orden,Keine Sortierfelder,Sem campos de ordenação,Tidak ada kolom pengurutan,لا توجد حقول فرز
+table.design,设计,設計,Design,Conception,デザイン,디자인,Дизайн,Diseñar,Entwerfen,Design,Desain,تصميم
 tree.base,基本信息,基本信息,Basic information,Les informations essentielles,基本情報,기본정보,Основная информация.,La información básica,Elementarste informationen.,A informação básica,Informasi dasar,المعلومات الأساسية
 tree.update,更新,更新,Update,Mise à jour,更新,업데이트,обновля,actualización,Aktualisiert.,actualização,update,تحديث
 tree.add_button,新增,新增,Add,nouveaux,追加,새로추가,нов,nuevos,hinzufügen,nova,baru,الإضافية
@@ -123,7 +121,7 @@ setting.fixed-header,固定头和侧边栏,固定頭和側邊欄,Fixed Header & 
 setting.tab-reuse,多页签,多頁簽,Multiple tabs,Plusieurs onglets de page,何枚かのくじです,다중 탭,Подпиши несколько страниц.,Múltiples pestañas,Signatur? - ja.,Várias guias de página,Tanda tangan banyak halaman,صفحات عديدة
 setting.nav,面包屑导航,面包屑導航,Breadcrumb nav,Navigation sur breadcrumb,パン粉ナビゲーション,빵부스러기내비게이션,Навигация по хлебным крошкам,Navegación por breadcrumb,Klein wie brot.,Navegação por breadcrumb,Navigasi remah roti,فتات الخبز الملاحة
 setting.table-border,表格边框,表格邊框,Table bordered,Bordure de table,表の境界線,표테두리,Табличная боковая рама,Borde de tabla,Tabelle im rahmen,Borda da tabela,Batas tabel,إطار الجدول
-setting.color-weak,色弱模式,色弱模式,Color weak mode,Mode faible couleur,色弱モードです,색약 패턴,Слабая модель цвета,Modo débil de color,Das zerstörerische muster,Modo fraco da cor,Pola afektif,وضع ضعيف
+setting.color-weak,反色模式,反色模式,Invert colors,Inverser les couleurs,色を反転,색상 반전,Инверсия цветов,Invertir colores,Farben umkehren,Inverter cores,Balik warna,عكس الألوان
 setting.color-gray,灰色模式,灰色模式,Grey mode,Le mode gris,グレーパターンです ,그레이 모드,Серая модель.,Andamento grigio,Das graue muster.,O modo cinzento,Mode abu,الوضع الرمادي
 setting.theme-color,主题色,主題色,Theme color,Couleur du thème,テーマカラー,테마 색상,Цвет темы,Color del tema,Themenfarbe,Cor do tema,Warna tema,لون السمة
 setting.header-color,顶栏颜色,頂欄顏色,Header color,Couleur de la barre,ヘッダーカラー,상단바 색상,Цвет шапки,Color de la barra,Kopfleistenfarbe,Cor da barra,Warna bilah atas,لون الشريط العلوي
@@ -153,7 +151,7 @@ notice.announcement,公告,公告,Announcement,Annonce,お知らせ,공지,Об�
 notice.unread,未读,未讀,Unread,Non lu,未読,읽지 않음,Непрочитанное,No leído,Ungelesen,Não lido,Belum Dibaca,غير مقروء
 notice.readAll,全部已读,全部已讀,Mark All as Read,Tout marquer comme lu,すべて既読にする,모두 읽음으로 표시,Отметить все как прочитанное,Marcar todo como leído,Alle als gelesen markieren,Marcar tudo como lido,Tandai Semua Sebagai Dibaca,وضع علامة على الكل كمقروء
 notice.confirm.title,确认操作,確認操作,Confirm Operation,Confirmer l'opération,操作を確認,작업 확인,Подтвердить операцию,Confirmar operación,Vorgang bestätigen,Confirmar Operação,Konfirmasi Operasi,تأكيد العملية
-notice.confirm.readAll,确认要将所有通知标记为已读吗？,確認要將所有通知標記為已讀嗎？,Are you sure you want to mark all notifications as read?,Êtes-vous sûr de vouloir marquer toutes les notifications comme lues?,すべての通知を既読にしますか？,모든 알림을 읽음으로 표시하시겠습니까?,Вы уверены, что хотите отметить все уведомления как прочитанные?,¿Está seguro de que desea marcar todas las notificaciones como leídas?,Möchten Sie wirklich alle Benachrichtigungen als gelesen markieren?,Tem certeza de que deseja marcar todas as notificações como lidas?,Apakah Anda yakin ingin menandai semua notifikasi sebagai dibaca?,هل أنت متأكد من أنك تريد وضع علامة على جميع الإشعارات كمقروءة؟
+notice.confirm.readAll,确认要将所有通知标记为已读吗？,確認要將所有通知標記為已讀嗎？,Are you sure you want to mark all notifications as read?,Êtes-vous sûr de vouloir marquer toutes les notifications comme lues?,すべての通知を既読にしますか？,모든 알림을 읽음으로 표시하시겠습니까?,"Вы уверены, что хотите отметить все уведомления как прочитанные?",¿Está seguro de que desea marcar todas las notificaciones como leídas?,Möchten Sie wirklich alle Benachrichtigungen als gelesen markieren?,Tem certeza de que deseja marcar todas as notificações como lidas?,Apakah Anda yakin ingin menandai semua notifikasi sebagai dibaca?,هل أنت متأكد من أنك تريد وضع علامة على جميع الإشعارات كمقروءة؟
 global.previous_page,上一页,上一頁,Previous Page,Page précédente,前のページ,이전 페이지,Предыдущая страница,Página anterior,Vorherige Seite,Página anterior,Halaman Sebelumnya,الصفحة السابقة
 global.next_page,下一页,下一頁,Next Page,Page suivante,次のページ,다음 페이지,Следующая страница,Página siguiente,Nächste Seite,Próxima página,Halaman Berikutnya,الصفحة التالية
 TODAY,今天,今天,Today,Aujourd'hui,今日,오늘,Сегодня,Hoy,Heute,Hoje,Hari ini,اليوم
@@ -174,21 +172,29 @@ START_WITH,以**开始,以**開始,Starts with,Commence par,で始まる,로 시
 END_WITH,以**结尾,以**結尾,Ends with,Se termine par,で終わる,로 끝남,Заканчивается на,Termina en,Endet mit,Termina com,Berakhir dengan,ينتهي ب
 IN,包含于,包含於,Contains,Contient,含まれる,포함,Содержит,Contiene,Enthält,Contém,Mengandung,يحتوي على
 NOT_IN,不包含于,不包含於,Not contains,Ne contient pas,含まれない,포함하지 않음,Не содержит,No contiene,Enthält nicht,Não contém,Tidak mengandung,لا يحتوي على
-
 print.preview,打印预览,列印預覽,Print Preview,Aperçu avant impression,印刷プレビュー,인쇄 미리보기,Предпросмотр печати,Vista previa de impresión,Druckvorschau,Pré-visualizar impressão,Pratinjau Cetak,معاينة الطباعة
 print.layout,打印排版,列印排版,Print Layout,Mise en page,印刷レイアウト,인쇄 레이아웃,Макет печати,Diseño de impresión,Drucklayout,Layout de impressão,Tata Letak Cetak,تخطيط الطباعة
 print.select_layout,选择打印排版,選擇列印排版,Select Print Layout,Sélectionner la mise en page,印刷レイアウトを選択,인쇄 레이아웃 선택,Выберите макет печати,Seleccionar diseño,Drucklayout auswählen,Selecionar layout,Pilih Tata Letak,اختر تخطيط الطباعة
 print.input_title,请输入排版名称,請輸入排版名稱,Enter layout name,Nom de la mise en page,レイアウト名を入力,레이아웃 이름 입력,Введите название макета,Nombre del diseño,Layoutname eingeben,Nome do layout,Nama tata letak,أدخل اسم التخطيط
 print.default,默认排版,預設排版,Default Layout,Mise en page par défaut,デフォルトレイアウト,기본 레이아웃,Макет по умолчанию,Diseño predeterminado,Standardlayout,Layout padrão,Tata Letak Default,التخطيط الافتراضي
-
 [flow]
 VIEW_FLOW,查看流程,檢視流程,View Flow,Voir le flux,フローを見る,플로우 보기,Просмотр потока,Ver flujo,Fluss anzeigen,Ver fluxo,Lihat Aliran,عرض التدفق
-key,zh-CN,zh-TW,en-US,fr-FR,ja-JP,ko-KR,ru-RU,es-ES,de-DE,pt-PT,id-ID,ar-SA
+table.flow_pending,审批中,審批中,Pending approval,En attente d'approbation,承認待ち,승인 대기,На согласовании,Pendiente de aprobación,Genehmigung ausstehend,Aguarda aprovação,Menunggu persetujuan,بانتظار الموافقة
+table.flow_pending.no,审批单号,審批單號,Approval no.,N° d'approbation,承認番号,승인 번호,№ согласования,N.º de aprobación,Genehmigungs-Nr.,N.º de aprovação,No. persetujuan,رقم الموافقة
+table.flow_pending.submitted_at,提交时间,提交時間,Submitted at,Soumis le,提出日時,제출 시간,Отправлено,Enviado el,Eingereicht am,Enviado em,Diajukan pada,وقت الإرسال
+table.flow_pending.add,新增,新增,Add,Ajout,追加,추가,Добавление,Alta,Anlegen,Inclusão,Tambah,إضافة
+table.flow_pending.delete,删除,刪除,Delete,Suppression,削除,삭제,Удаление,Borrado,Löschen,Exclusão,Hapus,حذف
+table.flow_pending.hint,以下变更审批通过后才会生效,以下變更審批通過後才會生效,These changes take effect once approved,Ces modifications prennent effet après approbation,以下の変更は承認後に反映されます,아래 변경 사항은 승인 후 적용됩니다,Эти изменения вступят в силу после согласования,Estos cambios se aplican al aprobarse,Diese Änderungen werden nach Genehmigung wirksam,Estas alterações entram em vigor após aprovação,Perubahan ini berlaku setelah disetujui,تسري هذه التغييرات بعد الموافقة
+table.flow_settings,审批设置,審批設置,Approval settings,Paramètres d'approbation,承認設定,승인 설정,Настройки согласования,Ajustes de aprobación,Genehmigungseinstellungen,Definições de aprovação,Pengaturan persetujuan,إعدادات الموافقة
+table.flow_settings.disabled,已停用,已停用,Disabled,Désactivé,無効,비활성,Отключён,Desactivado,Deaktiviert,Desativado,Nonaktif,معطّل
+table.flow_settings.empty,该表尚未配置审批流程,該表尚未配置審批流程,No approval flow on this table yet,Aucun flux d'approbation sur cette table,このテーブルには承認フローがありません,이 테이블에는 승인 흐름이 없습니다,У таблицы пока нет согласования,Esta tabla aún no tiene flujo de aprobación,Für diese Tabelle gibt es noch keinen Genehmigungsablauf,Esta tabela ainda não tem fluxo de aprovação,Tabel ini belum memiliki alur persetujuan,لا يوجد مسار موافقة لهذا الجدول بعد
+table.flow_settings.new,新建审批流程,新建審批流程,New approval flow,Nouveau flux d'approbation,承認フローを作成,새 승인 흐름,Новое согласование,Nuevo flujo de aprobación,Neuer Genehmigungsablauf,Novo fluxo de aprovação,Alur persetujuan baru,مسار موافقة جديد
+table.open_atlas,在图谱中查看,在圖譜中查看,Open in Atlas,Ouvrir dans l'atlas,アトラスで開く,아틀라스에서 열기,Открыть в атласе,Abrir en el atlas,Im Atlas öffnen,Abrir no atlas,Buka di Atlas,فتح في الأطلس
+table.flow_records,审批记录,審批記錄,Approval history,Historique des approbations,承認履歴,승인 기록,История согласований,Historial de aprobaciones,Genehmigungsverlauf,Histórico de aprovações,Riwayat persetujuan,سجل الموافقات
 START,发起流程,發起流程,Start Process,Démarrer le processus,プロセスを開始,프로세스 시작,Начать процесс,Iniciar proceso,Prozess starten,Iniciar processo,Mulai Proses,بدء العملية
 USER_APPROVAL,或签审批,或簽審批,Sequential Approval,Approbation Séquentielle,順次承認,순차 승인,Последовательное утверждение,Aprobación Secuencial,Sequentielle Genehmigung,Aprovação Sequencial,Persetujuan Berurutan,الموافقة التسلسلية
 USER_APPROVAL_PARALLEL,会签审批,會簽審批,Parallel Approval,Approbation Parallèle,並列承認,병렬 승인,Параллельное утверждение,Aprobación Paralela,Parallele Genehmigung,Aprovação Paralela,Persetujuan Paralel,الموافقة المتوازية
 CC,抄送,副本,CC,Cc,CC,참조,Копия,CC,CC,CC,CC,نسخة
-
 PRE_SIGN,前加签,前加簽,Pre-sign,Pré-signature,事前署名,사전 서명,Предварительная подпись,Firma previa,Vorunterschrift,Pré-assinatura,Tanda tangan awal,التوقيع المسبق
 POST_SIGN,后加签,後加簽,Post-sign,Post-signature,事後署名,사후 서명,Последующая подпись,Firma posterior,Nachunterschrift,Pós-assinatura,Tanda tangan akhir,التوقيع اللاحق
 FINISH,已完成,已完成,Finished,Terminé,完了,완료,Завершено,Finalizado,Abgeschlossen,Concluído,Selesai,منتهي
@@ -200,27 +206,22 @@ REVOKED,已撤销,已撤銷,Revoked,Révoqué,取消,취소됨,Аннулиро�
 TRANSFER,已转交,已轉交,Transferred,Transféré,転送済み,전송됨,Передано,Transferido,Übertragen,Transferido,Transfer,تم النقل
 TIMEOUT_AUTO_PASS,超时自动通过,逾時自動通過,Auto pass on timeout,Passer automatiquement en cas de délai d'attente,タイムアウト時に自動承認,시간 초과 시 자동 승인,Автоматическое подтверждение по истечении времени,Autorizar automáticamente al alcanzar el tiempo de espera,Automatische Genehmigung nach Zeitablauf,Aprovação automática ao atingir o tempo limite,Setujui otomatis saat waktu habilit,تجاوز تلقائي عند انتهاء المهلة
 TIMEOUT_AUTO_REJECT,超时自动拒绝,逾時自動拒絕,Auto reject on timeout,Rejeter automatiquement en cas de délai d'attente,タイムアウト時に自動拒否,시간 초과 시 자동 거부,Автоматический отказ по истечении времени,Rechazar automáticamente al alcanzar el tiempo de espera,Automatische Ablehnung nach Zeitablauf,Rejeição automática ao atingir o tempo limite,Tolak otomatis saat waktu habilit,رفض تلقائي عند انتهاء المهلة
-
-
 PENDING,审批中,審批中,Pending,En attente,審査中,대기 중,На рассмотрении,Pendiente,Ausstehend,Pendente,Menunggu,قيد الانتظار
 AGREED,已同意,已同意,Agreed,Accepté,同意,동의됨,Принято,Acertado,Aprovado,Acertado,Diterima,تم الموافقة
 REJECTED,已拒绝,已拒絕,Rejected,Rejeté,拒否,거부됨,Отклонено,Rechazado,Abgelehnt,Rejeitado,Ditolak,مرفوض
 SKIPPED,已跳过,已跳過,Skipped,Sautéé,跳過,건너뛰어짐,Пропущено,Saltado,Lewati,Dipulihkan,Lewati,لقد قفزت
-
 NEXT,成功,成功,Success,Succès,成功,성공,Успех,Éxito,Erfolg,Sucesso,Sukses,نجاح
 WAIT,等待执行,等待執行,Waiting,En attente,待機 중,대기 중,Ожидание,Esperando,Warten,Aguardando,Menunggu,في الانتظار
 WAIT_API_TRIGGER,等待审批,等待審批,Waiting for approval,En attente d'approbation,承認待ち,승인 대기 중,Ожидание подтверждения,Esperando aprobación,Warten auf Genehmigung,Aguardando aprovação,Menunggu persetujuan,في انتظار الموافقة
 ERROR,执行错误,執行錯誤,Execution error,Erreur d'exécution,実行エラー,실행 오шибка,Ошибка выполнения,Error de ejecución,Ausführungsfehler,Erro de execução,Kesalahan eksekusi,خطأ في التنفيذ
 REENTRY,重试中,重試中,Retrying,Recommencement,再試行 중,재시도 중,Повтор,Reintentando,Wiederholen,Repetindo,Mencoba lagi,إعادة المحاولة
 END,结束,結束,End,Fin,終了,끝,Конец,Fin,Ende,Fim,Akhir,نهاية
-
 SUB_FLOW,子流程,子流程,Sub Flow,Sous-flux,サブフロー,서브 플로,Подпоток,Subflujo,Subflow,Subfluxo,Sub Alur,التدفق الفرعي
 FLOW_TODO,待办,待辦,Todo,À faire,やること,할 일,Сделать,Por hacer,Machen,Fazer,Yang harus dilakukan,للقيام
 FLOW_DONE,已办,已辦,Done,Fait,完了,완료,Выполнено,Hecho,Erledigt,Concluído,Selesai,تم
 CREATED,已创建,已創建,Created,Créé,作成済,생성됨,Создано,Creado,Erstellt,Criado,Dibuat,تم الإنشاء
-CC,抄送我,抄送我,CC Me,Me mettre en CC,私にCC,나에게 참조,Отправить копию мне,CC a mí,CC mich,CC para mim,CC saya,نسخة لي
+CC_ME,抄送我,抄送我,CC Me,Me mettre en CC,私にCC,나에게 참조,Отправить копию мне,CC a mí,CC mich,CC para mim,CC saya,نسخة لي
 ASSIGNEE,办理,辦理,Assignee,Assigné,担当者,담당자,Исполнитель,Asignado,Zuständiger,Responsável,Penanggung jawab,المكلف
-
 ORG,组织,組織,Organization,Organisation,組織,조직,Организация,Organización,Organisation,Organização,Organisasi,منظمة
 USER,用户,用戶,User,Utilisateur,ユーザー,사용자,Пользователь,Usuario,Benutzer,Utilizador,Pengguna,مستخدم
 POST,岗位,崗位,Position,Poste,ポスト,직위,Должность,Puesto,Position,Cargo,Jabatan,منصب
@@ -235,7 +236,6 @@ DIRECT_ORG_HEAD,直属组织负责人,直屬組織負責人,Direct Organization 
 flow.node_select,节点选择,節點選擇,Node Selection,Sélection de nœud,ノード選択,노드 선택,Выбор узла,Selección de nodo,Knotenauswahl,Seleção de nó,Pemilihan Simpul,اختيار العقدة
 flow.permission_scopes,人员范围,人員範圍,Permission Scopes,Périmètres de permission,権限範囲,권한 범위,Сферы полномочий,Ámbitos de permiso,Berechtigungsbereiche,Escopos de permissão,Cakupan Izin,نطاقات الإذن
 flow.submitter_of,提交人的,提交人的,Submitter of,Soumetteur de,提出者の,제출자의,Отправитель de,Remitente de,Einreicher von,Remetente de,Penyerah dari,مقدم من
-
 [ai]
 ai.chat.sessions,会话,會話,Chats,Conversations,チャット,대화,Чаты,Conversaciones,Chats,Conversas,Percakapan,المحادثات
 ai.chat.collapse_sidebar,收起侧边栏,收起側邊欄,Collapse sidebar,Réduire le panneau,サイドバーを閉じる,사이드바 접기,Свернуть панель,Cerrar panel,Seitenleiste schließen,Recolher painel,Sembunyikan panel,طي الشريط الجانبي
@@ -246,6 +246,7 @@ ai.chat.group.yesterday,昨天,昨天,Yesterday,Hier,昨日,어제,Вчера,Ay
 ai.chat.group.week,7 天内,7 天內,Previous 7 days,7 derniers jours,過去7日間,지난 7일,За 7 дней,Últimos 7 días,Letzte 7 Tage,Últimos 7 dias,7 hari terakhir,آخر 7 أيام
 ai.chat.group.earlier,更早,更早,Earlier,Plus ancien,それ以前,이전,Ранее,Anteriores,Früher,Anteriores,Sebelumnya,أقدم
 ai.chat.empty_title,开始一段对话,開始一段對話,Start a conversation,Commencer une conversation,会話を始めましょう,대화를 시작해보세요,Начните разговор,Iniciar una conversación,Gespräch beginnen,Iniciar uma conversa,Mulai percakapan,ابدأ محادثة
+ai.chat.context,上下文,上下文,Context,Contexte,コンテキスト,컨텍스트,Контекст,Contexto,Kontext,Contexto,Konteks,السياق
 ai.chat.empty_hint,在下方输入内容，AI 将为你解答,在下方輸入內容，AI 將為你解答,Type below and AI will respond,Tapez ci-dessous pour commencer,下に入力してAIが回答します,아래에 입력하면 AI가 답변합니다,Введите запрос ниже,Escribe abajo para comenzar,Unten eingeben für KI-Antwort,Digite abaixo para começar,Ketik di bawah untuk memulai,اكتب أدناه وسيرد الذكاء الاصطناعي
 ai.chat.new_session,新建会话,新建會話,New Chat,Nouvelle conversation,新しいチャット,새 대화,Новый чат,Nueva conversación,Neuer Chat,Nova conversa,Percakapan baru,محادثة جديدة
 ai.chat.more_actions,更多操作,更多操作,More actions,Plus d'actions,その他の操作,더 많은 작업,Ещё действия,Más acciones,Weitere Aktionen,Mais ações,Tindakan lainnya,المزيد من الإجراءات
@@ -273,7 +274,6 @@ ai.chat.rename_empty_error,会话名称不能为空,會話名稱不能為空,Ses
 ai.chat.rename_success,重命名成功,重命名成功,Renamed successfully,Renommé avec succès,名前を変更しました,이름 변경 성공,Переименовано успешно,Renombrado con éxito,Erfolgreich umbenannt,Renomeado com sucesso,Berhasil diubah nama,تمت إعادة التسمية بنجاح
 ai.chat.deleted,已删除,已刪除,Deleted,Supprimé,削除しました,삭제되었습니다,Удалено,Eliminado,Gelöscht,Excluído,Dihapus,تم الحذف
 ai.chat.stopped,(已停止),(已停止),(Stopped),(Arrêté),(停止済み),(중지됨),(Остановлено),(Detenido),(Gestoppt),(Parado),(Dihentikan),(توقف)
-
 [cube]
 cube.dashboard.config.bg_color,背景颜色,背景顏色,Background color,Couleur de fond,背景色,배경색,Цвет фона,Color de fondo,Hintergrundfarbe,Cor de fundo,Warna latar,لون الخلفية
 cube.dashboard.config.bg_image,背景图 (URL),背景圖 (URL),Background image (URL),Image de fond (URL),背景画像 (URL),배경 이미지 (URL),Фоновое изображение (URL),Imagen de fondo (URL),Hintergrundbild (URL),Imagem de fundo (URL),Gambar latar (URL),صورة الخلفية (URL)
@@ -330,6 +330,11 @@ cube.report.config.chart.tiny_area,迷你面积图,迷你面積圖,Tiny area,Min
 cube.report.config.chart.tiny_column,迷你柱状图,迷你柱狀圖,Tiny column,Mini colonne,ミニ縦棒グラフ,미니 막대형,Мини-столбец,Mini columna,Mini-Säule,Mini coluna,Mini kolom,عمود مصغر
 cube.report.config.chart.progress,进度条,進度條,Progress bar,Barre de progression,プログレスバー,진행 막대,Прогресс-бар,Barra de progreso,Fortschrittsbalken,Barra de progresso,Bilah kemajuan,شريط التقدم
 cube.report.config.chart.ring_progress,进度环,進度環,Ring progress,Anneau de progression,プログレスリング,진행 링,Кольцо прогресса,Anillo de progreso,Fortschrittsring,Anel de progresso,Cincin kemajuan,حلقة التقدم
+cube.report.config.chart.liquid,水球图,水球圖,Liquid chart,Jauge liquide,水球チャート,물방울 차트,Жидкостная диаграмма,Gráfico de líquido,Flüssigkeitsdiagramm,Gráfico de líquido,Grafik cairan,مخطط السائل
+cube.report.config.chart.kpi_group,指标卡组,指標卡組,KPI group,Groupe de KPI,KPI グループ,KPI 그룹,Группа KPI,Grupo de KPI,KPI-Gruppe,Grupo de KPI,Grup KPI,مجموعة مؤشرات
+cube.report.config.chart.flip,翻牌器,翻牌器,Flip counter,Compteur à volets,フリップカウンター,플립 카운터,Перекидной счётчик,Contador de paletas,Fallblattzähler,Contador de palhetas,Penghitung balik,عداد قلّاب
+cube.report.config.chart.ranking,排行榜,排行榜,Ranking,Classement,ランキング,순위,Рейтинг,Clasificación,Rangliste,Classificação,Peringkat,الترتيب
+cube.report.config.top,显示条数,顯示條數,Rows shown,Lignes affichées,表示件数,표시 행 수,Число строк,Filas mostradas,Angezeigte Zeilen,Linhas exibidas,Baris ditampilkan,عدد الصفوف
 cube.report.config.other_charts,其他,其他,Others,Autres,その他,기타,Другие,Otros,Andere,Outros,Lainnya,أخرى
 cube.report.config.chart.pivot_table,透视表,透視表,Pivot table,Tableau croisé,ピボットテーブル,피벗 테이블,Сводная таблица,Tabla dinámica,Pivot-Tabelle,Tabela dinâmica,Tabel pivot,جدول محوري
 cube.report.config.chart.table,表格,表格,Table,Tableau,テーブル,테이블,Таблица,Tabla,Tabelle,Tabela,Tabel,جدول
@@ -356,6 +361,8 @@ cube.report.config.data_source,数据源,數據源,Data source,Source de donnée
 cube.report.config.main_model,主模型（默认）,主模型（預設）,Main model (default),Modèle principal (défaut),メインモデル（デフォルト）,주 모델(기본),Основная модель (по умолчанию),Modelo principal (predeterminado),Hauptmodell (Standard),Modelo principal (padrão),Model utama (default),النموذج الرئيسي (الافتراضي)
 cube.report.config.custom,自定义配置,自定義配置,Custom config,Configuration personnalisée,カスタム設定,사용자 정의 설정,Пользовательские настройки,Configuración personalizada,Benutzerdefinierte Konfiguration,Configuração personalizada,Konfigurasi kustom,الإعداد المخصص
 cube.report.config.font_size,字体大小,字體大小,Font size,Taille de police,フォントサイズ,글꼴 크기,Размер шрифта,Tamaño de fuente,Schriftgröße,Tamanho da fonte,Ukuran font,حجم الخط
+cube.report.config.auto_scroll,自动滚动,自動滾動,Auto scroll,Défilement automatique,自動スクロール,자동 스크롤,Автопрокрутка,Desplazamiento automático,Automatisch scrollen,Deslocamento automático,Gulir otomatis,تمرير تلقائي
+cube.report.config.auto_scroll_hint,行数超出时自动向下滚动，到底后回到顶部；鼠标悬停时暂停,行數超出時自動向下滾動，到底後回到頂部；滑鼠懸停時暫停,Scrolls the rows when they overflow and starts over at the end; pauses under the mouse,Fait défiler les lignes qui débordent et recommence à la fin ; s'arrête sous la souris,行があふれると自動でスクロールし、最後まで行くと先頭に戻ります。マウスを乗せると一時停止します,행이 넘치면 자동으로 스크롤하고 끝에서 처음으로 돌아갑니다. 마우스를 올리면 멈춥니다,Прокручивает не помещающиеся строки и начинает сначала в конце; останавливается под курсором,Desplaza las filas que no caben y vuelve al inicio al final; se detiene bajo el ratón,Scrollt überlaufende Zeilen und beginnt am Ende von vorn; hält unter der Maus an,Desloca as linhas que não cabem e recomeça no fim; pára sob o rato,Menggulir baris yang meluap dan mulai lagi di akhir; berhenti saat kursor di atasnya,يمرر الصفوف الزائدة ويبدأ من جديد عند النهاية؛ يتوقف تحت مؤشر الفأرة
 cube.report.config.text_color,文本颜色,文本顏色,Text color,Couleur du texte,テキスト色,글자 색,Цвет текста,Color de texto,Textfarbe,Cor do texto,Warna teks,لون النص
 cube.report.config.smooth_curve,平滑曲线,平滑曲線,Smooth curve,Courbe lissée,スムーズ曲線,부드러운 곡선,Сглаженная кривая,Curva suavizada,Glatte Kurve,Curva suavizada,Kurva halus,منحنى ناعم
 cube.report.config.step_line,阶梯折线图,階梯折線圖,Step line,Ligne en escalier,ステップ折れ線グラフ,계단형 꺾은선,Ступенчатая линия,Línea escalonada,Treppenliniendiagramm,Linha escalonada,Garis bertahap,خط متدرج
@@ -459,6 +466,7 @@ cube.report.config.compare.type,对比类型,對比類型,Comparison Type,Type d
 cube.report.config.compare.yoy,同比（年）,同比（年）,YoY (Year),Comparaison annuelle,前年比（年）,전년 동기(연),Год к году,Año a año,Jahresvergleich,Ano a ano,Perbandingan tahunan,مقارنة سنوية
 cube.report.config.compare.mom,环比（月）,環比（月）,MoM (Month),Comparaison mensuelle,前月比（月）,전월 대비(월),Месяц к месяцу,Mes a mes,Monatsvergleich,Mês a mês,Perbandingan bulanan,مقارنة شهرية
 cube.report.config.compare.filter_field,日期过滤字段,日期過濾字段,Date Filter Field,Champ de filtre date,日付フィルターフィールド,날짜 필터 필드,Поле фильтра даты,Campo de filtro de fecha,Datumfilterfeld,Campo de filtro de data,Bidang filter tanggal,حقل فلتر التاريخ
+cube.report.config.compare.idle,该筛选器还没有选择日期范围，选定起止日期后才会显示对比,該篩選器還沒有選擇日期範圍，選定起止日期後才會顯示對比,This filter has no date range yet; the comparison shows once both ends are picked,Ce filtre n'a pas encore de plage de dates ; la comparaison s'affiche une fois les deux bornes choisies,このフィルターには日付範囲がまだありません。開始日と終了日を選ぶと比較が表示されます,이 필터에 아직 날짜 범위가 없습니다. 시작일과 종료일을 선택하면 비교가 표시됩니다,У этого фильтра ещё нет диапазона дат; сравнение появится после выбора обеих границ,Este filtro aún no tiene un rango de fechas; la comparación aparece al elegir ambos extremos,Dieser Filter hat noch keinen Datumsbereich; der Vergleich erscheint nach Auswahl beider Grenzen,Este filtro ainda não tem um intervalo de datas; a comparação aparece ao escolher os dois extremos,Filter ini belum memiliki rentang tanggal; perbandingan muncul setelah kedua batas dipilih,لا يحتوي هذا الفلتر على نطاق تاريخ بعد؛ تظهر المقارنة بعد اختيار الحدّين
 cube.report.config.compare.filter_placeholder,请选择 BETWEEN 类型的日期过滤器,請選擇 BETWEEN 類型的日期過濾器,Select a date filter (BETWEEN),Sélectionner un filtre de date,日付フィルターを選択,날짜 필터 선택,Выберите фильтр даты,Seleccionar filtro de fecha,Datumsfilter auswählen,Selecionar filtro de data,Pilih filter tanggal,اختر فلتر التاريخ
 cube.report.config.compare.current_label,当期标签,當期標籤,Current Period Label,Étiquette période actuelle,当期ラベル,현재 기간 레이블,Метка текущего периода,Etiqueta período actual,Aktuelle Periodenbezeichnung,Rótulo período atual,Label periode saat ini,تسمية الفترة الحالية
 cube.report.config.compare.compare_label,对比期标签,對比期標籤,Compare Period Label,Étiquette période comparée,比較期ラベル,비교 기간 레이블,Метка периода сравнения,Etiqueta período comparado,Vergleichsperiodenbezeichnung,Rótulo período comparado,Label periode pembanding,تسمية فترة المقارنة
@@ -476,6 +484,10 @@ table.column.unpin,取消固定,取消固定,Unpin,Désépingler,固定解除,�
 table.column.reset_width,重置列宽,重置列寬,Reset widths,Réinitialiser largeurs,列幅をリセット,열 너비 초기화,Сбросить ширину,Restablecer anchos,Breiten zurücksetzen,Redefinir larguras,Reset lebar kolom,إعادة ضبط العرض
 table.auto_refresh,自动刷新,自動刷新,Auto refresh,Actualisation auto,自動更新,자동 새로고침,Автообновление,Actualización auto,Auto-Aktualisierung,Atualização auto,Perbarui otomatis,التحديث التلقائي
 table.auto_refresh.off,关闭,關閉,Off,Désactivé,オフ,끄기,Выкл,Desactivado,Aus,Desativado,Nonaktif,إيقاف
+table.fresh.now,刚刚更新,剛剛更新,Updated just now,Mis à jour à l'instant,たった今更新,방금 업데이트됨,Обновлено только что,Actualizado ahora,Gerade aktualisiert,Atualizado agora,Baru saja diperbarui,تم التحديث للتو
+table.fresh.minutes,{} 分钟前更新,{} 分鐘前更新,Updated {} min ago,Mis à jour il y a {} min,{} 分前に更新,{}분 전 업데이트됨,Обновлено {} мин назад,Actualizado hace {} min,Vor {} Min. aktualisiert,Atualizado há {} min,Diperbarui {} menit lalu,تم التحديث قبل {} دقيقة
+table.fresh.at,更新于 {},更新於 {},Updated at {},Mis à jour à {},{} に更新,{}에 업데이트됨,Обновлено в {},Actualizado a las {},Aktualisiert um {},Atualizado às {},Diperbarui pukul {},تم التحديث في {}
+table.fresh.auto,每 {} 自动刷新,每 {} 自動刷新,Refreshing every {},Actualisé toutes les {},{} ごとに自動更新,{}마다 자동 새로고침,Обновление каждые {},Actualizando cada {},Aktualisierung alle {},Atualizando a cada {},Diperbarui tiap {},التحديث كل {}
 ai.chat.wide_mode,展开宽度,展開寬度,Expand Width,Élargir,幅を広げる,너비 확장,Расширить,Expandir ancho,Breite erweitern,Expandir largura,Perluas lebar,توسيع العرض
 ai.chat.narrow_mode,收窄宽度,收窄寬度,Narrow Width,Rétrécir,幅を狭める,너비 축소,Сузить,Reducir ancho,Breite verringern,Reduzir largura,Persempit lebar,تضييق العرض
 ai.chat.yesterday,昨天,昨天,Yesterday,Hier,昨日,어제,Вчера,Ayer,Gestern,Ontem,Kemarin,أمس
@@ -519,6 +531,7 @@ designer.tab.form,表单配置,表單配置,Form,Form,フォーム,Form,Form,For
 designer.unselected,请先在画布中选择字段,請先在畫布中選擇字段,Select a field in the canvas,Select a field in the canvas,キャンバスでフィールドを選択してください,Select a field in the canvas,Select a field in the canvas,Select a field in the canvas,Select a field in the canvas,Select a field in the canvas,Select a field in the canvas,Select a field in the canvas
 designer.field_name,字段名,字段名,Field Name,Field Name,フィールド名,Field Name,Field Name,Field Name,Field Name,Field Name,Field Name,Field Name
 designer.field_title,标题,標題,Title,Title,タイトル,Title,Title,Title,Title,Title,Title,Title
+designer.col_span,宽度,寬度,Width,Largeur,幅,너비,Ширина,Ancho,Breite,Largura,Lebar,العرض
 designer.placeholder,占位提示,占位提示,Placeholder,Placeholder,プレースホルダー,Placeholder,Placeholder,Placeholder,Placeholder,Placeholder,Placeholder,Placeholder
 designer.field_desc,描述,描述,Description,Description,説明,Description,Description,Description,Description,Description,Description,Description
 designer.link_erupt,关联模型,關聯模型,Linked Erupt,Linked Erupt,関連モデル,Linked Erupt,Linked Erupt,Linked Erupt,Linked Erupt,Linked Erupt,Linked Erupt,Linked Erupt
@@ -527,7 +540,6 @@ designer.not_null,必填,必填,Required,Required,必須,Required,Required,Requi
 designer.searchable,支持搜索,支持搜索,Searchable,Searchable,検索可能,Searchable,Searchable,Searchable,Searchable,Searchable,Searchable,Searchable
 designer.sortable,列表可排序,列表可排序,Sortable,Sortable,ソート可能,Sortable,Sortable,Sortable,Sortable,Sortable,Sortable,Sortable
 designer.type_config,类型配置,類型配置,Type Config,Type Config,タイプ設定,Type Config,Type Config,Type Config,Type Config,Type Config,Type Config,Type Config
-designer.full_span,整行显示,整行顯示,Full Span,Full Span,全行表示,Full Span,Full Span,Full Span,Full Span,Full Span,Full Span,Full Span
 designer.min,最小值,最小值,Min,Min,最小値,Min,Min,Min,Min,Min,Min,Min
 designer.max,最大值,最大值,Max,Max,最大値,Max,Max,Max,Max,Max,Max,Max
 designer.step,步长,步長,Step,Step,ステップ,Step,Step,Step,Step,Step,Step,Step
@@ -648,6 +660,21 @@ designer.ref_config,关联配置,關聯配置,Ref Config,Config de référence,�
 designer.ref_id,主键字段,主鍵字段,ID Field,Champ ID,主キーフィールド,기본키 필드,Поле первичного ключа,Campo ID,ID-Feld,Campo de chave,Field kunci utama,حقل المفتاح الأساسي
 designer.ref_label,显示字段,顯示字段,Label Field,Champ d'affichage,表示フィールド,표시 필드,Поле отображения,Campo de etiqueta,Anzeigefeld,Campo de exibição,Field label,حقل العرض
 designer.ref_pid,父节点字段,父節點字段,Parent ID Field,Champ ID parent,親ノードフィールド,부모 노드 필드,Поле родительского узла,Campo ID padre,Eltern-ID-Feld,Campo de nó pai,Field node induk,حقل العقدة الأب
+designer.extend.code_fields,代码字段,程式碼欄位,Code fields,Champs du code,コードのフィールド,코드 필드,Поля кода,Campos del código,Code-Felder,Campos do código,Field kode,حقول الكود
+designer.extend.added_fields,扩展字段,擴展欄位,Added fields,Champs ajoutés,追加フィールド,추가 필드,Добавленные поля,Campos añadidos,Hinzugefügte Felder,Campos adicionados,Field tambahan,الحقول المضافة
+designer.extend.mode,扩展模式,擴展模式,Extend mode,Mode extension,拡張モード,확장 모드,Режим расширения,Modo ampliación,Erweiterungsmodus,Modo de extensão,Mode perluasan,وضع التوسيع
+designer.extend.code_only,关联类字段需要实体映射，只能在代码中定义,關聯類欄位需要實體映射，只能在程式碼中定義,A relation needs an entity mapping: define it in code,Une relation nécessite un mapping d'entité : définissez-la dans le code,リレーションにはエンティティのマッピングが必要です。コードで定義してください,관계 필드는 엔티티 매핑이 필요합니다. 코드에서 정의하세요,Связи требуют маппинга сущности: определите их в коде,Una relación necesita un mapeo de entidad: defínala en el código,Eine Beziehung braucht ein Entity-Mapping: im Code definieren,Uma relação precisa de mapeamento de entidade: defina-a no código,Relasi memerlukan pemetaan entitas: definisikan di kode,تحتاج العلاقة إلى ربط كيان: عرّفها في الكود
+designer.extend.code_fields_hint,来自 @EruptField，只读,來自 @EruptField，唯讀,From @EruptField and read only,Issus de @EruptField et en lecture seule,@EruptField 由来で読み取り専用,@EruptField에서 온 읽기 전용 필드,Из @EruptField и только для чтения,De @EruptField y de solo lectura,Aus @EruptField und schreibgeschützt,De @EruptField e só de leitura,Dari @EruptField dan hanya baca,من @EruptField وللقراءة فقط
+designer.extend.added_fields_hint,存在同表的扩展列里，发布后生效,存在同表的擴展欄裡，發佈後生效,Stored in extra columns of the same table once published,Stockés dans des colonnes supplémentaires de la même table une fois publiés,公開すると同じテーブルの追加列に保存されます,게시하면 같은 테이블의 추가 열에 저장됩니다,После публикации хранятся в дополнительных столбцах той же таблицы,Se guardan en columnas extra de la misma tabla al publicarse,Nach dem Veröffentlichen in zusätzlichen Spalten derselben Tabelle gespeichert,Guardados em colunas extra da mesma tabela depois de publicados,Disimpan di kolom tambahan tabel yang sama setelah dipublikasikan,تُخزَّن في أعمدة إضافية في الجدول نفسه بعد النشر
+designer.extend.unpublished,未发布,未發佈,Unpublished,Non publié,未公開,미게시,Не опубликовано,Sin publicar,Unveröffentlicht,Não publicado,Belum dipublikasikan,غير منشور
+designer.extend.disabled,已停用,已停用,Off,Désactivé,無効,사용 안 함,Отключено,Desactivado,Deaktiviert,Desativado,Nonaktif,معطّل
+designer.extend.enabled,启用,啟用,Enabled,Activé,有効,사용,Включено,Activado,Aktiviert,Ativado,Aktif,مفعّل
+designer.extend.enabled_hint,停用后字段从模型上消失，列和数据保留，重新启用即恢复,停用後欄位從模型上消失，欄和資料保留，重新啟用即恢復,"Switched off, the field leaves the model; its column and data stay and come back when it is switched on","Désactivé, le champ quitte le modèle ; sa colonne et ses données restent et reviennent à la réactivation",無効にするとフィールドはモデルから外れます。列とデータは残り、有効に戻すと復元されます,"끄면 필드가 모델에서 빠지고 열과 데이터는 남아 있으며, 다시 켜면 돌아옵니다","Отключённое поле уходит из модели; столбец и данные остаются и возвращаются при включении","Desactivado, el campo sale del modelo; su columna y datos se conservan y vuelven al activarlo","Deaktiviert verlässt das Feld das Modell; Spalte und Daten bleiben und kehren beim Aktivieren zurück","Desativado, o campo sai do modelo; a coluna e os dados ficam e voltam ao ativar","Saat nonaktif, field keluar dari model; kolom dan datanya tetap ada dan kembali saat diaktifkan","عند التعطيل يخرج الحقل من النموذج، ويبقى عموده وبياناته ويعودان عند التفعيل"
+designer.extend.column_pending,发布时生成,發佈時產生,Assigned on publish,Attribuée à la publication,公開時に割り当て,게시 시 지정,Назначается при публикации,Se asigna al publicar,Wird beim Veröffentlichen vergeben,Atribuída ao publicar,Ditetapkan saat publikasi,يُعيَّن عند النشر
+designer.extend.column_hint,列名由系统生成，发布后不可修改；删除已发布的字段只会隐藏它，列和数据保留,欄名由系統產生，發佈後不可修改；刪除已發佈的欄位只會隱藏它，欄和資料保留,The column name is given by the system and never changes; removing a published field only hides it and keeps its column and data,Le nom de colonne est attribué par le système et ne change jamais ; supprimer un champ publié le masque seulement et garde sa colonne et ses données,列名はシステムが割り当て、変更できません。公開済みフィールドを削除しても非表示になるだけで、列とデータは残ります,열 이름은 시스템이 지정하며 바뀌지 않습니다. 게시된 필드를 삭제하면 숨겨질 뿐 열과 데이터는 유지됩니다,Имя столбца задаёт система и оно не меняется; удаление опубликованного поля лишь скрывает его — столбец и данные остаются,El nombre de columna lo asigna el sistema y no cambia; quitar un campo publicado solo lo oculta y conserva su columna y datos,Den Spaltennamen vergibt das System und er ändert sich nie; ein veröffentlichtes Feld zu entfernen blendet es nur aus und behält Spalte und Daten,O nome da coluna é dado pelo sistema e nunca muda; remover um campo publicado apenas o oculta e mantém a coluna e os dados,Nama kolom diberikan sistem dan tidak berubah; menghapus field yang sudah dipublikasikan hanya menyembunyikannya dan kolom serta datanya tetap ada,يعيّن النظام اسم العمود ولا يتغير؛ حذف حقل منشور يخفيه فقط ويبقي عموده وبياناته
+designer.extend.published,发布成功：列表、表单和搜索立即生效,發佈成功：列表、表單和搜尋立即生效,Published: lists forms and search use the fields now,Publié : listes formulaires et recherche les utilisent dès maintenant,公開しました。一覧・フォーム・検索ですぐに使えます,게시되었습니다. 목록·폼·검색에 바로 적용됩니다,Опубликовано: списки формы и поиск уже используют поля,Publicado: listas formularios y búsqueda ya los usan,Veröffentlicht: Listen Formulare und Suche nutzen die Felder sofort,Publicado: listas formulários e pesquisa já os usam,Dipublikasikan: daftar formulir dan pencarian langsung memakainya,تم النشر: القوائم والنماذج والبحث تستخدم الحقول الآن
+designer.extend.publish_confirm,发布扩展字段,發佈擴展欄位,Publish added fields,Publier les champs ajoutés,追加フィールドを公開,추가 필드 게시,Опубликовать добавленные поля,Publicar campos añadidos,Hinzugefügte Felder veröffentlichen,Publicar campos adicionados,Publikasikan field tambahan,نشر الحقول المضافة
+designer.extend.publish_confirm_desc,将在模型的表上新增 {} 列。只增不删，已有的列和数据不受影响。,將在模型的表上新增 {} 欄。只增不刪，已有的欄和資料不受影響。,{} column(s) will be added to the model's table. Nothing is dropped: existing columns and data stay as they are.,{} colonne(s) seront ajoutées à la table du modèle. Rien n'est supprimé : les colonnes et données existantes restent intactes.,モデルのテーブルに {} 列を追加します。削除はされず、既存の列とデータはそのままです。,모델 테이블에 {}개 열이 추가됩니다. 삭제되는 것은 없으며 기존 열과 데이터는 그대로입니다.,В таблицу модели будет добавлено столбцов: {}. Ничего не удаляется — существующие столбцы и данные не меняются.,Se añadirán {} columna(s) a la tabla del modelo. No se elimina nada: las columnas y datos existentes se mantienen.,{} Spalte(n) werden der Tabelle des Modells hinzugefügt. Nichts wird gelöscht: vorhandene Spalten und Daten bleiben.,Serão adicionadas {} coluna(s) à tabela do modelo. Nada é removido: colunas e dados existentes mantêm-se.,{} kolom akan ditambahkan ke tabel model. Tidak ada yang dihapus: kolom dan data yang ada tetap.,ستُضاف {} عمود/أعمدة إلى جدول النموذج. لا يُحذف شيء: تبقى الأعمدة والبيانات الحالية كما هي.
 [monitor]
 monitor.loading,加载中...,加載中...,Loading...,Chargement...,読み込み中...,로딩 중...,Загрузка...,Cargando...,Lädt...,Carregando...,Memuat...,جارٍ التحميل...
 monitor.tip,提示,提示,Tip,Astuce,ヒント,알림,Подсказка,Aviso,Hinweis,Aviso,Petunjuk,تنبيه
@@ -722,7 +749,7 @@ monitor.server.disk_write,磁盘写,磁碟寫,Disk Write,Écriture disque,ディ
 monitor.diagnosis.title,应用诊断,應用診斷,Diagnosis,Diagnostic,アプリ診断,앱 진단,Диагностика,Diagnóstico,Diagnose,Diagnóstico,Diagnostik,التشخيص
 monitor.diagnosis.thread_dump,线程快照,線程快照,Thread Dump,Dump des threads,スレッドダンプ,스레드 덤프,Дамп потоков,Volcado de hilos,Thread-Dump,Dump de threads,Thread Dump,تفريغ المسارات
 monitor.diagnosis.deadlock,检测到死锁,偵測到死鎖,Deadlock Detected,Interblocage détecté,デッドロック検出,교착 상태 감지,Обнаружена взаимоблокировка,Interbloqueo detectado,Deadlock erkannt,Deadlock detectado,Deadlock terdeteksi,تم اكتشاف قفل ميت
-monitor.diagnosis.deadlock_desc,存在死锁线程，请立即排查,存在死鎖線程，請立即排查,Deadlocked threads detected, investigate immediately,Threads en interblocage détectés, à examiner immédiatement,デッドロックスレッドあり、直ちに調査してください,교착 스레드 발견, 즉시 점검하세요,Обнаружены заблокированные потоки, проверьте немедленно,Hilos en interbloqueo detectados, revise de inmediato,Blockierte Threads erkannt, sofort prüfen,Threads em deadlock detectados, investigue imediatamente,Thread deadlock terdeteksi, periksa segera,تم رصد مسارات في قفل ميت، تحقق فورًا
+monitor.diagnosis.deadlock_desc,存在死锁线程，请立即排查,存在死鎖線程，請立即排查,"Deadlocked threads detected, investigate immediately","Threads en interblocage détectés, à examiner immédiatement",デッドロックスレッドあり、直ちに調査してください,"교착 스레드 발견, 즉시 점검하세요","Обнаружены заблокированные потоки, проверьте немедленно","Hilos en interbloqueo detectados, revise de inmediato","Blockierte Threads erkannt, sofort prüfen","Threads em deadlock detectados, investigue imediatamente","Thread deadlock terdeteksi, periksa segera",تم رصد مسارات في قفل ميت، تحقق فورًا
 monitor.diagnosis.threads,线程,線程,Threads,Threads,スレッド,스레드,Потоки,Hilos,Threads,Threads,Thread,المسارات
 monitor.diagnosis.thread_live,活动线程,活動線程,Live,Actifs,稼働中,활성,Активные,Activos,Aktiv,Ativos,Aktif,نشطة
 monitor.diagnosis.thread_daemon,守护线程,守護線程,Daemon,Daemon,デーモン,데몬,Демоны,Demonio,Daemon,Daemon,Daemon,خفية
@@ -923,6 +950,23 @@ flow.config.label.name,名称,名稱,Name,Nom,名前,이름,Название,Nom
 flow.config.label.group,分组,分組,Group,Groupe,グループ,그룹,Группа,Grupo,Gruppe,Grupo,Grup,المجموعة
 flow.config.label.data_model,数据模型,數據模型,Data Model,Modèle de données,データモデル,데이터 모델,Модель данных,Modelo de datos,Datenmodell,Modelo de dados,Model Data,نموذج البيانات
 flow.config.label.notify_channel,通知渠道,通知渠道,Notify Channel,Canal de notification,通知チャンネル,알림 채널,Канал уведомлений,Canal de notificación,Benachrichtigungskanal,Canal de notificação,Saluran Notifikasi,قناة الإشعارات
+flow.config.label.bind_action,用于表格操作,用於表格操作,Table operations,Opérations du tableau,テーブル操作,테이블 작업,Операции таблицы,Operaciones de tabla,Tabellenoperationen,Operações da tabela,Operasi tabel,عمليات الجدول
+flow.action.none,不用于表格（仅从流程面板发起）,不用於表格（僅從流程面板發起）,None (launched from the dashboard only),Aucune (lancé depuis le tableau de bord),なし（フローダッシュボードからのみ開始）,없음(플로우 대시보드에서만 시작),Нет (только с панели процессов),Ninguna (solo desde el panel),Keine (nur über das Dashboard),Nenhuma (apenas pelo painel),Tidak ada (hanya dari dasbor),لا شيء (من لوحة التحكم فقط)
+flow.action.add,新增,新增,Add,Ajout,追加,추가,Добавление,Alta,Anlegen,Inclusão,Tambah,إضافة
+flow.action.delete,删除,刪除,Delete,Suppression,削除,삭제,Удаление,Borrado,Löschen,Exclusão,Hapus,حذف
+table.flow_pick.title,选择审批流程,選擇審批流程,Choose an approval flow,Choisir un flux d'approbation,承認フローを選択,승인 플로우 선택,Выберите процесс согласования,Elija un flujo de aprobación,Genehmigungsablauf wählen,Escolha um fluxo de aprovação,Pilih alur persetujuan,اختر تدفق الموافقة
+table.flow_pick.assignees,选择审批人,選擇審批人,Choose approvers,Choisir les approbateurs,承認者を選択,승인자 선택,Выберите согласующих,Elija los aprobadores,Genehmiger wählen,Escolha os aprovadores,Pilih penyetuju,اختر الموافقين
+table.flow_pick.assignee_required,请选择审批人,請選擇審批人,Choose the people for,Choisissez les personnes pour,担当者を選択してください,담당자를 선택하세요,Выберите исполнителей для,Elija las personas para,Wählen Sie die Personen für,Escolha as pessoas para,Pilih orang untuk,اختر الأشخاص لـ
+table.flow_pick.assignee_placeholder,选择人员,選擇人員,Choose people,Choisir des personnes,担当者を選択,사람 선택,Выберите людей,Elija personas,Personen wählen,Escolha pessoas,Pilih orang,اختر أشخاصًا
+table.flow_pending.edit,编辑,編輯,Edit,Modification,編集,수정,Изменение,Edición,Bearbeiten,Edição,Ubah,تعديل
+flow.config.hint.bind_action,勾选后表格的对应操作需审批通过才生效；同一操作有多个流程时由提交人选择,勾選後表格的對應操作需審批通過才生效；同一操作有多個流程時由提交人選擇,A ticked table operation takes effect only once approved; with several flows for one the submitter picks,Une opération cochée ne s'applique qu'après approbation ; avec plusieurs flux l'auteur choisit,選択した表の操作は承認後に反映されます。複数のフローがある場合は提出者が選択,선택한 테이블 작업은 승인 후 적용됩니다. 여러 플로우가 있으면 제출자가 선택,Отмеченная операция применяется только после согласования; при нескольких процессах выбирает автор,Una operación marcada se aplica solo al aprobarse; con varios flujos elige el autor,Eine angehakte Operation gilt erst nach Genehmigung; bei mehreren Abläufen wählt der Einreicher,Uma operação marcada só se aplica após aprovação; com vários fluxos o autor escolhe,Operasi yang dicentang berlaku setelah disetujui; jika ada beberapa alur pengaju memilih,تسري العملية المحددة بعد الموافقة فقط؛ عند تعدد التدفقات يختار مقدم الطلب
+flow.config.model_group.declared,流程模型,流程模型,Flow models,Modèles de flux,フローモデル,플로우 모델,Модели процессов,Modelos de flujo,Ablaufmodelle,Modelos de fluxo,Model alur,نماذج التدفق
+flow.config.model_group.permitted,其他可访问的模型,其他可存取的模型,Other models you can open,Autres modèles accessibles,その他のアクセス可能なモデル,기타 접근 가능한 모델,Другие доступные модели,Otros modelos accesibles,Weitere zugängliche Modelle,Outros modelos acessíveis,Model lain yang dapat diakses,نماذج أخرى يمكنك فتحها
+flow.config.label.persist,新增数据入库时机,新增資料入庫時機,When a new record is saved,Enregistrement d'un nouvel enregistrement,新規レコードの保存タイミング,새 레코드 저장 시점,Когда сохраняется новая запись,Cuándo se guarda un registro nuevo,Wann ein neuer Datensatz gespeichert wird,Quando um novo registo é gravado,Kapan data baru disimpan,متى يُحفظ السجل الجديد
+flow.persist.before,发起即入库,發起即入庫,At launch,Au lancement,開始時,시작 시,При запуске,Al iniciar,Beim Start,Ao iniciar,Saat dimulai,عند البدء
+flow.persist.after_approval,审批通过后入库,審批通過後入庫,Once approved,Après approbation,承認後,승인 후,После согласования,Al aprobarse,Nach Genehmigung,Após aprovação,Setelah disetujui,بعد الموافقة
+flow.config.hint.persist,对表格新增和流程面板发起都生效；编辑和删除始终在审批通过后执行,對表格新增和流程面板發起都生效；編輯和刪除始終在審批通過後執行,Applies to adds on the table and launches from the dashboard alike; edits and deletes always apply once approved,S'applique aux ajouts du tableau comme aux lancements du tableau de bord ; modifications et suppressions s'appliquent toujours après approbation,テーブルの追加とダッシュボードからの開始の両方に適用。編集と削除は常に承認後に実行,테이블 추가와 대시보드 시작 모두에 적용; 수정과 삭제는 항상 승인 후 실행,Действует для добавления в таблице и запуска с панели; изменения и удаления всегда после согласования,Aplica a altas en la tabla y a inicios desde el panel; ediciones y borrados siempre al aprobarse,Gilt für Anlegen in der Tabelle und Starts im Dashboard; Änderungen und Löschungen immer nach Genehmigung,Aplica-se a inclusões na tabela e a inícios no painel; edições e exclusões sempre após aprovação,Berlaku untuk tambah di tabel dan mulai dari dasbor; ubah dan hapus selalu setelah disetujui,ينطبق على الإضافة في الجدول والبدء من لوحة التحكم؛ التعديل والحذف دائمًا بعد الموافقة
+flow.action.edit,编辑,編輯,Edit,Modification,編集,수정,Изменение,Edición,Bearbeiten,Edição,Ubah,تعديل
 flow.config.label.description,说明,說明,Description,Description,説明,설명,Описание,Descripción,Beschreibung,Descrição,Deskripsi,الوصف
 flow.config.label.who_can_submit,谁可以提交该审批,誰可以提交該審批,Who can submit this approval,Qui peut soumettre cette approbation,誰がこの承認を提出できますか,이 승인을 제출할 수 있는 사람,Кто может подать эту заявку,Quién puede enviar esta aprobación,Wer kann diese Genehmigung einreichen,Quem pode enviar esta aprovação,Siapa yang bisa mengajukan persetujuan ini,من يمكنه تقديم هذه الموافقة
 flow.permission.everyone,全员,全員,Everyone,Tout le monde,全員,전체,Все,Todos,Alle,Todos,Semua,الجميع
@@ -936,12 +980,7 @@ flow.approval.type.sequential,顺序审批,順序審批,Sequential Approval,Appr
 flow.approval.type.any,任意人审批,任意人審批,Any Approver,N'importe quel approbateur,誰でも承認,임의 승인자,Любой утверждающий,Cualquier aprobador,Beliebiger Genehmiger,Qualquer aprovador,Persetuju Mana Saja,أي معتمد
 flow.approval.type.percent,按比例审批,按比例審批,Percentage Approval,Approbation par pourcentage,割合で承認,비율 승인,Пропорциональное одобрение,Aprobación por porcentaje,Prozentuale Genehmigung,Aprovação por percentagem,Persetujuan Persentase,موافقة بالنسبة
 flow.approval.self,由提交人自己审批,由提交人自己審批,Approved by submitter,Approuvé par le demandeur,提出者自身が承認,제출자가 직접 승인,Одобрено самим заявителем,Aprobado por el solicitante,Durch Antragsteller genehmigt,Aprovado pelo próprio solicitante,Disetujui oleh pengaju sendiri,الموافقة من قبل مقدم الطلب
-flow.approval.skip,跳过,跳過,Skip,Ignorer,スキップ,건너뛰기,Пропустить,Omitir,Überspringen,Pular,Lewati,تخطي
 flow.approval.to_admin,转交给管理员,轉交給管理員,Transfer to Admin,Transférer à l'admin,管理者に転送,관리자에게 이관,Передать администратору,Transferir al administrador,An Admin übergeben,Transferir para admin,Transfer ke Admin,نقل إلى المشرف
-flow.approval.allow_transfer,允许转交,允許轉交,Allow Transfer,Autoriser le transfert,転送を許可,이관 허용,Разрешить передачу,Permitir transferencia,Übergabe erlauben,Permitir transferência,Izinkan Transfer,السماح بالنقل
-flow.approval.allow_add_sign,允许加签,允許加簽,Allow Add Sign,Autoriser l'ajout de signature,署名追加を許可,서명 추가 허용,Разрешить добавление подписи,Permitir añadir firma,Unterschrift hinzufügen erlauben,Permitir adicionar assinatura,Izinkan Tambah Tanda Tangan,السماح بإضافة توقيع
-flow.approval.allow_cc,允许抄送,允許抄送,Allow CC,Autoriser la copie,CCを許可,참조 허용,Разрешить копирование,Permitir copia,CC erlauben,Permitir cópia,Izinkan CC,السماح بالنسخ
-flow.approval.allow_return,允许退回,允許退回,Allow Return,Autoriser le retour,差し戻しを許可,반려 허용,Разрешить возврат,Permitir devolución,Rückgabe erlauben,Permitir devolução,Izinkan Pengembalian,السماح بالإرجاع
 flow.approval.need_signature,审批同意时需手写签名,審批同意時需手寫簽名,Require handwritten signature on approval,Signature manuscrite requise,承認時に手書き署名が必要,승인 시 수기 서명 필요,Требуется рукописная подпись при одобрении,Firma manuscrita requerida al aprobar,Handschriftliche Unterschrift bei Genehmigung,Assinatura manuscrita necessária na aprovação,Tanda tangan tulis tangan diperlukan saat persetujuan,مطلوب التوقيع اليدوي عند الموافقة
 flow.approval.need_opinion,提交审批需填写审批意见,提交審批需填寫審批意見,Comment required when submitting approval,Commentaire requis lors de la soumission,提出時にコメント必須,승인 제출 시 의견 필수,Комментарий обязателен при подаче,Comentario requerido al enviar,Kommentar bei Einreichung erforderlich,Comentário obrigatório ao enviar,Komentar wajib saat mengajukan,التعليق مطلوب عند تقديم الموافقة
 flow.upms.count_prefix,共,共,Total,Total,合計,총,Всего,Total,Gesamt,Total,Total,المجموع
@@ -963,8 +1002,6 @@ flow.node.cc_label,抄送人,抄送人,CC Recipient,Destinataire CC,CC受信者,
 flow.node.start_label,发起人,發起人,Initiator,Initiateur,発起人,발기인,Инициатор,Iniciador,Initiator,Iniciador,Pemrakarsa,المبادر
 flow.node.sub_label,子流程,子流程,Sub Process,Sous-processus,サブプロセス,하위 프로세스,Подпроцесс,Subproceso,Teilprozess,Sub-processo,Sub Proses,العملية الفرعية
 flow.node.flex_label,自由节点,自由節點,Free Node,Nœud libre,自由ノード,자유 노드,Свободный узел,Nodo libre,Freier Knoten,Nó livre,Node Bebas,عقدة حرة
-flow.node.add_approver,添加审批人,添加審批人,Add Approver,Ajouter un approbateur,承認者を追加,승인자 추가,Добавить утверждающего,Añadir aprobador,Genehmiger hinzufügen,Adicionar aprovador,Tambah Persetuju,إضافة معتمد
-flow.node.delete_approver,删除审批人,刪除審批人,Delete Approver,Supprimer l'approbateur,承認者を削除,승인자 삭제,Удалить утверждающего,Eliminar aprobador,Genehmiger löschen,Excluir aprovador,Hapus Persetuju,حذف المعتمد
 flow.node.hours_then,小时后,小時後,hours later,heures plus tard,時間後,시간 후,через часов,horas después,Stunden später,horas depois,jam kemudian,ساعات لاحقاً
 flow.node.set_approver,设置审核人,設置審核人,Set Approver,Définir l'approbateur,承認者を設定,승인자 설정,Установить утверждающего,Establecer aprobador,Genehmiger festlegen,Definir aprovador,Tetapkan Persetuju,تعيين المعتمد
 flow.node.auto_approve,自动审核通过,自動審核通過,Auto Approve,Approbation automatique,自動承認,자동 승인,Автоматическое одобрение,Aprobación automática,Automatische Genehmigung,Aprovação automática,Persetujuan Otomatis,موافقة تلقائية
@@ -1106,6 +1143,15 @@ flow.modal.transfer_approval_title,转交审批,轉交審批,Transfer Approval,T
 flow.modal.add_sign_approval_title,加签审批,加簽審批,Countersign Approval,Approbation de signature,承認加署,승인 서명 추가,Подписание одобрения,Aprobación de firma,Unterzeichnungs-Genehmigung,Aprovação de assinatura,Persetujuan Tanda Tangan,توقيع الموافقة
 flow.modal.return_approval_title,退回审批,退回審批,Return Approval,Retour d'approbation,承認差し戻し,승인 반려,Возврат одобрения,Devolución de aprobación,Rückgabe-Genehmigung,Devolução de aprovação,Pengembalian Persetujuan,إرجاع الموافقة
 flow.empty.no_comments,暂无评论内容,暫無評論內容,No comments,Aucun commentaire,コメントなし,댓글 없음,Нет комментариев,Sin comentarios,Keine Kommentare,Sem comentários,Tidak ada komentar,لا توجد تعليقات
+flow.empty.select_instance,选择一条审批查看详情,選擇一條審批查看詳情,Select an approval to see its details,Sélectionnez une approbation pour voir ses détails,承認を選択すると詳細が表示されます,승인을 선택하면 상세 내용이 표시됩니다,Выберите согласование для просмотра деталей,Seleccione una aprobación para ver sus detalles,Wählen Sie eine Genehmigung für die Details,Selecione uma aprovação para ver os detalhes,Pilih persetujuan untuk melihat detailnya,اختر موافقة لعرض تفاصيلها
+flow.search.placeholder,搜索编号、发起人、内容,搜尋編號、發起人、內容,Search number / initiator / content,Rechercher numéro / initiateur / contenu,番号・起票者・内容を検索,번호 · 기안자 · 내용 검색,Поиск: номер / инициатор / содержание,Buscar número / iniciador / contenido,Nummer / Initiator / Inhalt suchen,Pesquisar número / iniciador / conteúdo,Cari nomor / pemohon / isi,بحث: الرقم / المُنشئ / المحتوى
+flow.batch.title,批量审批,批量審批,Batch approval,Approbation par lot,一括承認,일괄 승인,Пакетное согласование,Aprobación por lotes,Stapelgenehmigung,Aprovação em lote,Persetujuan massal,موافقة مجمّعة
+flow.batch.selected,已选,已選,Selected,Sélectionnés,選択済み,선택됨,Выбрано,Seleccionados,Ausgewählt,Selecionados,Dipilih,المحدد
+flow.batch.single,此项需单独处理,此項需單獨處理,This one needs to be handled on its own,Celui-ci doit être traité séparément,この項目は個別に処理が必要です,이 항목은 개별 처리가 필요합니다,Этот пункт нужно обработать отдельно,Este debe tratarse por separado,Dieser Eintrag muss einzeln bearbeitet werden,Este item deve ser tratado separadamente,Item ini harus ditangani tersendiri,يجب معالجة هذا العنصر على حدة
+flow.batch.done,已处理,已處理,Handled,Traités,処理済み,처리됨,Обработано,Procesados,Bearbeitet,Processados,Diproses,تمت المعالجة
+flow.wait.day,天,天, d, j,日,일, д, d, T, d, hr, ي
+flow.wait.hour,小时,小時, h, h,時間,시간, ч, h, Std, h, j, س
+flow.wait.minute,分钟,分鐘, min, min,分,분, мин, min, Min, min, mnt, د
 flow.action.modify,修改,修改,Modify,Modifier,修正,수정,Изменить,Modificar,Ändern,Modificar,Ubah,تعديل
 flow.action.add_branch,添加分支,添加分支,Add Branch,Ajouter une branche,分岐追加,분기 추가,Добавить ветку,Añadir rama,Zweig hinzufügen,Adicionar ramo,Tambah Cabang,إضافة فرع
 flow.dashboard.available_flows,可用流程,可用流程,Available Flows,Flux disponibles,利用可能なフロー,사용 가능한 흐름,Доступные потоки,Flujos disponibles,Verfügbare Flows,Fluxos disponíveis,Alur Tersedia,التدفقات المتاحة
@@ -1166,7 +1212,7 @@ flow.config.copy_config,复制配置,複製配置,Copy Config,Copier la config,�
 flow.config.publish,发布,發佈,Publish,Publier,公開,게시,Опубликовать,Publicar,Veröffentlichen,Publicar,Terbitkan,نشر
 flow.config.placeholder.name,请输入名称,請輸入名稱,Please enter name,Veuillez saisir le nom,名前を入力してください,이름을 입력하세요,Пожалуйста введите имя,Por favor ingrese el nombre,Bitte Namen eingeben,Por favor insira o nome,Harap masukkan nama,الرجاء إدخال الاسم
 flow.config.placeholder.group,请选择分组,請選擇分組,Please select group,Veuillez sélectionner le groupe,グループを選択してください,그룹을 선택하세요,Пожалуйста выберите группу,Por favor seleccione el grupo,Bitte Gruppe wählen,Por favor selecione o grupo,Harap pilih grup,الرجاء اختيار المجموعة
-flow.config.error.group_required,分组为空,请选择,分組為空,請選擇,Group is required,Groupe requis,グループは必須です,그룹이 필요합니다,Группа обязательна,Grupo requerido,Gruppe erforderlich,Grupo necessário,Grup wajib diisi,المجموعة مطلوبة
+flow.config.error.group_required,分组为空，请选择,分組為空，請選擇,Group is required,Groupe requis,グループは必須です,그룹이 필요합니다,Группа обязательна,Grupo requerido,Gruppe erforderlich,Grupo necessário,Grup wajib diisi,المجموعة مطلوبة
 flow.config.placeholder.remark,说明,說明,Description,Description,説明,설명,Описание,Descripción,Beschreibung,Descrição,Keterangan,وصف
 flow.config.placeholder.permission,请选择提交权限,請選擇提交權限,Select submit permission,Sélectionner l'autorisation,提出権限を選択,제출 권한 선택,Выбрать права отправки,Seleccionar permiso,Berechtigung wählen,Selecionar permissão,Pilih izin pengiriman,اختيار صلاحية الإرسال
 flow.config.placeholder.data_model,请选择数据模型,請選擇數據模型,Please select data model,Sélectionner le modèle,データモデルを選択してください,데이터 모델을 선택하세요,Пожалуйста выберите модель,Por favor seleccione el modelo,Bitte Modell wählen,Por favor selecione o modelo,Harap pilih model data,الرجاء اختيار نموذج البيانات
@@ -1185,12 +1231,9 @@ flow.action.launch,发起审批,發起審批,Submit,Soumettre,申請を発起,�
 flow.upms.org_label,组织架构,組織架構,Organization,Organisation,組織,조직,Организация,Organización,Organisation,Organização,Organisasi,المنظمة
 flow.upms.unknown,未知,未知,Unknown,Inconnu,不明,알 수 없음,Неизвестно,Desconocido,Unbekannt,Desconhecido,Tidak diketahui,غير معروف
 flow.node.placeholder_default,请设置,請設置,Please set,Veuillez définir,設定してください,설정해주세요,Пожалуйста установите,Por favor configure,Bitte einstellen,Por favor configure,Harap atur,الرجاء التعيين
-flow.management.confirm_delete_group_prefix,确定要删除分组",確定要刪除分組",Delete group ",Supprimer le groupe ",グループ「,그룹 ",Удалить группу ",Eliminar grupo ",Gruppe „,Excluir grupo ",Hapus grup ",حذف المجموعة "
-flow.management.confirm_delete_group_suffix,"吗？,"嗎？,"？,"?,」を削除しますか？,"을(를) 삭제하시겠습니까?,"?,"?,»?,"?,»?,«؟
-flow.config.confirm_copy_prefix,确定要复制流程配置",確定要複製流程配置",Copy flow config ",Copier la config ",フロー設定「,흐름 설정 ",Копировать конфиг ",Copiar config ",Config „,Copiar config ",Salin konfigurasi ",نسخ الإعداد "
-flow.config.confirm_copy_suffix,"吗？,"嗎？,"?,"?,」をコピーしますか？,"을(를) 복사하시겠습니까?,"?,"?,»?,"?,»?,«؟
-flow.config.confirm_delete_prefix,确定要删除流程配置",確定要刪除流程配置",Delete flow config ",Supprimer la config ",フロー設定「,흐름 설정 ",Удалить конфиг ",Eliminar config ",Config „,Excluir config ",Hapus konfigurasi ",حذف الإعداد "
-flow.config.confirm_delete_suffix,"吗？此操作不可恢复。,"嗎？此操作不可恢復。,"? This cannot be undone.,"? Cette action est irréversible.,"? この操作は元に戻せません。,"? 이 작업은 되돌릴 수 없습니다.,"? Это действие нельзя отменить.,"? Esta acción no se puede deshacer.,"? Dies kann nicht rückgängig gemacht werden.,"? Esta ação não pode ser desfeita.,"? Tindakan ini tidak dapat dibatalkan.,"؟ لا يمكن التراجع عن هذا.
+    flow.management.confirm_delete_group,确定要删除分组「{0}」吗？,確定要刪除分組「{0}」嗎？,Delete group “{0}”?,Supprimer le groupe « {0} » ?,グループ「{0}」を削除しますか？,그룹 “{0}”을(를) 삭제하시겠습니까?,Удалить группу «{0}»?,¿Eliminar el grupo «{0}»?,Gruppe „{0}“ löschen?,Excluir o grupo “{0}”?,Hapus grup “{0}”?,حذف المجموعة «{0}»؟
+flow.config.confirm_copy,确定要复制流程配置「{0}」吗？,確定要複製流程配置「{0}」嗎？,Copy flow config “{0}”?,Copier la config « {0} » ?,フロー設定「{0}」をコピーしますか？,흐름 설정 “{0}”을(를) 복사하시겠습니까?,Копировать конфиг «{0}»?,¿Copiar la config «{0}»?,Config „{0}“ kopieren?,Copiar a config “{0}”?,Salin konfigurasi “{0}”?,نسخ الإعداد «{0}»؟
+flow.config.confirm_delete,确定要删除流程配置「{0}」吗？此操作不可恢复。,確定要刪除流程配置「{0}」嗎？此操作不可恢復。,Delete flow config “{0}”? This cannot be undone.,Supprimer la config « {0} » ? Cette action est irréversible.,フロー設定「{0}」を削除しますか？この操作は元に戻せません。,흐름 설정 “{0}”을(를) 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.,Удалить конфиг «{0}»? Это действие нельзя отменить.,¿Eliminar la config «{0}»? Esta acción no se puede deshacer.,Config „{0}“ löschen? Dies kann nicht rückgängig gemacht werden.,Excluir a config “{0}”? Esta ação não pode ser desfeita.,Hapus konfigurasi “{0}”? Tindakan ini tidak dapat dibatalkan.,حذف الإعداد «{0}»؟ لا يمكن التراجع عن هذا.
 flow.error.config_id_not_found,配置ID不存在,配置ID不存在,Config ID not found,ID de config introuvable,設定IDが見つかりません,설정 ID가 없습니다,ID конфигурации не найден,ID de config no encontrado,Config-ID nicht gefunden,ID de config não encontrado,ID konfigurasi tidak ditemukan,معرف الإعداد غير موجود
 designer.bool.true,是,是,Yes,Oui,はい,예,Да,Sí,Ja,Sim,Ya,نعم
 designer.bool.false,否,否,No,Non,いいえ,아니오,Нет,No,Nein,Não,Tidak,لا
@@ -1334,10 +1377,16 @@ comment.send_tip,Enter 发送 · Shift+Enter 换行,Enter 傳送 · Shift+Enter 
 comment.mention_empty,没有匹配的用户,沒有匹配的用戶,No matching user,Aucun utilisateur trouvé,一致するユーザーがいません,일치하는 사용자가 없습니다,Пользователь не найден,Sin usuarios coincidentes,Kein passender Benutzer,Nenhum usuário correspondente,Tidak ada pengguna yang cocok,لا يوجد مستخدم مطابق
 notice.openLink,打开链接,打開連結,Open link,Ouvrir le lien,リンクを開く,링크 열기,Открыть ссылку,Abrir enlace,Link öffnen,Abrir link,Buka tautan,فتح الرابط
 ai.chat.title,AI 助手,AI 助手,AI Assistant,Assistant IA,AIアシスタント,AI 어시스턴트,AI-ассистент,Asistente de IA,KI-Assistent,Assistente de IA,Asisten AI,مساعد الذكاء الاصطناعي
+ai.entry.open,打开对话,開啟對話,Open chat,Ouvrir la discussion,チャットを開く,채팅 열기,Открыть чат,Abrir chat,Chat öffnen,Abrir chat,Buka obrolan,فتح المحادثة
+ai.entry.page,在页面中打开,在頁面中開啟,Open as a page,Ouvrir en pleine page,ページで開く,페이지로 열기,Открыть на странице,Abrir como página,Als Seite öffnen,Abrir como página,Buka sebagai halaman,فتح كصفحة
+ai.entry.dock,收起到顶栏,收起到頂欄,Move to the top bar,Déplacer dans la barre supérieure,トップバーに移動,상단 바로 이동,Переместить в верхнюю панель,Mover a la barra superior,In die obere Leiste verschieben,Mover para a barra superior,Pindahkan ke bilah atas,نقل إلى الشريط العلوي
+ai.entry.float,悬浮显示,懸浮顯示,Float in the corner,Afficher en bouton flottant,フローティング表示,플로팅 버튼으로 표시,Показать плавающей кнопкой,Mostrar como botón flotante,Als schwebende Schaltfläche anzeigen,Mostrar como botão flutuante,Tampilkan mengambang,عرض كزر عائم
+ai.entry.reset,恢复默认位置,恢復預設位置,Reset position,Réinitialiser la position,位置をリセット,위치 초기화,Сбросить положение,Restablecer posición,Position zurücksetzen,Repor posição,Atur ulang posisi,إعادة تعيين الموضع
 flow.empty.data_deleted,表单数据已删除,表單資料已刪除,Form data has been deleted,Les données du formulaire ont été supprimées,フォームデータは削除されました,양식 데이터가 삭제되었습니다,Данные формы удалены,Los datos del formulario se han eliminado,Formulardaten wurden gelöscht,Os dados do formulário foram excluídos,Data formulir telah dihapus,تم حذف بيانات النموذج
 notice.view_detail,查看详情,查看詳情,View detail,Voir le détail,詳細を見る,상세 보기,Подробнее,Ver detalle,Details ansehen,Ver detalhe,Lihat detail,عرض التفاصيل
 setting.dual-rail-text,双栏菜单显示文字,雙欄選單顯示文字,Show labels on the rail,Afficher les libellés du rail,2 列メニューに文字を表示,2단 메뉴에 이름 표시,Показывать названия в двухколоночном меню,Mostrar etiquetas en la barra,Beschriftung in der Zweispaltenleiste anzeigen,Mostrar rótulos na barra,Tampilkan label pada bilah,عرض الأسماء في الشريط
 global.mfa,双因素认证,雙因素認證,Two-factor auth,Authentification à deux facteurs,二要素認証,2단계 인증,Двухфакторная аутентификация,Autenticación en dos pasos,Zwei-Faktor-Authentifizierung,Autenticação de dois fatores,Autentikasi dua faktor,المصادقة الثنائية
+global.passkey,通行密钥,通行金鑰,Passkeys,Clés d'accès,パスキー,패스키,Ключи доступа,Claves de acceso,Passkeys,Chaves de acesso,Passkey,مفاتيح المرور
 login.mfa.title,两步验证,兩步驗證,Two-step verification,Vérification en deux étapes,2段階認証,2단계 인증,Двухэтапная проверка,Verificación en dos pasos,Bestätigung in zwei Schritten,Verificação em duas etapas,Verifikasi dua langkah,التحقق بخطوتين
 login.mfa.subtitle,请输入验证器应用中的 6 位动态码,請輸入驗證器應用中的 6 位動態碼,Enter the 6 digit code from your authenticator app,Saisissez le code à 6 chiffres de votre application d'authentification,認証アプリに表示される6桁のコードを入力してください,인증 앱에 표시된 6자리 코드를 입력하세요,Введите 6-значный код из приложения-аутентификатора,Introduzca el código de 6 dígitos de su aplicación de autenticación,Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein,Digite o código de 6 dígitos do seu aplicativo autenticador,Masukkan kode 6 digit dari aplikasi autentikator Anda,أدخل الرمز المكون من 6 أرقام من تطبيق المصادقة
 login.mfa.recovery_subtitle,请输入一次性恢复码，使用后即失效,請輸入一次性恢復碼，使用後即失效,"Enter a recovery code, each one works only once","Saisissez un code de récupération, utilisable une seule fois",リカバリーコードを入力してください。各コードは一度だけ使えます,복구 코드를 입력하세요. 각 코드는 한 번만 사용할 수 있습니다,"Введите код восстановления, каждый действует один раз","Introduzca un código de recuperación, cada uno sirve una sola vez","Geben Sie einen Wiederherstellungscode ein, jeder gilt nur einmal","Digite um código de recuperação, cada um funciona uma única vez","Masukkan kode pemulihan, masing-masing hanya berlaku sekali",أدخل رمز استرداد، كل رمز يعمل مرة واحدة فقط
@@ -1378,11 +1427,24 @@ mfa.recovery_copied,恢复码已复制,恢復碼已複製,Recovery codes copied,
 mfa.copy_failed,复制失败，请手动选择文本,複製失敗，請手動選擇文本,"Copy failed, please select the text by hand","Échec de la copie, sélectionnez le texte manuellement",コピーに失敗しました。手動でテキストを選択してください,복사에 실패했습니다. 텍스트를 직접 선택하세요,"Не удалось скопировать, выделите текст вручную","Error al copiar, seleccione el texto manualmente","Kopieren fehlgeschlagen, bitte Text von Hand auswählen","Falha ao copiar, selecione o texto manualmente","Gagal menyalin, pilih teks secara manual",فشل النسخ، يرجى تحديد النص يدويا
 mfa.unprotected,尚未启用双因素认证,尚未啟用雙因素認證,Two-factor authentication is not set up yet,L'authentification à deux facteurs n'est pas encore configurée,二要素認証がまだ設定されていません,2단계 인증이 아직 설정되지 않았습니다,Двухфакторная аутентификация ещё не настроена,La autenticación en dos pasos aún no está configurada,Zwei-Faktor-Authentifizierung ist noch nicht eingerichtet,A autenticação de dois fatores ainda não foi configurada,Autentikasi dua faktor belum disiapkan,لم يتم إعداد المصادقة الثنائية بعد
 login.sso.divider,或使用以下方式登录,或使用以下方式登錄,Or continue with,Ou continuer avec,または次でログイン,또는 다음으로 계속,Или войти через,O continuar con,Oder weiter mit,Ou continue com,Atau lanjutkan dengan,أو تابع باستخدام
+login.passkey,使用通行密钥登录,使用通行金鑰登入,Sign in with a passkey,Se connecter avec une clé d'accès,パスキーでログイン,패스키로 로그인,Войти с ключом доступа,Iniciar sesión con clave de acceso,Mit Passkey anmelden,Entrar com chave de acesso,Masuk dengan passkey,تسجيل الدخول بمفتاح المرور
+passkey.intro,通行密钥用这台设备上的指纹、面容或锁屏密码登录，无需再输入密码和验证码。,通行金鑰以這台裝置上的指紋、臉部或螢幕鎖密碼登入，無需再輸入密碼和驗證碼。,"A passkey signs you in with this device's fingerprint, face or screen lock, no password or code needed.","Une clé d'accès vous connecte avec l'empreinte, le visage ou le verrouillage de cet appareil, sans mot de passe ni code.",パスキーを使うと、この端末の指紋・顔認証・画面ロックでログインでき、パスワードもコードも不要です。,"패스키를 사용하면 이 기기의 지문, 얼굴 또는 화면 잠금으로 로그인하며 비밀번호나 코드가 필요 없습니다.","Ключ доступа позволяет входить по отпечатку, лицу или блокировке экрана этого устройства, без пароля и кода.","Una clave de acceso inicia sesión con la huella, el rostro o el bloqueo de pantalla de este dispositivo, sin contraseña ni código.","Ein Passkey meldet Sie per Fingerabdruck, Gesicht oder Bildschirmsperre dieses Geräts an, ohne Passwort und Code.","Uma chave de acesso entra com a impressão digital, o rosto ou o bloqueio de ecrã deste dispositivo, sem palavra-passe nem código.","Passkey memungkinkan Anda masuk dengan sidik jari, wajah, atau kunci layar perangkat ini tanpa kata sandi atau kode.",يتيح لك مفتاح المرور تسجيل الدخول ببصمة الإصبع أو الوجه أو قفل الشاشة في هذا الجهاز دون كلمة مرور أو رمز.
+passkey.add,添加通行密钥,新增通行金鑰,Add a passkey,Ajouter une clé,パスキーを追加,패스키 추가,Добавить ключ,Añadir clave,Passkey hinzufügen,Adicionar chave,Tambah passkey,إضافة مفتاح
+passkey.name_placeholder,名称，如：我的 MacBook,名稱，如：我的 MacBook,"Name, e.g. My MacBook","Nom, ex. Mon MacBook",名前（例：私の MacBook）,이름 (예: 내 MacBook),"Название, напр. Мой MacBook","Nombre, p. ej. Mi MacBook","Name, z. B. Mein MacBook","Nome, p. ex. O meu MacBook","Nama, mis. MacBook saya",الاسم، مثل: جهاز MacBook الخاص بي
+passkey.added,通行密钥已添加,通行金鑰已新增,Passkey added,Clé d'accès ajoutée,パスキーを追加しました,패스키를 추가했습니다,Ключ доступа добавлен,Clave de acceso añadida,Passkey hinzugefügt,Chave de acesso adicionada,Passkey ditambahkan,تمت إضافة مفتاح المرور
+passkey.exists,这台设备已有本账号的通行密钥,這台裝置已有本帳號的通行金鑰,This device already has a passkey for this account,Cet appareil a déjà une clé pour ce compte,この端末にはこのアカウントのパスキーが既にあります,이 기기에 이미 이 계정의 패스키가 있습니다,На этом устройстве уже есть ключ для этой учётной записи,Este dispositivo ya tiene una clave para esta cuenta,Dieses Gerät hat bereits einen Passkey für dieses Konto,Este dispositivo já tem uma chave para esta conta,Perangkat ini sudah memiliki passkey untuk akun ini,يحتوي هذا الجهاز بالفعل على مفتاح لهذا الحساب
+passkey.empty,还没有通行密钥,尚無通行金鑰,No passkeys yet,Aucune clé d'accès,パスキーはまだありません,패스키가 없습니다,Ключей доступа пока нет,Aún no hay claves,Noch keine Passkeys,Ainda sem chaves,Belum ada passkey,لا توجد مفاتيح مرور بعد
+passkey.created,添加于,新增於,Added,Ajoutée le,追加日,추가,Добавлен,Añadida,Hinzugefügt,Adicionada,Ditambahkan,أضيف
+passkey.last_used,最近使用,最近使用,last used,dernière utilisation,最終使用,마지막 사용,последнее использование,último uso,zuletzt verwendet,última utilização,terakhir digunakan,آخر استخدام
+passkey.never,未使用,未使用,never,jamais,未使用,없음,никогда,nunca,nie,nunca,belum pernah,أبدًا
+passkey.remove,删除,刪除,Remove,Supprimer,削除,삭제,Удалить,Eliminar,Entfernen,Remover,Hapus,إزالة
+passkey.remove_confirm,删除后这台设备上的通行密钥将无法再登录，确定删除？,刪除後這台裝置上的通行金鑰將無法再登入，確定刪除？,The passkey will no longer sign you in. Remove it?,La clé ne permettra plus de vous connecter. La supprimer ?,このパスキーではログインできなくなります。削除しますか？,이 패스키로 더 이상 로그인할 수 없습니다. 삭제할까요?,Этим ключом больше нельзя будет войти. Удалить?,La clave ya no permitirá iniciar sesión. ¿Eliminarla?,Mit diesem Passkey ist keine Anmeldung mehr möglich. Entfernen?,A chave deixará de permitir a entrada. Remover?,Passkey ini tidak bisa lagi dipakai masuk. Hapus?,لن يعود مفتاح المرور صالحًا لتسجيل الدخول. هل تريد إزالته؟
+passkey.required,安全策略要求使用通行密钥登录，请先在这台设备上添加一个通行密钥，之后用它登录。,安全策略要求使用通行金鑰登入，請先在這台裝置上新增一個通行金鑰，之後用它登入。,"The security policy requires passkey sign-in. Add a passkey on this device first, then sign in with it from now on.","La politique de sécurité exige une clé d'accès. Ajoutez-en une sur cet appareil, puis utilisez-la pour vous connecter.",セキュリティポリシーによりパスキーでのサインインが必須です。まずこのデバイスでパスキーを追加し、以後はそれでサインインしてください。,보안 정책상 패스키 로그인이 필수입니다. 먼저 이 기기에서 패스키를 추가한 뒤 앞으로는 패스키로 로그인하세요.,"Политика безопасности требует вход по ключу доступа. Добавьте ключ на этом устройстве и входите с ним.","La política de seguridad exige una clave de acceso. Añade una en este dispositivo y úsala para iniciar sesión.","Die Sicherheitsrichtlinie verlangt die Anmeldung per Passkey. Fügen Sie auf diesem Gerät einen hinzu und melden Sie sich künftig damit an.","A política de segurança exige chave de acesso. Adicione uma neste dispositivo e use-a para entrar.","Kebijakan keamanan mewajibkan masuk dengan passkey. Tambahkan passkey di perangkat ini, lalu gunakan untuk masuk.",تتطلب سياسة الأمان تسجيل الدخول بمفتاح المرور. أضف مفتاحا على هذا الجهاز ثم استخدمه لتسجيل الدخول.
 login.sso.signing_in,正在登录…,正在登錄…,Signing you in…,Connexion en cours…,ログインしています…,로그인하는 중…,Выполняется вход…,Iniciando sesión…,Anmeldung läuft…,Entrando…,Sedang masuk…,جارٍ تسجيل الدخول…
 global.profile,个人信息,個人信息,Profile,Profil,プロフィール,프로필,Профиль,Perfil,Profil,Perfil,Profil,الملف الشخصي
 profile.nickname,昵称,暱稱,Name,Nom,名前,이름,Имя,Nombre,Name,Nome,Nama,الاسم
 profile.validate.nickname,请输入昵称,請輸入暱稱,Please enter a name,Veuillez saisir un nom,名前を入力してください,이름을 입력하세요,Введите имя,Introduzca un nombre,Bitte Namen eingeben,Digite um nome,Masukkan nama,يرجى إدخال الاسم
-profile.avatar_hint,点击头像更换，支持 jpg/png/gif/webp，不超过 2MB,點擊頭像更換，支持 jpg/png/gif/webp，不超過 2MB,"Click the avatar to change it: jpg/png/gif/webp, up to 2MB","Cliquez sur l'avatar pour le changer : jpg/png/gif/webp, 2 Mo max",アバターをクリックして変更（jpg/png/gif/webp、2MB以下）,아바타를 클릭해 변경 (jpg/png/gif/webp, 2MB 이하),"Нажмите на аватар, чтобы изменить: jpg/png/gif/webp, до 2 МБ","Haga clic en el avatar para cambiarlo: jpg/png/gif/webp, máx. 2MB","Klicken Sie auf den Avatar zum Ändern: jpg/png/gif/webp, max. 2MB","Clique no avatar para alterá-lo: jpg/png/gif/webp, até 2MB","Klik avatar untuk mengubah: jpg/png/gif/webp, maks 2MB",انقر على الصورة الرمزية لتغييرها: jpg/png/gif/webp بحد أقصى 2 ميغابايت
+profile.avatar_hint,点击头像更换，支持 jpg/png/gif/webp，不超过 2MB,點擊頭像更換，支持 jpg/png/gif/webp，不超過 2MB,"Click the avatar to change it: jpg/png/gif/webp, up to 2MB","Cliquez sur l'avatar pour le changer : jpg/png/gif/webp, 2 Mo max",アバターをクリックして変更（jpg/png/gif/webp、2MB以下）,"아바타를 클릭해 변경 (jpg/png/gif/webp, 2MB 이하)","Нажмите на аватар, чтобы изменить: jpg/png/gif/webp, до 2 МБ","Haga clic en el avatar para cambiarlo: jpg/png/gif/webp, máx. 2MB","Klicken Sie auf den Avatar zum Ändern: jpg/png/gif/webp, max. 2MB","Clique no avatar para alterá-lo: jpg/png/gif/webp, até 2MB","Klik avatar untuk mengubah: jpg/png/gif/webp, maks 2MB",انقر على الصورة الرمزية لتغييرها: jpg/png/gif/webp بحد أقصى 2 ميغابايت
 profile.remove_avatar,移除头像,移除頭像,Remove avatar,Supprimer l'avatar,アバターを削除,아바타 제거,Удалить аватар,Quitar avatar,Avatar entfernen,Remover avatar,Hapus avatar,إزالة الصورة الرمزية
 profile.avatar_image_only,请选择图片文件,請選擇圖片文件,Please choose an image file,Veuillez choisir un fichier image,画像ファイルを選択してください,이미지 파일을 선택하세요,Выберите файл изображения,Elija un archivo de imagen,Bitte eine Bilddatei wählen,Escolha um arquivo de imagem,Pilih file gambar,يرجى اختيار ملف صورة
 global.lock_screen,锁屏,鎖屏,Lock screen,Verrouiller l'écran,画面ロック,화면 잠금,Заблокировать экран,Bloquear pantalla,Bildschirm sperren,Bloquear ecrã,Kunci layar,قفل الشاشة
@@ -1392,7 +1454,8 @@ cube.vis.unavailable,图表不可用：请确认已引入 erupt-cube 且模型�
 map.no_location,没有带位置信息的记录,沒有帶位置資訊的記錄,No rows carry a location,Aucune ligne ne contient de position,位置情報を持つレコードがありません,위치 정보가 있는 행이 없습니다,Нет строк с координатами,Ninguna fila tiene ubicación,Keine Zeilen mit Standort,Nenhuma linha possui localização,Tidak ada baris dengan lokasi,لا توجد صفوف تحتوي على موقع
 map.not_configured,未配置地图厂商（eruptSiteConfig.map）,未配置地圖廠商（eruptSiteConfig.map）,Map vendor not configured (eruptSiteConfig.map),Fournisseur de carte non configuré (eruptSiteConfig.map),地図ベンダーが未設定です（eruptSiteConfig.map）,지도 공급자가 설정되지 않았습니다 (eruptSiteConfig.map),Поставщик карт не настроен (eruptSiteConfig.map),Proveedor de mapas no configurado (eruptSiteConfig.map),Kartenanbieter nicht konfiguriert (eruptSiteConfig.map),Provedor de mapas não configurado (eruptSiteConfig.map),Vendor peta belum dikonfigurasi (eruptSiteConfig.map),لم يتم ضبط مزود الخرائط (eruptSiteConfig.map)
 map.fit,全览,全覽,Fit all,Tout afficher,全体表示,전체 보기,Показать все,Ver todo,Alles anzeigen,Ver tudo,Tampilkan semua,عرض الكل
-setting.skin-material,Material,Material,Material,Material,Material,Material,Material,Material,Material,Material,Material,Material
+setting.skin-polaris,Polaris,Polaris,Polaris,Polaris,Polaris,Polaris,Polaris,Polaris,Polaris,Polaris,Polaris,Polaris
+setting.skin-neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon
 setting.skin-terminal,Terminal,Terminal,Terminal,Terminal,Terminal,Terminal,Terminal,Terminal,Terminal,Terminal,Terminal,Terminal
 setting.skin-classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic
 setting.skin-workspace,Workspace,Workspace,Workspace,Workspace,Workspace,Workspace,Workspace,Workspace,Workspace,Workspace,Workspace,Workspace
@@ -1407,6 +1470,7 @@ board.wip_over,超出在制上限,超出在製上限,Over WIP limit,Limite WIP d
 group.expand_all,全部展开,全部展開,Expand all,Tout développer,すべて展開,모두 펼치기,Развернуть все,Expandir todo,Alle aufklappen,Expandir tudo,Perluas semua,توسيع الكل
 group.collapse_all,全部折叠,全部折疊,Collapse all,Tout réduire,すべて折りたたむ,모두 접기,Свернуть все,Contraer todo,Alle zuklappen,Recolher tudo,Lipat semua,طي الكل
 group.unset,未分组,未分組,Ungrouped,Non groupé,未分類,미분류,Без группы,Sin grupo,Ohne Gruppe,Sem grupo,Tanpa grup,بدون مجموعة
+group.show_more,显示更多,顯示更多,Show more,Afficher plus,さらに表示,더 보기,Показать ещё,Mostrar más,Mehr anzeigen,Mostrar mais,Tampilkan lagi,عرض المزيد
 gantt.remove_link,移除前置依赖？,移除前置依賴？,Remove this dependency?,Supprimer cette dépendance ?,この依存関係を削除しますか？,이 종속성을 제거하시겠습니까?,Удалить эту зависимость?,¿Eliminar esta dependencia?,Diese Abhängigkeit entfernen?,Remover esta dependência?,Hapus dependensi ini?,إزالة هذه التبعية؟
 form.revisions,历史版本,歷史版本,History,Historique,履歴,변경 이력,История,Historial,Verlauf,Histórico,Riwayat,السجل
 revision.empty,还没有变更记录,還沒有變更記錄,No changes yet,Aucune modification,変更履歴はまだありません,아직 변경 이력이 없습니다,Изменений пока нет,Aún no hay cambios,Noch keine Änderungen,Ainda sem alterações,Belum ada perubahan,لا توجد تغييرات بعد
@@ -1478,7 +1542,7 @@ home.dark,深色模式,深色模式,Dark mode,Mode sombre,ダークモード,다
 home.light,浅色模式,淺色模式,Light mode,Mode clair,ライトモード,라이트 모드,Светлая тема,Modo claro,Heller Modus,Modo claro,Mode terang,الوضع الفاتح
 home.skin,主题风格,主題風格,Skin,Thème,スキン,스킨,Оформление,Tema,Design,Tema,Tema,المظهر
 home.skin_default,默认,預設,Default,Par défaut,デフォルト,기본,По умолчанию,Predeterminado,Standard,Padrão,Bawaan,الافتراضي
-table.batch_edit,批量修改,批次修改,Batch edit,Modification groupée,一括編集,일괄 편집,Массовое изменение,Edición masiva,Stapelbearbeitung,Edição em lote,Edit massal,تعديل جماعي
+table.batch_set,批量设值,批次設值,Set value,Définir la valeur,一括設定,일괄 값 설정,Задать значение,Asignar valor,Wert setzen,Definir valor,Atur nilai,تعيين قيمة
 table.batch_edit.hint,选中的 {} 条数据的该字段将被设为同一个值,選中的 {} 條資料的該欄位將被設為同一個值,This field of the {} selected rows will be set to the same value,Ce champ des {} lignes sélectionnées prendra la même valeur,選択した {} 件のこのフィールドが同じ値に設定されます,선택한 {}개 행의 이 필드가 같은 값으로 설정됩니다,Это поле у {} выбранных строк получит одно значение,Este campo de las {} filas seleccionadas tendrá el mismo valor,Dieses Feld der {} ausgewählten Zeilen erhält denselben Wert,Este campo das {} linhas selecionadas receberá o mesmo valor,Bidang ini dari {} baris terpilih akan diisi nilai yang sama,سيتم تعيين هذا الحقل لـ {} صفًا محددًا إلى نفس القيمة
 table.batch_edit.field,请选择要修改的字段,請選擇要修改的欄位,Select the field to change,Sélectionnez le champ à modifier,変更するフィールドを選択してください,변경할 필드를 선택하세요,Выберите поле для изменения,Seleccione el campo a modificar,Zu änderndes Feld wählen,Selecione o campo a alterar,Pilih bidang yang akan diubah,اختر الحقل المراد تعديله
 table.batch_edit.select,选中的数据均不可修改,選中的資料均不可修改,None of the selected rows may be edited,Aucune des lignes sélectionnées n'est modifiable,選択した行はいずれも編集できません,선택한 행은 모두 편집할 수 없습니다,Ни одна из выбранных строк не может быть изменена,Ninguna de las filas seleccionadas puede editarse,Keine der ausgewählten Zeilen ist bearbeitbar,Nenhuma das linhas selecionadas pode ser editada,Tidak ada baris terpilih yang dapat diedit,لا يمكن تعديل أي من الصفوف المحددة
@@ -1682,14 +1746,6 @@ share.submit,提交,提交,Submit,Envoyer,送信,제출,Отправить,Envia
 share.submit.success,提交成功，感谢您的填写,提交成功，感謝您的填寫,"Submitted, thank you","Envoyé, merci",送信しました。ご記入ありがとうございます,제출되었습니다. 작성해 주셔서 감사합니다,"Отправлено, спасибо","Enviado, gracias","Gesendet, danke","Submetido, obrigado","Terkirim, terima kasih",تم الإرسال، شكرًا لك
 share.submit.again,再填一份,再填一份,Fill another,Remplir un autre,もう一度記入する,하나 더 작성,Заполнить ещё,Rellenar otro,Noch eines ausfüllen,Preencher outro,Isi lagi,تعبئة نموذج آخر
 share.session_expired,分享会话已结束，请重新打开分享链接,分享會話已結束，請重新開啟分享連結,"Share session ended, open the share link again","Session de partage terminée, rouvrez le lien",共有セッションが終了しました。共有リンクを再度開いてください,공유 세션이 종료되었습니다. 공유 링크를 다시 여세요,"Сеанс завершён, откройте ссылку снова","Sesión finalizada, vuelva a abrir el enlace","Sitzung beendet, Link erneut öffnen","Sessão terminada, abra o link novamente","Sesi berakhir, buka tautan lagi",انتهت الجلسة، افتح رابط المشاركة مجددًا
-module.group.platform,平台,平台,Platform,Plateforme,プラットフォーム,플랫폼,Платформа,Plataforma,Plattform,Plataforma,Platform,المنصة
-module.group.business,业务,業務,Business,Métier,業務,업무,Бизнес,Negocio,Fachlich,Negócio,Bisnis,الأعمال
-module.group.ai,AI,AI,AI,IA,AI,AI,ИИ,IA,KI,IA,AI,الذكاء الاصطناعي
-module.group.dev_tools,开发工具,開發工具,Developer tools,Outils de développement,開発ツール,개발 도구,Инструменты разработки,Herramientas de desarrollo,Entwicklerwerkzeuge,Ferramentas de desenvolvimento,Alat pengembang,أدوات التطوير
-module.group.ops,运维,維運,Operations,Exploitation,運用,운영,Эксплуатация,Operaciones,Betrieb,Operações,Operasional,التشغيل
-module.group.data,数据源,資料來源,Data sources,Sources de données,データソース,데이터 소스,Источники данных,Fuentes de datos,Datenquellen,Fontes de dados,Sumber data,مصادر البيانات
-module.group.demo,演示,演示,Demo,Démo,デモ,데모,Демо,Demo,Demo,Demo,Demo,عرض توضيحي
-module.group.other,其他,其他,Other,Autres,その他,기타,Прочее,Otros,Sonstige,Outros,Lainnya,أخرى
 module.intro,已安装的模块按用途分组。关闭一个模块会隐藏它的菜单，重新打开即恢复。,已安裝的模組按用途分組。關閉一個模組會隱藏它的選單，重新開啟即恢復。,Installed modules by purpose. Switching a module off hides its menus; switching it on brings them back.,Modules installés par usage. Désactiver un module masque ses menus ; le réactiver les rétablit.,インストール済みモジュールを用途別に表示します。モジュールを無効にするとそのメニューが隠れ、有効にすると戻ります。,"설치된 모듈을 용도별로 표시합니다. 모듈을 끄면 메뉴가 숨겨지고, 켜면 다시 나타납니다.","Установленные модули по назначению. Отключение модуля скрывает его меню, включение возвращает их.",Módulos instalados por finalidad. Desactivar un módulo oculta sus menús; activarlo los devuelve.,"Installierte Module nach Zweck. Ein abgeschaltetes Modul verbirgt seine Menüs, ein eingeschaltetes zeigt sie wieder.",Módulos instalados por finalidade. Desativar um módulo oculta os seus menus; ativá-lo repõe-nos.,Modul terpasang menurut kegunaan. Mematikan modul menyembunyikan menunya; menyalakannya mengembalikan menu.,الوحدات المثبتة حسب الغرض. إيقاف وحدة يخفي قوائمها، وتشغيلها يعيدها.
 module.search,搜索模块,搜尋模組,Search modules,Rechercher des modules,モジュールを検索,모듈 검색,Поиск модулей,Buscar módulos,Module suchen,Pesquisar módulos,Cari modul,البحث في الوحدات
 module.docs,文档,文件,Docs,Documentation,ドキュメント,문서,Документация,Documentación,Dokumentation,Documentação,Dokumentasi,التوثيق
@@ -1698,3 +1754,334 @@ module.off,已关闭,已關閉,Off,Désactivé,無効,꺼짐,Выключен,De
 module.core,核心模块,核心模組,Core module,Module central,コアモジュール,핵심 모듈,Базовый модуль,Módulo central,Kernmodul,Módulo central,Modul inti,وحدة أساسية
 setting.menu-groups,菜单分组标题,選單分組標題,Menu section titles,Titres de sections du menu,メニューのセクション見出し,메뉴 섹션 제목,Заголовки разделов меню,Títulos de sección del menú,Menü-Abschnittstitel,Títulos de secção do menu,Judul bagian menu,عناوين أقسام القائمة
 global.copy_failed,无法写入剪贴板（非 HTTPS 页面或浏览器限制），请手动选中复制,無法寫入剪貼簿（非 HTTPS 頁面或瀏覽器限制），請手動選取複製,"Cannot write to the clipboard (page not served over HTTPS, or blocked by the browser); select and copy by hand",Impossible d'écrire dans le presse-papiers (page non HTTPS ou bloqué par le navigateur) ; sélectionnez et copiez manuellement,クリップボードに書き込めません（HTTPS でないページ、またはブラウザの制限）。手動で選択してコピーしてください,클립보드에 쓸 수 없습니다(HTTPS가 아닌 페이지이거나 브라우저 제한). 직접 선택해 복사하세요,Не удалось записать в буфер обмена (страница не по HTTPS или запрет браузера); выделите и скопируйте вручную,No se puede escribir en el portapapeles (página sin HTTPS o bloqueado por el navegador); seleccione y copie manualmente,Zwischenablage nicht beschreibbar (Seite nicht über HTTPS oder vom Browser blockiert); bitte markieren und von Hand kopieren,Não é possível escrever na área de transferência (página sem HTTPS ou bloqueada pelo navegador); selecione e copie manualmente,Tidak dapat menulis ke papan klip (halaman bukan HTTPS atau diblokir browser); pilih dan salin secara manual,تعذّر الكتابة إلى الحافظة (الصفحة ليست عبر HTTPS أو منعها المتصفح)؛ حدّد النص وانسخه يدويًا
+flow.commit_failed,审批已通过，但变更未能生效,審批已通過，但變更未能生效,Approved but the change was not applied,Approuvé mais la modification n'a pas été appliquée,承認されましたが、変更は反映されませんでした,승인되었지만 변경이 적용되지 않았습니다,Согласовано но изменение не применено,Aprobado pero el cambio no se aplicó,Genehmigt aber die Änderung wurde nicht übernommen,Aprovado mas a alteração não foi aplicada,Disetujui tetapi perubahan tidak diterapkan,تمت الموافقة لكن التغيير لم يُطبق
+flow.change.delete_hint,这是一条删除申请：审批通过后该记录将被删除,這是一筆刪除申請：審批通過後該記錄將被刪除,Deletion request: the record is deleted once approved,Demande de suppression : l'enregistrement est supprimé après approbation,削除申請：承認後にこのレコードは削除されます,삭제 요청: 승인 후 이 레코드가 삭제됩니다,Запрос на удаление: запись будет удалена после согласования,Solicitud de borrado: el registro se borra al aprobarse,Löschantrag: Der Datensatz wird nach Genehmigung gelöscht,Pedido de exclusão: o registo é excluído após aprovação,Permintaan penghapusan: data dihapus setelah disetujui,طلب حذف: يُحذف السجل بعد الموافقة
+flow.change.edit_hint,这是一条修改申请：审批通过后记录才会按表单内容修改,這是一筆修改申請：審批通過後記錄才會按表單內容修改,Edit request: the record takes these values once approved,Demande de modification : l'enregistrement prend ces valeurs après approbation,変更申請：承認後にレコードがこの内容に更新されます,수정 요청: 승인 후 레코드가 이 내용으로 수정됩니다,Запрос на изменение: запись примет эти значения после согласования,Solicitud de edición: el registro toma estos valores al aprobarse,Änderungsantrag: Der Datensatz übernimmt diese Werte nach Genehmigung,Pedido de edição: o registo assume estes valores após aprovação,Permintaan perubahan: data memakai nilai ini setelah disetujui,طلب تعديل: يأخذ السجل هذه القيم بعد الموافقة
+flow.change.view,查看变更,查看變更,View changes,Voir les modifications,変更を表示,변경 내용 보기,Показать изменения,Ver cambios,Änderungen anzeigen,Ver alterações,Lihat perubahan,عرض التغييرات
+search.group.tab,已打开,已開啟,Open tabs,Onglets ouverts,開いているタブ,열린 탭,Открытые вкладки,Pestañas abiertas,Offene Tabs,Separadores abertos,Tab terbuka,العلامات المفتوحة
+search.group.favorite,收藏,收藏,Favorites,Favoris,お気に入り,즐겨찾기,Избранное,Favoritos,Favoriten,Favoritos,Favorit,المفضلة
+search.group.menu,菜单,選單,Menus,Menus,メニュー,메뉴,Меню,Menús,Menüs,Menus,Menu,القوائم
+search.group.command,命令,命令,Commands,Commandes,コマンド,명령,Команды,Comandos,Befehle,Comandos,Perintah,الأوامر
+search.empty,没有匹配的结果,沒有符合的結果,No matches,Aucun résultat,一致する結果はありません,일치하는 결과 없음,Ничего не найдено,Sin resultados,Keine Treffer,Sem resultados,Tidak ada hasil,لا توجد نتائج
+search.group.history,搜索历史,搜尋歷史,Search history,Historique de recherche,検索履歴,검색 기록,История поиска,Historial de búsqueda,Suchverlauf,Histórico de pesquisa,Riwayat pencarian,سجل البحث
+search.foot.select,选择,選擇,Select,Choisir,選択,선택,Выбрать,Elegir,Wählen,Escolher,Pilih,اختيار
+search.foot.open,打开,開啟,Open,Ouvrir,開く,열기,Открыть,Abrir,Öffnen,Abrir,Buka,فتح
+search.foot.close,关闭,關閉,Close,Fermer,閉じる,닫기,Закрыть,Cerrar,Schließen,Fechar,Tutup,إغلاق
+search.foot.command,命令,命令,Commands,Commandes,コマンド,명령,Команды,Comandos,Befehle,Comandos,Perintah,الأوامر
+relogin.tip,登录已过期，请输入密码继续,登錄已過期，請輸入密碼繼續,"Your session has expired, enter your password to continue","Votre session a expiré, saisissez votre mot de passe pour continuer",セッションの有効期限が切れました。パスワードを入力して続行してください,세션이 만료되었습니다. 계속하려면 비밀번호를 입력하세요,"Сеанс истёк, введите пароль, чтобы продолжить","La sesión ha caducado, introduzca su contraseña para continuar","Die Sitzung ist abgelaufen, geben Sie Ihr Passwort ein, um fortzufahren","A sessão expirou, introduza a sua senha para continuar","Sesi telah berakhir, masukkan kata sandi untuk melanjutkan",انتهت صلاحية الجلسة، أدخل كلمة المرور للمتابعة
+account_switched.title,账号已切换,帳號已切換,Account switched,Compte changé,アカウントが切り替わりました,계정이 전환됨,Аккаунт сменён,Cuenta cambiada,Konto gewechselt,Conta alterada,Akun beralih,تم تبديل الحساب
+account_switched.tip,其他窗口已登录为 {account}，当前页面属于之前的账号，请刷新后继续,其他視窗已登錄為 {account}，當前頁面屬於之前的帳號，請重新整理後繼續,"Another window signed in as {account}. This page belongs to the previous account, reload to continue.","Une autre fenêtre s'est connectée en tant que {account}. Cette page appartient au compte précédent, rechargez pour continuer.",別のウィンドウで {account} としてログインしました。このページは以前のアカウントのものです。再読み込みして続行してください,다른 창에서 {account}(으)로 로그인했습니다. 이 페이지는 이전 계정의 것이므로 새로고침 후 계속하세요,"В другом окне выполнен вход как {account}. Эта страница принадлежит прежнему аккаунту, обновите её, чтобы продолжить.","Otra ventana inició sesión como {account}. Esta página pertenece a la cuenta anterior, recargue para continuar.","In einem anderen Fenster wurde als {account} angemeldet. Diese Seite gehört zum vorherigen Konto, laden Sie sie neu, um fortzufahren.","Outra janela iniciou sessão como {account}. Esta página pertence à conta anterior, recarregue para continuar.","Jendela lain masuk sebagai {account}. Halaman ini milik akun sebelumnya, muat ulang untuk melanjutkan.",سجّلت نافذة أخرى الدخول باسم {account}. هذه الصفحة تخص الحساب السابق، أعد التحميل للمتابعة
+login.consent_required,请先阅读并勾选同意,請先閱讀並勾選同意,Please read and accept first,Veuillez lire et accepter d'abord,先に内容を確認し同意してください,먼저 읽고 동의해 주세요,Сначала прочитайте и примите,Lea y acepte primero,Bitte zuerst lesen und zustimmen,Leia e aceite primeiro,Silakan baca dan setujui terlebih dahulu,يُرجى القراءة والموافقة أولًا
+login.consent_prefix,我已阅读并同意,我已閱讀並同意,I have read and agree to,J'ai lu et j'accepte,以下に同意します：,다음에 동의합니다:,Я прочитал(а) и принимаю,He leído y acepto,Ich habe gelesen und stimme zu:,Li e concordo com,Saya telah membaca dan menyetujui,قرأت وأوافق على
+login.consent_notice,登录即表示同意,登入即表示同意,By signing in you agree to,"En vous connectant, vous acceptez",ログインすると以下に同意したものとみなされます：,로그인하면 다음에 동의하는 것입니다:,"Входя, вы принимаете",Al iniciar sesión acepta,Mit der Anmeldung stimmen Sie zu:,"Ao entrar, você concorda com","Dengan masuk, Anda menyetujui",بتسجيل الدخول فإنك توافق على
+login.privacy_policy,隐私政策,隱私權政策,Privacy Policy,Politique de confidentialité,プライバシーポリシー,개인정보 처리방침,Политика конфиденциальности,Política de privacidad,Datenschutzerklärung,Política de privacidade,Kebijakan Privasi,سياسة الخصوصية
+login.terms,用户协议,使用者協議,Terms of Service,Conditions d'utilisation,利用規約,서비스 약관,Условия использования,Términos del servicio,Nutzungsbedingungen,Termos de serviço,Ketentuan Layanan,شروط الخدمة
+global.clear,清除,清除,Clear,Effacer,クリア,지우기,Очистить,Borrar,Löschen,Limpar,Hapus,مسح
+setting.color-assist,色弱辅助,色弱輔助,Color vision assist,Aide à la vision des couleurs,色覚補助,색각 보조,Помощь при цветовой слепоте,Ayuda de visión del color,Farbsehhilfe,Auxílio de visão das cores,Bantuan penglihatan warna,مساعدة رؤية الألوان
+setting.color-assist.off,关闭,關閉,Off,Désactivée,オフ,끔,Выкл.,Desactivada,Aus,Desligado,Mati,إيقاف
+setting.color-assist.protan,红色弱,紅色弱,Red-weak,Protan (rouge),赤色弱,적색약,Протаномалия,Protanomalía,Rotschwäche,Protanomalia,Lemah merah,ضعف الأحمر
+setting.color-assist.deutan,绿色弱,綠色弱,Green-weak,Deutan (vert),緑色弱,녹색약,Дейтераномалия,Deuteranomalía,Grünschwäche,Deuteranomalia,Lemah hijau,ضعف الأخضر
+setting.color-assist.tritan,蓝黄色弱,藍黃色弱,Blue-yellow,Tritan (bleu-jaune),青黄色弱,청황색약,Тританомалия,Tritanomalía,Blau-Gelb-Schwäche,Tritanomalia,Lemah biru-kuning,ضعف الأزرق والأصفر
+cube.screen.size,设计分辨率 (px),設計解析度 (px),Design resolution (px),Résolution de conception (px),デザイン解像度 (px),디자인 해상도 (px),Проектное разрешение (px),Resolución de diseño (px),Entwurfsauflösung (px),Resolução de design (px),Resolusi desain (px),دقة التصميم (px)
+cube.screen.fit,适配方式,適配方式,Fit,Ajustement,フィット方法,맞춤 방식,Подгонка,Ajuste,Anpassung,Ajuste,Penyesuaian,الملاءمة
+cube.screen.fit.contain,等比适应,等比適應,Fit screen,Adapter à l'écran,画面に合わせる,화면에 맞춤,По экрану,Ajustar a pantalla,An Bildschirm anpassen,Ajustar ao ecrã,Sesuaikan layar,ملاءمة الشاشة
+cube.screen.fit.width,宽度铺满,寬度鋪滿,Fit width,Adapter à la largeur,幅に合わせる,너비에 맞춤,По ширине,Ajustar al ancho,An Breite anpassen,Ajustar à largura,Sesuaikan lebar,ملاءمة العرض
+cube.screen.fit.stretch,拉伸铺满,拉伸鋪滿,Stretch,Étirer,引き伸ばし,늘이기,Растянуть,Estirar,Strecken,Esticar,Regangkan,تمديد
+cube.screen.panel,面板样式,面板樣式,Panel style,Style des panneaux,パネルスタイル,패널 스타일,Стиль панелей,Estilo de panel,Panelstil,Estilo do painel,Gaya panel,نمط اللوحة
+cube.screen.panel.none,无,無,None,Aucun,なし,없음,Нет,Ninguno,Keiner,Nenhum,Tidak ada,بدون
+cube.screen.panel.border,边框,邊框,Border,Bordure,枠線,테두리,Рамка,Borde,Rahmen,Borda,Bingkai,إطار
+cube.screen.panel.corner,角标,角標,Corners,Coins,コーナー,모서리,Уголки,Esquinas,Ecken,Cantos,Sudut,زوايا
+cube.screen.header,标题栏,標題欄,Title bar,Barre de titre,タイトルバー,제목 표시줄,Строка заголовка,Barra de título,Titelleiste,Barra de título,Bilah judul,شريط العنوان
+cube.screen.title,大屏标题，留空使用看板名称,大屏標題，留空使用看板名稱,"Screen title, blank uses the dashboard name","Titre de l'écran, vide = nom du tableau de bord",スクリーンタイトル（空欄はダッシュボード名）,"스크린 제목, 비우면 대시보드 이름 사용","Заголовок экрана, пусто — имя дашборда","Título de la pantalla, vacío usa el nombre del panel","Bildschirmtitel, leer = Dashboard-Name","Título do ecrã, vazio usa o nome do painel","Judul layar, kosong memakai nama dasbor",عنوان الشاشة، فارغ يستخدم اسم اللوحة
+cube.screen.layers,图层,圖層,Layers,Calques,レイヤー,레이어,Слои,Capas,Ebenen,Camadas,Lapisan,الطبقات
+cube.screen.layer.front,置于顶层,置於頂層,Bring to front,Mettre au premier plan,最前面へ,맨 앞으로,На передний план,Traer al frente,In den Vordergrund,Trazer para a frente,Bawa ke depan,إحضار إلى الأمام
+cube.screen.layer.back,置于底层,置於底層,Send to back,Mettre à l'arrière-plan,最背面へ,맨 뒤로,На задний план,Enviar al fondo,In den Hintergrund,Enviar para trás,Kirim ke belakang,إرسال إلى الخلف
+cube.screen.add_widget,添加组件,添加組件,Add Widget,Ajouter un widget,ウィジェット追加,위젯 추가,Добавить виджет,Agregar widget,Widget hinzufügen,Adicionar widget,Tambah widget,إضافة عنصر
+cube.widget.LABEL,文字,文字,Text,Texte,テキスト,텍스트,Текст,Texto,Text,Texto,Teks,نص
+cube.widget.IMAGE,图片,圖片,Image,Image,画像,이미지,Изображение,Imagen,Bild,Imagem,Gambar,صورة
+cube.widget.BORDER,边框,邊框,Border,Bordure,枠,테두리,Рамка,Borde,Rahmen,Borda,Bingkai,إطار
+cube.widget.DIVIDER,装饰线,裝飾線,Divider,Séparateur,区切り線,구분선,Разделитель,Divisor,Trennlinie,Divisor,Garis pemisah,فاصل
+cube.widget.CLOCK,时钟,時鐘,Clock,Horloge,時計,시계,Часы,Reloj,Uhr,Relógio,Jam,ساعة
+cube.widget.IFRAME,网页,網頁,Web page,Page web,Web ページ,웹 페이지,Веб-страница,Página web,Webseite,Página web,Halaman web,صفحة ويب
+cube.widget.VIDEO,视频,影片,Video,Vidéo,動画,동영상,Видео,Vídeo,Video,Vídeo,Video,فيديو
+cube.screen.props,属性,屬性,Properties,Propriétés,プロパティ,속성,Свойства,Propiedades,Eigenschaften,Propriedades,Properti,الخصائص
+cube.screen.props.empty,选中一个组件以编辑属性,選中一個組件以編輯屬性,Select an item to edit its properties,Sélectionnez un élément pour modifier ses propriétés,項目を選択してプロパティを編集,항목을 선택하여 속성을 편집하세요,"Выберите элемент, чтобы изменить его свойства",Seleccione un elemento para editar sus propiedades,"Element auswählen, um seine Eigenschaften zu bearbeiten",Selecione um item para editar as propriedades,Pilih item untuk mengedit propertinya,حدد عنصرًا لتعديل خصائصه
+cube.screen.props.position,位置与尺寸,位置與尺寸,Position & size,Position et taille,位置とサイズ,위치 및 크기,Положение и размер,Posición y tamaño,Position und Größe,Posição e tamanho,Posisi & ukuran,الموضع والحجم
+cube.screen.props.rotate,旋转,旋轉,Rotation,Rotation,回転,회전,Поворот,Rotación,Drehung,Rotação,Rotasi,الدوران
+cube.screen.props.opacity,不透明度,不透明度,Opacity,Opacité,不透明度,불투명도,Непрозрачность,Opacidad,Deckkraft,Opacidade,Opasitas,العتامة
+cube.screen.props.appearance,外观,外觀,Appearance,Apparence,外観,모양,Внешний вид,Apariencia,Darstellung,Aparência,Tampilan,المظهر
+cube.screen.props.content,内容,內容,Content,Contenu,コンテンツ,콘텐츠,Содержимое,Contenido,Inhalt,Conteúdo,Konten,المحتوى
+cube.screen.props.edit_data,数据与图表配置,數據與圖表配置,Data & chart settings,Données et graphique,データとグラフの設定,데이터 및 차트 설정,Данные и диаграмма,Datos y gráfico,Daten und Diagramm,Dados e gráfico,Data & grafik,البيانات والمخطط
+cube.screen.panel.inherit,跟随大屏,跟隨大屏,Same as screen,Comme l'écran,スクリーンに従う,스크린 설정 따름,Как у экрана,Igual que la pantalla,Wie Bildschirm,Igual ao ecrã,Ikuti layar,مثل الشاشة
+cube.widget.text,文本,文本,Text,Texte,テキスト,텍스트,Текст,Texto,Text,Texto,Teks,النص
+cube.widget.align,对齐,對齊,Align,Alignement,配置,정렬,Выравнивание,Alineación,Ausrichtung,Alinhamento,Perataan,المحاذاة
+cube.widget.bold,加粗,加粗,Bold,Gras,太字,굵게,Жирный,Negrita,Fett,Negrito,Tebal,غامق
+cube.widget.letter_spacing,字间距,字間距,Letter spacing,Espacement des lettres,文字間隔,자간,Межбуквенный интервал,Espaciado,Zeichenabstand,Espaçamento,Jarak huruf,تباعد الأحرف
+cube.widget.src,地址 (URL),地址 (URL),Address (URL),Adresse (URL),アドレス (URL),주소 (URL),Адрес (URL),Dirección (URL),Adresse (URL),Endereço (URL),Alamat (URL),العنوان (URL)
+cube.widget.fit,填充方式,填充方式,Fit,Ajustement,フィット,맞춤,Заполнение,Ajuste,Anpassung,Ajuste,Penyesuaian,الملاءمة
+cube.widget.fit.contain,完整显示,完整顯示,Contain,Contenir,全体表示,전체 표시,Вписать,Contener,Einpassen,Conter,Muat,احتواء
+cube.widget.fit.cover,裁剪铺满,裁剪鋪滿,Cover,Couvrir,切り抜き,채우기,Обрезать,Cubrir,Abdecken,Cobrir,Tutupi,تغطية
+cube.widget.fit.fill,拉伸,拉伸,Stretch,Étirer,引き伸ばし,늘이기,Растянуть,Estirar,Strecken,Esticar,Regangkan,تمديد
+cube.widget.style,样式,樣式,Style,Style,スタイル,스타일,Стиль,Estilo,Stil,Estilo,Gaya,النمط
+cube.widget.style.glow,发光,發光,Glow,Lueur,グロー,글로우,Свечение,Resplandor,Leuchten,Brilho,Bercahaya,توهج
+cube.widget.color,颜色,顏色,Color,Couleur,色,색상,Цвет,Color,Farbe,Cor,Warna,اللون
+cube.widget.vertical,竖向,豎向,Vertical,Vertical,縦方向,세로,Вертикально,Vertical,Vertikal,Vertical,Vertikal,عمودي
+cube.widget.format,时间格式,時間格式,Time format,Format de l'heure,時刻形式,시간 형식,Формат времени,Formato de hora,Zeitformat,Formato de hora,Format waktu,تنسيق الوقت
+cube.widget.loop,循环播放,循環播放,Loop,Boucle,ループ,반복,Повтор,Bucle,Schleife,Repetir,Ulangi,تكرار
+cube.widget.muted,静音,靜音,Muted,Muet,ミュート,음소거,Без звука,Silenciado,Stumm,Sem som,Bisu,كتم الصوت
+cube.screen.zoom.fit,适应画布,適應畫布,Fit to view,Ajuster à la vue,全体表示,화면에 맞추기,По размеру окна,Ajustar a la vista,An Ansicht anpassen,Ajustar à vista,Sesuaikan tampilan,ملاءمة العرض
+cube.screen.redo,重做,重做,Redo,Rétablir,やり直す,다시 실행,Повторить,Rehacer,Wiederholen,Refazer,Ulangi,إعادة
+cube.dashboard.saved,已保存,已儲存,Saved,Enregistré,保存しました,저장됨,Сохранено,Guardado,Gespeichert,Guardado,Tersimpan,تم الحفظ
+cube.dashboard.unsaved.title,离开设计器？,離開設計器？,Leave the designer?,Quitter l'éditeur ?,デザイナーを離れますか？,디자이너를 떠나시겠습니까?,Покинуть редактор?,¿Salir del diseñador?,Designer verlassen?,Sair do editor?,Tinggalkan desainer?,مغادرة المصمم؟
+cube.dashboard.unsaved.content,还有未保存的修改，离开后将会丢失。,還有未儲存的修改，離開後將會遺失。,There are unsaved changes; they will be lost.,Des modifications ne sont pas enregistrées ; elles seront perdues.,保存されていない変更があり、離れると失われます。,저장되지 않은 변경 사항이 있으며 떠나면 사라집니다.,Есть несохранённые изменения; они будут потеряны.,Hay cambios sin guardar; se perderán.,Es gibt ungespeicherte Änderungen; sie gehen verloren.,Há alterações não guardadas; serão perdidas.,Ada perubahan yang belum disimpan; perubahan akan hilang.,هناك تغييرات غير محفوظة وستُفقد.
+cube.dashboard.unsaved.leave,放弃修改并离开,放棄修改並離開,Discard and leave,Abandonner et quitter,破棄して離れる,버리고 떠나기,Отменить и выйти,Descartar y salir,Verwerfen und verlassen,Descartar e sair,Buang dan keluar,تجاهل والمغادرة
+cube.screen.layer.unlock,解锁,解鎖,Unlock,Déverrouiller,ロック解除,잠금 해제,Разблокировать,Desbloquear,Entsperren,Desbloquear,Buka kunci,إلغاء القفل
+cube.screen.guides.clear,清除参考线,清除參考線,Clear guides,Effacer les repères,ガイドを消去,안내선 지우기,Очистить направляющие,Borrar guías,Hilfslinien löschen,Limpar guias,Hapus garis bantu,مسح الأدلة
+cube.screen.shortcut.title,快捷键,快捷鍵,Keyboard shortcuts,Raccourcis clavier,キーボードショートカット,단축키,Сочетания клавиш,Atajos de teclado,Tastenkürzel,Atalhos de teclado,Pintasan keyboard,اختصارات لوحة المفاتيح
+cube.screen.shortcut.tip,右键报表或空白画布可打开菜单；从标尺拖出参考线，拖回标尺即可删除。,右鍵報表或空白畫布可開啟選單；從尺規拖出參考線，拖回尺規即可刪除。,Right-click a report or the empty canvas for a menu. Drag a guide out of a ruler; drag it back to remove it.,Clic droit sur un rapport ou le canevas vide pour un menu. Tirez un repère d'une règle ; ramenez-le pour le supprimer.,レポートか空のキャンバスを右クリックでメニュー。ルーラーからガイドを引き出し、戻すと削除します。,보고서나 빈 캔버스를 오른쪽 클릭하면 메뉴가 열립니다. 눈금자에서 안내선을 끌어내고 다시 끌어다 놓으면 삭제됩니다.,Правый щелчок по отчёту или пустому холсту открывает меню. Вытяните направляющую из линейки; верните её туда чтобы удалить.,Clic derecho en un informe o el lienzo vacío para un menú. Arrastre una guía desde una regla; devuélvala para quitarla.,Rechtsklick auf einen Bericht oder die leere Fläche öffnet ein Menü. Ziehen Sie eine Hilfslinie aus einem Lineal; zurückziehen entfernt sie.,Clique direito num relatório ou na tela vazia para um menu. Arraste uma guia de uma régua; devolva-a para a remover.,Klik kanan laporan atau kanvas kosong untuk menu. Tarik garis bantu dari penggaris; kembalikan untuk menghapusnya.,انقر بزر الفأرة الأيمن على تقرير أو على اللوحة الفارغة لفتح قائمة. اسحب دليلاً من المسطرة وأعده إليها لحذفه.
+cube.screen.shortcut.group.edit,编辑,編輯,Edit,Édition,編集,편집,Правка,Edición,Bearbeiten,Edição,Edit,تحرير
+cube.screen.shortcut.group.select,选择与排列,選擇與排列,Select & arrange,Sélection et disposition,選択と配置,선택 및 배치,Выбор и расстановка,Selección y disposición,Auswählen & anordnen,Seleção e disposição,Pilih & atur,التحديد والترتيب
+cube.screen.shortcut.group.view,视图,視圖,View,Affichage,表示,보기,Вид,Vista,Ansicht,Vista,Tampilan,العرض
+cube.screen.shortcut.save,保存（不退出编辑）,儲存（不退出編輯）,Save (keep editing),Enregistrer (sans quitter),保存（編集を続ける）,저장 (편집 계속),Сохранить (не выходя),Guardar (seguir editando),Speichern (weiter bearbeiten),Guardar (continuar),Simpan (tetap mengedit),حفظ (متابعة التحرير)
+cube.screen.shortcut.undo,撤销,復原,Undo,Annuler,元に戻す,실행 취소,Отменить,Deshacer,Rückgängig,Desfazer,Urungkan,تراجع
+cube.screen.shortcut.redo,重做,重做,Redo,Rétablir,やり直す,다시 실행,Повторить,Rehacer,Wiederholen,Refazer,Ulangi,إعادة
+cube.screen.shortcut.copy,复制,複製,Copy,Copier,コピー,복사,Копировать,Copiar,Kopieren,Copiar,Salin,نسخ
+cube.screen.shortcut.paste,粘贴,貼上,Paste,Coller,貼り付け,붙여넣기,Вставить,Pegar,Einfügen,Colar,Tempel,لصق
+cube.screen.shortcut.duplicate,创建副本,建立副本,Duplicate,Dupliquer,複製を作成,복제,Дублировать,Duplicar,Duplizieren,Duplicar,Duplikat,تكرار
+cube.screen.shortcut.delete,删除,刪除,Delete,Supprimer,削除,삭제,Удалить,Eliminar,Löschen,Eliminar,Hapus,حذف
+cube.screen.shortcut.select_all,全选,全選,Select all,Tout sélectionner,すべて選択,모두 선택,Выбрать всё,Seleccionar todo,Alles auswählen,Selecionar tudo,Pilih semua,تحديد الكل
+cube.screen.shortcut.toggle_select,加选 / 减选,加選 / 減選,Add to / remove from selection,Ajouter / retirer de la sélection,選択に追加 / 解除,선택 추가 / 해제,Добавить / убрать из выделения,Añadir / quitar de la selección,Zur Auswahl hinzufügen / entfernen,Adicionar / remover da seleção,Tambah / kurangi pilihan,إضافة إلى التحديد / إزالة منه
+cube.screen.shortcut.pick_member,单独选中组内成员,單獨選中組內成員,Pick one member of a group,Choisir un membre d'un groupe,グループ内の1つを選択,그룹 구성원 하나 선택,Выбрать один элемент группы,Elegir un miembro del grupo,Ein Gruppenmitglied wählen,Escolher um membro do grupo,Pilih satu anggota grup,اختيار عنصر واحد من المجموعة
+cube.screen.shortcut.group,组合,組合,Group,Grouper,グループ化,그룹화,Сгруппировать,Agrupar,Gruppieren,Agrupar,Kelompokkan,تجميع
+cube.screen.shortcut.ungroup,取消组合,取消組合,Ungroup,Dissocier,グループ解除,그룹 해제,Разгруппировать,Desagrupar,Gruppierung aufheben,Desagrupar,Pisahkan grup,فك التجميع
+cube.screen.shortcut.nudge,微移 1 像素,微移 1 像素,Nudge 1 px,Décaler de 1 px,1 px 移動,1px 이동,Сдвинуть на 1 px,Mover 1 px,1 px verschieben,Mover 1 px,Geser 1 px,تحريك 1 بكسل
+cube.screen.shortcut.nudge_far,移动 10 像素,移動 10 像素,Nudge 10 px,Décaler de 10 px,10 px 移動,10px 이동,Сдвинуть на 10 px,Mover 10 px,10 px verschieben,Mover 10 px,Geser 10 px,تحريك 10 بكسل
+cube.screen.shortcut.zoom,缩放画布,縮放畫布,Zoom the canvas,Zoomer le canevas,キャンバスを拡大縮小,캔버스 확대/축소,Масштабировать холст,Zoom del lienzo,Fläche zoomen,Ampliar a tela,Perbesar kanvas,تكبير اللوحة
+cube.screen.shortcut.pan,平移画布,平移畫布,Pan the canvas,Déplacer le canevas,キャンバスを移動,캔버스 이동,Прокрутить холст,Desplazar el lienzo,Fläche verschieben,Deslocar a tela,Geser kanvas,تحريك اللوحة
+cube.screen.shortcut.pan_drag,拖动画布,拖動畫布,Drag the canvas,Faire glisser le canevas,キャンバスをドラッグ,캔버스 끌기,Перетащить холст,Arrastrar el lienzo,Fläche ziehen,Arrastar a tela,Seret kanvas,سحب اللوحة
+cube.screen.shortcut.rulers,显示 / 隐藏标尺,顯示 / 隱藏尺規,Show / hide rulers,Afficher / masquer les règles,ルーラーの表示 / 非表示,눈금자 표시 / 숨기기,Показать / скрыть линейки,Mostrar / ocultar reglas,Lineale ein- / ausblenden,Mostrar / ocultar réguas,Tampilkan / sembunyikan penggaris,إظهار / إخفاء المساطر
+cube.screen.shortcut.help,查看快捷键,檢視快捷鍵,Show shortcuts,Afficher les raccourcis,ショートカットを表示,단축키 보기,Показать сочетания,Ver atajos,Tastenkürzel anzeigen,Ver atalhos,Lihat pintasan,عرض الاختصارات
+cube.screen.filter.hide,隐藏筛选器,隱藏篩選器,Hide filters,Masquer les filtres,フィルターを隠す,필터 숨기기,Скрыть фильтры,Ocultar filtros,Filter ausblenden,Ocultar filtros,Sembunyikan filter,إخفاء عوامل التصفية
+cube.screen.filter.show,显示筛选器,顯示篩選器,Show filters,Afficher les filtres,フィルターを表示,필터 표시,Показать фильтры,Mostrar filtros,Filter einblenden,Mostrar filtros,Tampilkan filter,إظهار عوامل التصفية
+cube.screen.align.left,左对齐,左對齊,Align left,Aligner à gauche,左揃え,왼쪽 정렬,По левому краю,Alinear a la izquierda,Links ausrichten,Alinhar à esquerda,Rata kiri,محاذاة لليسار
+cube.screen.align.center,水平居中,水平置中,Align horizontal centers,Centrer horizontalement,左右中央揃え,가로 가운데 정렬,По центру по горизонтали,Centrar horizontalmente,Horizontal zentrieren,Centrar horizontalmente,Rata tengah horizontal,توسيط أفقي
+cube.screen.align.right,右对齐,右對齊,Align right,Aligner à droite,右揃え,오른쪽 정렬,По правому краю,Alinear a la derecha,Rechts ausrichten,Alinhar à direita,Rata kanan,محاذاة لليمين
+cube.screen.align.top,顶对齐,頂端對齊,Align top,Aligner en haut,上揃え,위쪽 정렬,По верхнему краю,Alinear arriba,Oben ausrichten,Alinhar ao topo,Rata atas,محاذاة للأعلى
+cube.screen.align.middle,垂直居中,垂直置中,Align vertical centers,Centrer verticalement,上下中央揃え,세로 가운데 정렬,По центру по вертикали,Centrar verticalmente,Vertikal zentrieren,Centrar verticalmente,Rata tengah vertikal,توسيط عمودي
+cube.screen.align.bottom,底对齐,底端對齊,Align bottom,Aligner en bas,下揃え,아래쪽 정렬,По нижнему краю,Alinear abajo,Unten ausrichten,Alinhar em baixo,Rata bawah,محاذاة للأسفل
+cube.screen.distribute.horizontal,水平等距分布,水平等距分佈,Distribute horizontally,Répartir horizontalement,左右に等間隔,가로 간격 균등,Распределить по горизонтали,Distribuir horizontalmente,Horizontal verteilen,Distribuir horizontalmente,Sebar horizontal,توزيع أفقي
+cube.screen.distribute.vertical,垂直等距分布,垂直等距分佈,Distribute vertically,Répartir verticalement,上下に等間隔,세로 간격 균등,Распределить по вертикали,Distribuir verticalmente,Vertikal verteilen,Distribuir verticalmente,Sebar vertikal,توزيع عمودي
+cube.format.title,数值格式,數值格式,Number format,Format des nombres,数値形式,숫자 형식,Формат числа,Formato numérico,Zahlenformat,Formato numérico,Format angka,تنسيق الأرقام
+cube.format.thousands,千分位,千分位,Thousands separator,Séparateur de milliers,桁区切り,천 단위 구분,Разделитель тысяч,Separador de miles,Tausendertrennung,Separador de milhares,Pemisah ribuan,فاصل الآلاف
+cube.format.unit,单位,單位,Unit,Unité,単位,단위,Единица,Unidad,Einheit,Unidade,Satuan,الوحدة
+cube.format.decimals,小数位,小數位,Decimals,Décimales,小数桁,소수 자릿수,Знаков после запятой,Decimales,Dezimalstellen,Casas decimais,Desimal,المنازل العشرية
+cube.format.prefix,前缀,前綴,Prefix,Préfixe,接頭辞,접두사,Префикс,Prefijo,Präfix,Prefixo,Awalan,بادئة
+cube.format.suffix,后缀,後綴,Suffix,Suffixe,接尾辞,접미사,Суффикс,Sufijo,Suffix,Sufixo,Akhiran,لاحقة
+cube.screen.group,成组,成組,Group,Grouper,グループ化,그룹,Сгруппировать,Agrupar,Gruppieren,Agrupar,Kelompokkan,تجميع
+cube.screen.ungroup,解组,解組,Ungroup,Dissocier,グループ解除,그룹 해제,Разгруппировать,Desagrupar,Gruppierung aufheben,Desagrupar,Pisahkan,فك التجميع
+cube.screen.layer.lock,锁定,鎖定,Lock,Verrouiller,ロック,잠금,Заблокировать,Bloquear,Sperren,Bloquear,Kunci,قفل
+cube.screen.layer.hide,隐藏,隱藏,Hide,Masquer,非表示,숨기기,Скрыть,Ocultar,Ausblenden,Ocultar,Sembunyikan,إخفاء
+cube.screen.panel.bracket,四角,四角,Brackets,Crochets,四隅ブラケット,네 모서리,Скобки,Corchetes,Klammern,Colchetes,Braket,أقواس
+cube.screen.panel.glow,发光,發光,Glow,Lueur,グロー,글로우,Свечение,Resplandor,Leuchten,Brilho,Bercahaya,توهج
+cube.screen.panel.chamfer,切角,切角,Chamfer,Chanfrein,面取り,모따기,Срезанные углы,Chaflán,Fase,Chanfro,Sudut potong,شطب
+cube.screen.panel.headline,标题带,標題帶,Headline,Bandeau,見出し帯,헤드라인,Заголовок,Titular,Titelband,Faixa de título,Pita judul,شريط العنوان
+cube.screen.panel.grid,网格,網格,Grid,Grille,グリッド,격자,Сетка,Cuadrícula,Raster,Grelha,Kisi,شبكة
+cube.screen.panel.aurora,极光,極光,Aurora,Aurore,オーロラ,오로라,Северное сияние,Aurora,Polarlicht,Aurora,Aurora,الشفق
+cube.screen.panel.scan,全息扫描,全息掃描,Hologram,Hologramme,ホログラム,홀로그램,Голограмма,Holograma,Hologramm,Holograma,Hologram,صورة مجسمة
+cube.screen.panel.flow,流光,流光,Flowing light,Lumière filante,流れる光,흐르는 빛,Бегущий свет,Luz fluida,Lauflicht,Luz corrida,Cahaya mengalir,ضوء متدفق
+cube.screen.panel.raised,悬浮卡片,懸浮卡片,Raised card,Carte surélevée,浮き上がりカード,떠 있는 카드,Приподнятая карточка,Tarjeta elevada,Erhabene Karte,Cartão elevado,Kartu terangkat,بطاقة مرتفعة
+cube.screen.panel.glass,毛玻璃,毛玻璃,Glass,Verre,ガラス,글래스,Стекло,Cristal,Glas,Vidro,Kaca,زجاج
+cube.screen.tab.basic,基础,基礎,Basics,Général,基本,기본,Основное,Básico,Allgemein,Básico,Dasar,أساسي
+cube.screen.header_style,版式,版式,Layout,Disposition,レイアウト,레이아웃,Макет,Disposición,Layout,Disposição,Tata letak,التخطيط
+cube.screen.header_style.left,靠左,靠左,Left,À gauche,左寄せ,왼쪽,Слева,Izquierda,Links,Esquerda,Kiri,يسار
+cube.screen.header_style.center,居中,置中,Centered,Centré,中央,가운데,По центру,Centrado,Zentriert,Centrado,Tengah,وسط
+cube.screen.header_style.plate,标题牌,標題牌,Plate,Plaque,プレート,플레이트,Плашка,Placa,Schild,Placa,Pelat,لوحة
+cube.screen.header_style.lines,两侧线条,兩側線條,Side lines,Lignes latérales,サイドライン,양쪽 선,Боковые линии,Líneas laterales,Seitenlinien,Linhas laterais,Garis samping,خطوط جانبية
+cube.screen.title_size,标题字号,標題字號,Title size,Taille du titre,タイトルサイズ,제목 크기,Размер заголовка,Tamaño del título,Titelgröße,Tamanho do título,Ukuran judul,حجم العنوان
+cube.screen.title_color,标题颜色,標題顏色,Title color,Couleur du titre,タイトルの色,제목 색,Цвет заголовка,Color del título,Titelfarbe,Cor do título,Warna judul,لون العنوان
+cube.screen.logo,Logo 图片,Logo 圖片,Logo image,Image du logo,ロゴ画像,로고 이미지,Логотип,Imagen del logo,Logo-Bild,Imagem do logótipo,Gambar logo,صورة الشعار
+cube.screen.accent,主题色,主題色,Accent color,Couleur d'accent,アクセントカラー,강조 색,Акцентный цвет,Color de acento,Akzentfarbe,Cor de destaque,Warna aksen,لون التمييز
+cube.screen.palette,图表色板,圖表色板,Chart palette,Palette des graphiques,グラフのパレット,차트 팔레트,Палитра диаграмм,Paleta de gráficos,Diagrammpalette,Paleta dos gráficos,Palet grafik,لوحة ألوان المخططات
+cube.screen.palette.tech,科技,科技,Tech,Tech,テック,테크,Техно,Tecnología,Tech,Tecnologia,Teknologi,تقني
+cube.screen.palette.neon,霓虹,霓虹,Neon,Néon,ネオン,네온,Неон,Neón,Neon,Néon,Neon,نيون
+cube.screen.palette.ocean,海洋,海洋,Ocean,Océan,オーシャン,오션,Океан,Océano,Ozean,Oceano,Samudra,محيط
+cube.screen.palette.warm,暖色,暖色,Warm,Chaud,ウォーム,웜,Тёплая,Cálida,Warm,Quente,Hangat,دافئ
+cube.screen.palette.accent,主题色渐变,主題色漸變,Accent tints,Nuances de l'accent,アクセントの濃淡,강조 색 농담,Оттенки акцента,Tonos del acento,Akzenttöne,Tons do destaque,Gradasi aksen,تدرجات التمييز
+cube.screen.panel_title_size,面板标题字号,面板標題字號,Panel title size,Taille des titres de panneau,パネルタイトルサイズ,패널 제목 크기,Размер заголовков панелей,Tamaño de título de panel,Paneltitelgröße,Tamanho do título do painel,Ukuran judul panel,حجم عنوان اللوحة
+cube.screen.panel_title_color,面板标题颜色,面板標題顏色,Panel title color,Couleur des titres de panneau,パネルタイトルの色,패널 제목 색,Цвет заголовков панелей,Color de título de panel,Paneltitelfarbe,Cor do título do painel,Warna judul panel,لون عنوان اللوحة
+cube.screen.number_font,数字字体,數字字體,Number font,Police des chiffres,数字フォント,숫자 글꼴,Шрифт чисел,Fuente de números,Zahlenschrift,Fonte dos números,Font angka,خط الأرقام
+cube.screen.number_font.mono,等宽,等寬,Monospace,Chasse fixe,等幅,고정폭,Моноширинный,Monoespaciada,Festbreite,Monoespaçada,Monospasi,ثابت العرض
+cube.screen.number_font.condensed,窄体,窄體,Condensed,Condensée,コンデンス,좁은 글꼴,Узкий,Condensada,Schmal,Condensada,Rapat,مضغوط
+cube.screen.number_font.sans,默认,預設,Default,Par défaut,デフォルト,기본,По умолчанию,Predeterminada,Standard,Predefinida,Bawaan,افتراضي
+cube.screen.chart_font_size,图表字号,圖表字號,Chart font size,Taille de police des graphiques,グラフの文字サイズ,차트 글꼴 크기,Размер шрифта диаграмм,Tamaño de fuente de gráficos,Diagrammschriftgröße,Tamanho da fonte dos gráficos,Ukuran font grafik,حجم خط المخططات
+flow.simulate.title,流程仿真,流程模擬,Simulate,Simuler,シミュレーション,시뮬레이션,Симуляция,Simular,Simulieren,Simular,Simulasi,محاكاة
+flow.simulate.run,运行,執行,Run,Exécuter,実行,실행,Запустить,Ejecutar,Ausführen,Executar,Jalankan,تشغيل
+flow.simulate.hint,空跑一遍：不写入数据、不发通知；默认每位处理人都同意,空跑一遍：不寫入資料、不發通知；預設每位處理人都同意,A dry run: nothing is written and nobody is notified. Everyone is taken to agree,Essai à blanc : rien n'est écrit et personne n'est notifié. Chacun est supposé accepter,空実行です。データは書き込まれず通知も送られません。全員が同意したものとして進みます,모의 실행입니다. 데이터가 기록되지 않고 알림도 가지 않습니다. 모두 동의한 것으로 간주합니다,Пробный запуск: ничего не записывается и никто не уведомляется. Все считаются согласными,Ejecución de prueba: no se escribe nada ni se notifica a nadie. Se supone que todos aprueban,Probelauf: Es wird nichts geschrieben und niemand benachrichtigt. Alle gelten als zustimmend,Execução de teste: nada é gravado e ninguém é notificado. Presume-se que todos aprovam,Uji coba: tidak ada yang ditulis dan tidak ada yang diberi tahu. Semua dianggap setuju,تشغيل تجريبي: لا يُكتب شيء ولا يُخطر أحد. يُفترض أن الجميع يوافق
+flow.simulate.initiator_self,留空则以当前用户发起,留空則以目前使用者發起,Yourself when left empty,Vous-même si laissé vide,空欄の場合は自分,비워 두면 본인,Вы сами (если не указано),Usted mismo si se deja vacío,Sie selbst (wenn leer),Você mesmo se ficar vazio,Anda sendiri jika dikosongkan,أنت إذا تُرك فارغًا
+flow.simulate.status.FINISH,可以走到结束,可以走到結束,Reaches the end,Atteint la fin,終了まで到達します,끝까지 도달합니다,Доходит до конца,Llega al final,Erreicht das Ende,Chega ao fim,Sampai ke akhir,يصل إلى النهاية
+flow.simulate.status.TERMINATED,会在某个节点异常终止,會在某個節點異常終止,Terminates at a failing node,Se termine sur un nœud en échec,ノードの失敗で中断されます,노드 오류로 종료됩니다,Прерывается на сбойном узле,Termina en un nodo con fallo,Bricht an einem fehlerhaften Knoten ab,Termina num nó com falha,Berhenti di node yang gagal,ينتهي عند عقدة فاشلة
+flow.simulate.status.PENDING,会卡住，一直处于审批中,會卡住，一直處於審批中,Stops and stays pending,S'arrête et reste en attente,止まったまま審査中になります,멈춘 채 대기 상태로 남습니다,Останавливается и остаётся на рассмотрении,Se detiene y queda pendiente,Bleibt stehen und ausstehend,Para e fica pendente,Berhenti dan tetap menunggu,يتوقف ويبقى قيد الانتظار
+flow.gateway.else_hint,其他分支都不满足时进入,其他分支都不滿足時進入,Taken when no other branch matches,Pris quand aucune autre branche ne correspond,他の分岐に当てはまらない場合,다른 분기에 해당하지 않을 때,Когда не подошла ни одна другая ветка,Cuando ninguna otra rama coincide,Wenn kein anderer Zweig zutrifft,Quando nenhum outro ramo corresponde,Jika tidak ada cabang lain yang cocok,عند عدم تطابق أي فرع آخر
+flow.gateway.hint.GATEWAY_EXCLUSION,按顺序判断条件，只进入第一个满足的分支,按順序判斷條件，只進入第一個滿足的分支,Conditions are checked in order; only the first branch that matches is taken,Les conditions sont vérifiées dans l'ordre ; seule la première branche correspondante est prise,条件を順に判定し、最初に一致した分岐だけに進みます,조건을 순서대로 판단해 처음 일치한 분기로만 진행합니다,Условия проверяются по порядку; выбирается только первая подходящая ветка,Las condiciones se comprueban en orden; solo se toma la primera rama que coincide,Bedingungen werden der Reihe nach geprüft; nur der erste zutreffende Zweig wird genommen,As condições são verificadas por ordem; só o primeiro ramo correspondente é seguido,Kondisi diperiksa berurutan; hanya cabang pertama yang cocok yang diambil,تُفحص الشروط بالترتيب؛ يُؤخذ أول فرع مطابق فقط
+flow.gateway.hint.GATEWAY_INCLUSIVE,所有满足条件的分支同时进入，全部完成后再继续,所有滿足條件的分支同時進入，全部完成後再繼續,Every branch that matches is taken at once; the flow goes on when all of them finish,Toutes les branches correspondantes sont prises en même temps ; le flux continue quand elles sont terminées,一致した分岐すべてに同時に進み、すべて完了後に続行します,일치하는 모든 분기로 동시에 진행하고 모두 끝나면 계속합니다,Все подходящие ветки выполняются одновременно; процесс продолжается после их завершения,Se toman a la vez todas las ramas que coinciden; el flujo sigue cuando terminan,Alle zutreffenden Zweige laufen gleichzeitig; danach geht der Ablauf weiter,Todos os ramos correspondentes são seguidos em simultâneo; o fluxo continua quando terminam,Semua cabang yang cocok dijalankan bersamaan; alur berlanjut setelah semuanya selesai,تُؤخذ كل الفروع المطابقة معًا؛ يستمر التدفق عند اكتمالها
+flow.gateway.hint.GATEWAY_PARALLEL,所有路径同时进入，全部完成后再继续,所有路徑同時進入，全部完成後再繼續,Every path is taken at once; the flow goes on when all of them finish,Tous les chemins sont pris en même temps ; le flux continue quand ils sont terminés,すべての経路に同時に進み、すべて完了後に続行します,모든 경로로 동시에 진행하고 모두 끝나면 계속합니다,Все пути выполняются одновременно; процесс продолжается после их завершения,Se toman todos los caminos a la vez; el flujo sigue cuando terminan,Alle Pfade laufen gleichzeitig; danach geht der Ablauf weiter,Todos os caminhos são seguidos em simultâneo; o fluxo continua quando terminam,Semua jalur dijalankan bersamaan; alur berlanjut setelah semuanya selesai,تُؤخذ كل المسارات معًا؛ يستمر التدفق عند اكتمالها
+table.unsaved,{} 行未保存,{} 行未儲存,{} unsaved rows,{} lignes non enregistrées,未保存 {} 行,저장되지 않은 행 {}개,Не сохранено строк: {},{} filas sin guardar,{} Zeilen nicht gespeichert,{} linhas não guardadas,{} baris belum disimpan,{} صفوف غير محفوظة
+table.save_all,全部保存,全部儲存,Save all,Tout enregistrer,すべて保存,모두 저장,Сохранить все,Guardar todo,Alle speichern,Guardar tudo,Simpan semua,حفظ الكل
+table.reset_all,全部重置,全部重置,Reset all,Tout réinitialiser,すべてリセット,모두 초기화,Сбросить все,Restablecer todo,Alle zurücksetzen,Redefinir tudo,Reset semua,إعادة تعيين الكل
+table.selected,已选 {} 条,已選 {} 條,{} selected,{} sélectionnés,{} 件選択中,{}개 선택됨,Выбрано: {},{} seleccionados,{} ausgewählt,{} selecionados,{} dipilih,تم تحديد {}
+table.unselect,取消选择,取消選擇,Clear,Désélectionner,選択解除,선택 해제,Снять выбор,Deseleccionar,Auswahl aufheben,Desmarcar,Batal pilih,إلغاء التحديد
+form_view.unsaved,有未保存的修改,有未儲存的修改,Unsaved changes,Modifications non enregistrées,未保存の変更あり,저장되지 않은 변경 사항,Есть несохранённые изменения,Cambios sin guardar,Ungespeicherte Änderungen,Alterações não guardadas,Perubahan belum disimpan,تغييرات غير محفوظة
+form_view.missing,{} 项必填未填,{} 項必填未填,{} required fields empty,{} champs obligatoires vides,必須項目が {} 件未入力,필수 항목 {}개 미입력,Не заполнено обязательных полей: {},{} campos obligatorios vacíos,{} Pflichtfelder leer,{} campos obrigatórios vazios,{} kolom wajib kosong,{} حقول مطلوبة فارغة
+exception.403,抱歉，你无权访问该页面,抱歉，你無權訪問該頁面,"Sorry, you don't have access to this page","Désolé, vous n'avez pas accès à cette page",申し訳ありませんが、このページへのアクセス権がありません,죄송합니다. 이 페이지에 접근할 권한이 없습니다,"Извините, у вас нет доступа к этой странице","Lo sentimos, no tiene acceso a esta página",Sie haben leider keinen Zugriff auf diese Seite,"Desculpe, não tem acesso a esta página","Maaf, Anda tidak memiliki akses ke halaman ini",عذراً، ليس لديك صلاحية الوصول إلى هذه الصفحة
+exception.404,抱歉，你访问的页面不存在,抱歉，你訪問的頁面不存在,"Sorry, the page you visited does not exist","Désolé, la page que vous avez visitée n'existe pas",申し訳ありませんが、お探しのページは存在しません,죄송합니다. 방문하신 페이지가 존재하지 않습니다,"Извините, запрошенная страница не существует","Lo sentimos, la página que visitó no existe",Die aufgerufene Seite existiert leider nicht,"Desculpe, a página que visitou não existe","Maaf, halaman yang Anda kunjungi tidak ada",عذراً، الصفحة التي زرتها غير موجودة
+exception.500,抱歉，服务器出错了,抱歉，伺服器出錯了,"Sorry, the server is reporting an error","Désolé, le serveur signale une erreur",申し訳ありませんが、サーバーでエラーが発生しました,죄송합니다. 서버에 오류가 발생했습니다,"Извините, на сервере произошла ошибка","Lo sentimos, el servidor ha informado de un error",Der Server meldet leider einen Fehler,"Desculpe, o servidor reportou um erro","Maaf, server melaporkan kesalahan",عذراً، حدث خطأ في الخادم
+exception.back_home,返回首页,返回首頁,Back to home,Retour à l'accueil,ホームに戻る,홈으로 돌아가기,На главную,Volver al inicio,Zur Startseite,Voltar ao início,Kembali ke beranda,العودة إلى الرئيسية
+table.sheet_edit,表格编辑,表格編輯,Edit as sheet,Modifier en grille,シートで編集,시트로 편집,Редактировать таблицей,Editar como hoja,Als Tabelle bearbeiten,Editar como planilha,Edit sebagai lembar,تحرير كجدول
+table.sheet_edit.exit,退出表格编辑,退出表格編輯,Exit sheet editing,Quitter la grille,シート編集を終了,시트 편집 종료,Выйти из табличного редактирования,Salir de la hoja,Tabellenbearbeitung beenden,Sair da edição em planilha,Keluar dari edit lembar,الخروج من التحرير كجدول
+sheet.tint,条件着色,條件著色,Coloring,Coloration,色分け,색 지정,Раскраска,Coloreado,Einfärben,Coloração,Pewarnaan,التلوين
+sheet.tint.add,添加规则,新增規則,Add rule,Ajouter une règle,ルールを追加,규칙 추가,Добавить правило,Añadir regla,Regel hinzufügen,Adicionar regra,Tambah aturan,إضافة قاعدة
+sheet.tint.none,暂无着色规则,暫無著色規則,No coloring rules,Aucune règle de coloration,色分けルールなし,색 지정 규칙 없음,Нет правил раскраски,Sin reglas de coloreado,Keine Einfärberegeln,Sem regras de coloração,Belum ada aturan pewarnaan,لا توجد قواعد تلوين
+sheet.tint.scope.ROW,整行,整列,Row,Ligne,行全体,행 전체,Строка,Fila,Zeile,Linha,Baris,الصف
+sheet.tint.scope.CELL,单元格,儲存格,Cell,Cellule,セル,셀,Ячейка,Celda,Zelle,Célula,Sel,الخلية
+sheet.tint.op.CONTAINS,包含,包含,Contains,Contient,含む,포함,Содержит,Contiene,Enthält,Contém,Berisi,يحتوي
+sheet.tint.op.EMPTY,为空,為空,Is empty,Est vide,空,비어 있음,Пусто,Vacío,Ist leer,Vazio,Kosong,فارغ
+sheet.tint.op.NOT_EMPTY,不为空,不為空,Not empty,Non vide,空でない,비어 있지 않음,Не пусто,No vacío,Nicht leer,Não vazio,Tidak kosong,غير فارغ
+sheet.tint.fill,背景色,背景色,Background,Arrière-plan,背景色,배경색,Фон,Fondo,Hintergrund,Fundo,Latar,الخلفية
+sheet.tint.ink,文字颜色,文字顏色,Text color,Couleur du texte,文字色,글자색,Цвет текста,Color del texto,Textfarbe,Cor do texto,Warna teks,لون النص
+sheet.tint.op.BEFORE_TODAY,早于今天,早於今天,Before today,Avant aujourd'hui,今日より前,오늘 이전,До сегодня,Antes de hoy,Vor heute,Antes de hoje,Sebelum hari ini,قبل اليوم
+sheet.tint.op.TODAY,是今天,是今天,Is today,Aujourd'hui,今日,오늘,Сегодня,Hoy,Heute,Hoje,Hari ini,اليوم
+sheet.tint.op.AFTER_TODAY,晚于今天,晚於今天,After today,Après aujourd'hui,今日より後,오늘 이후,После сегодня,Después de hoy,Nach heute,Depois de hoje,Setelah hari ini,بعد اليوم
+row_grid.paste_skipped,内容格式不符、已跳过的单元格：,內容格式不符、已略過的儲存格：,Cells skipped (content did not fit): ,Cellules ignorées (contenu non conforme) : ,形式が合わずスキップしたセル：,형식이 맞지 않아 건너뛴 셀: ,Пропущено ячеек (неверный формат): ,Celdas omitidas (formato no válido): ,Übersprungene Zellen (Format passt nicht): ,Células ignoradas (formato inválido): ,Sel dilewati (format tidak sesuai): ,خلايا تم تخطيها (تنسيق غير مطابق): 
+table.view,视图,檢視,Views,Vues,ビュー,보기,Представления,Vistas,Ansichten,Vistas,Tampilan,طرق العرض
+table.view.default,默认视图,預設檢視,Default view,Vue par défaut,デフォルトビュー,기본 보기,Вид по умолчанию,Vista predeterminada,Standardansicht,Vista predefinida,Tampilan default,العرض الافتراضي
+table.view.shared,共享视图,共享檢視,Shared views,Vues partagées,共有ビュー,공유 보기,Общие представления,Vistas compartidas,Geteilte Ansichten,Vistas partilhadas,Tampilan bersama,طرق العرض المشتركة
+table.view.mine,我的视图,我的檢視,My views,Mes vues,マイビュー,내 보기,Мои представления,Mis vistas,Meine Ansichten,As minhas vistas,Tampilan saya,طرق العرض الخاصة بي
+table.view.save,保存当前视图,儲存目前檢視,Save changes to view,Enregistrer la vue,ビューに保存,보기에 저장,Сохранить в представление,Guardar cambios en la vista,Änderungen speichern,Guardar alterações na vista,Simpan perubahan tampilan,حفظ التغييرات في العرض
+table.view.save_as,另存为新视图,另存為新檢視,Save as new view,Enregistrer comme nouvelle vue,新しいビューとして保存,새 보기로 저장,Сохранить как новое,Guardar como nueva vista,Als neue Ansicht speichern,Guardar como nova vista,Simpan sebagai tampilan baru,حفظ كعرض جديد
+table.view.rename,视图设置,檢視設定,View settings,Paramètres de la vue,ビューの設定,보기 설정,Настройки вида,Ajustes de la vista,Ansichtseinstellungen,Definições da vista,Pengaturan tampilan,إعدادات العرض
+table.view.delete_hint,确认删除此视图？,確認刪除此檢視？,Delete this view?,Supprimer cette vue ?,このビューを削除しますか？,이 보기를 삭제할까요?,Удалить это представление?,¿Eliminar esta vista?,Diese Ansicht löschen?,Eliminar esta vista?,Hapus tampilan ini?,حذف هذا العرض؟
+table.view.modified,视图有未保存的修改,檢視有未儲存的修改,The view has unsaved changes,La vue a des modifications non enregistrées,ビューに未保存の変更があります,보기에 저장되지 않은 변경 사항이 있습니다,В представлении есть несохранённые изменения,La vista tiene cambios sin guardar,Die Ansicht hat ungespeicherte Änderungen,A vista tem alterações por guardar,Tampilan memiliki perubahan yang belum disimpan,يحتوي العرض على تغييرات غير محفوظة
+table.view.name,视图名称,檢視名稱,View name,Nom de la vue,ビュー名,보기 이름,Название представления,Nombre de la vista,Name der Ansicht,Nome da vista,Nama tampilan,اسم العرض
+table.view.share,共享给所有能打开此表格的人,共享給所有能開啟此表格的人,Share with everyone who can open this table,Partager avec tous ceux qui peuvent ouvrir ce tableau,この表を開けるすべての人と共有,이 표를 열 수 있는 모든 사람과 공유,Поделиться со всеми пользователями таблицы,Compartir con todos los que pueden abrir esta tabla,Mit allen Nutzern dieser Tabelle teilen,Partilhar com todos os que podem abrir esta tabela,Bagikan dengan semua yang dapat membuka tabel ini,المشاركة مع كل من يمكنه فتح هذا الجدول
+table.layout,布局,版面,Layout,Disposition,レイアウト,레이아웃,Макет,Diseño,Layout,Esquema,Tata letak,التخطيط
+table.layout.none,不设置（沿用模型视图）,不設定（沿用模型檢視）,None (the model's views),Aucune (vues du modèle),なし（モデルのビュー）,없음(모델 보기),Нет (виды модели),Ninguno (vistas del modelo),Keines (Ansichten des Modells),Nenhum (vistas do modelo),Tidak ada (tampilan model),لا شيء (عروض النموذج)
+table.layout.pick,选择字段,選擇欄位,Pick a field,Choisir un champ,フィールドを選択,필드 선택,Выберите поле,Elija un campo,Feld wählen,Escolha um campo,Pilih kolom,اختر حقلًا
+table.layout.TABLE,表格,表格,Table,Tableau,テーブル,표,Таблица,Tabla,Tabelle,Tabela,Tabel,جدول
+table.layout.CARD,卡片,卡片,Cards,Cartes,カード,카드,Карточки,Tarjetas,Karten,Cartões,Kartu,بطاقات
+table.layout.BOARD,看板,看板,Board,Tableau Kanban,ボード,보드,Доска,Tablero,Board,Quadro,Papan,لوحة
+table.layout.CALENDAR,日历,日曆,Calendar,Calendrier,カレンダー,캘린더,Календарь,Calendario,Kalender,Calendário,Kalender,تقويم
+table.layout.GANTT,甘特图,甘特圖,Gantt,Gantt,ガント,간트,Гант,Gantt,Gantt,Gantt,Gantt,جانت
+table.layout.TIMELINE,时间线,時間軸,Timeline,Chronologie,タイムライン,타임라인,Хронология,Cronología,Zeitleiste,Cronologia,Linimasa,خط زمني
+table.layout.MAP,地图,地圖,Map,Carte,地図,지도,Карта,Mapa,Karte,Mapa,Peta,خريطة
+table.layout.SHEET,电子表格,試算表,Sheet,Feuille,シート,시트,Лист,Hoja,Blatt,Folha,Lembar,ورقة
+table.layout.groupField,分组字段,分組欄位,Group by,Grouper par,グループ,그룹 기준,Группировать по,Agrupar por,Gruppieren nach,Agrupar por,Kelompokkan,تجميع حسب
+table.layout.swimlaneField,泳道字段,泳道欄位,Swimlanes by,Couloirs par,スイムレーン,스윔레인 기준,Дорожки по,Carriles por,Bahnen nach,Faixas por,Jalur menurut,المسارات حسب
+table.layout.sumField,汇总字段,彙總欄位,Sum of,Somme de,合計,합계,Сумма,Suma de,Summe von,Soma de,Jumlah,مجموع
+table.layout.wipLimit,每列上限,每欄上限,Cards per column,Cartes par colonne,列ごとの上限,열당 카드 수,Карточек в колонке,Tarjetas por columna,Karten pro Spalte,Cartões por coluna,Kartu per kolom,بطاقات لكل عمود
+table.layout.collapsed,默认折叠,預設摺疊,Start collapsed,Replié au départ,最初は折りたたむ,접힌 상태로 시작,Свернуть сразу,Empezar plegado,Eingeklappt starten,Começar recolhido,Mulai terlipat,البدء مطويًا
+table.layout.coverField,封面字段,封面欄位,Cover,Couverture,カバー,표지,Обложка,Portada,Titelbild,Capa,Sampul,الغلاف
+table.layout.coverEffect,封面效果,封面效果,Cover fit,Ajustement,カバー表示,표지 맞춤,Вписать обложку,Ajuste de portada,Bildanpassung,Ajuste da capa,Penyesuaian sampul,ملاءمة الغلاف
+table.layout.layout,排列方式,排列方式,Arrangement,Disposition des cartes,配置,배치,Расположение,Disposición,Anordnung,Disposição,Susunan,الترتيب
+table.layout.dateField,日期字段,日期欄位,Date,Date,日付,날짜,Дата,Fecha,Datum,Data,Tanggal,التاريخ
+table.layout.endDateField,结束日期字段,結束日期欄位,End date,Date de fin,終了日,종료일,Дата окончания,Fecha de fin,Enddatum,Data de fim,Tanggal akhir,تاريخ الانتهاء
+table.layout.startDateField,开始日期字段,開始日期欄位,Start date,Date de début,開始日,시작일,Дата начала,Fecha de inicio,Startdatum,Data de início,Tanggal mulai,تاريخ البدء
+table.layout.colorField,颜色字段,顏色欄位,Color,Couleur,色,색상,Цвет,Color,Farbe,Cor,Warna,اللون
+table.layout.mode,显示方式,顯示方式,Display,Affichage,表示,표시,Отображение,Visualización,Darstellung,Apresentação,Tampilan,العرض
+table.layout.progressField,进度字段,進度欄位,Progress,Progression,進捗,진행률,Прогресс,Progreso,Fortschritt,Progresso,Kemajuan,التقدم
+table.layout.milestoneField,里程碑字段,里程碑欄位,Milestone,Jalon,マイルストーン,마일스톤,Веха,Hito,Meilenstein,Marco,Tonggak,معلم رئيسي
+table.layout.descending,最新在前,最新在前,Newest first,Plus récents d'abord,新しい順,최신순,Сначала новые,Más recientes primero,Neueste zuerst,Mais recentes primeiro,Terbaru dulu,الأحدث أولًا
+table.layout.locationField,位置字段,位置欄位,Location,Emplacement,位置,위치,Местоположение,Ubicación,Standort,Localização,Lokasi,الموقع
+table.layout.lngField,经度字段,經度欄位,Longitude,Longitude,経度,경도,Долгота,Longitud,Längengrad,Longitude,Bujur,خط الطول
+table.layout.latField,纬度字段,緯度欄位,Latitude,Latitude,緯度,위도,Широта,Latitud,Breitengrad,Latitude,Lintang,خط العرض
+table.layout.cluster,聚合邻近标记,聚合鄰近標記,Cluster nearby markers,Regrouper les marqueurs proches,近くのマーカーをまとめる,가까운 마커 묶기,Группировать метки,Agrupar marcadores cercanos,Nahe Marker bündeln,Agrupar marcadores próximos,Gabungkan penanda terdekat,تجميع العلامات القريبة
+table.layout.coverEffect.FIT,完整显示,完整顯示,Fit,Ajuster,全体表示,맞춤,Вписать,Ajustar,Einpassen,Ajustar,Pas,ملاءمة
+table.layout.coverEffect.CLIP,裁剪填充,裁剪填滿,Fill,Remplir,トリミング,채우기,Заполнить,Rellenar,Füllen,Preencher,Isi,تعبئة
+table.layout.layout.GRID,网格,網格,Grid,Grille,グリッド,그리드,Сетка,Cuadrícula,Raster,Grelha,Kisi,شبكة
+table.layout.layout.MASONRY,瀑布流,瀑布流,Masonry,Mosaïque,メイソンリー,메이슨리,Плитка,Mampostería,Mauerwerk,Mosaico,Masonry,بناء متدرج
+table.layout.mode.MONTH,月,月,Month,Mois,月,월,Месяц,Mes,Monat,Mês,Bulan,شهر
+table.layout.mode.WEEK,周,週,Week,Semaine,週,주,Неделя,Semana,Woche,Semana,Minggu,أسبوع
+table.layout.mode.YEAR,年,年,Year,Année,年,년,Год,Año,Jahr,Ano,Tahun,سنة
+table.layout.mode.LEFT,左侧,左側,Left,Gauche,左,왼쪽,Слева,Izquierda,Links,Esquerda,Kiri,يسار
+table.layout.mode.ALTERNATE,交替,交替,Alternate,Alterné,交互,교대,Чередовать,Alternar,Abwechselnd,Alternado,Bergantian,تبادلي
+table.layout.mode.RIGHT,右侧,右側,Right,Droite,右,오른쪽,Справа,Derecha,Rechts,Direita,Kanan,يمين
+table.condition.more,更多条件,更多條件,More,Plus,もっと見る,더보기,Ещё,Más,Mehr,Mais,Lainnya,المزيد
+table.condition.less,收起,收合,Less,Moins,閉じる,접기,Свернуть,Menos,Weniger,Menos,Ringkas,أقل
+table.condition.hidden_active,折叠中有已设置的条件,摺疊中有已設定的條件,Set conditions are folded away,Des conditions définies sont repliées,折りたたまれた条件が設定されています,접힌 조건이 설정되어 있습니다,Заданные условия свёрнуты,Hay condiciones definidas ocultas,Gesetzte Bedingungen sind eingeklappt,Há condições definidas ocultas,Ada kondisi tersembunyi yang diatur,هناك شروط محددة مطوية
+table.import_export,导入导出,匯入匯出,Import / Export,Importer / Exporter,インポート / エクスポート,가져오기 / 내보내기,Импорт / Экспорт,Importar / Exportar,Import / Export,Importar / Exportar,Impor / Ekspor,استيراد / تصدير
+table.search.show,显示搜索,顯示搜尋,Show search,Afficher la recherche,検索を表示,검색 표시,Показать поиск,Mostrar búsqueda,Suche anzeigen,Mostrar pesquisa,Tampilkan pencarian,إظهار البحث
+table.search.hide,隐藏搜索,隱藏搜尋,Hide search,Masquer la recherche,検索を隠す,검색 숨기기,Скрыть поиск,Ocultar búsqueda,Suche ausblenden,Ocultar pesquisa,Sembunyikan pencarian,إخفاء البحث
+table.condition.save_view,保存视图,儲存檢視,Save view,Enregistrer la vue,ビューを保存,보기 저장,Сохранить вид,Guardar vista,Ansicht speichern,Guardar vista,Simpan tampilan,حفظ العرض
+matrix.pick_scope,请先选择：,請先選擇：,Choose first: ,Choisissez d'abord : ,先に選択してください：,먼저 선택하세요: ,Сначала выберите: ,Elija primero: ,Zuerst wählen: ,Escolha primeiro: ,Pilih dahulu: ,اختر أولاً: 
+matrix.clear,清除,清除,Clear,Effacer,クリア,지우기,Очистить,Borrar,Löschen,Limpar,Hapus,مسح
+matrix.whole_row,整行设为,整行設為,Set whole row,Définir toute la ligne,行全体を設定,행 전체 설정,Задать всю строку,Fijar toda la fila,Ganze Zeile setzen,Definir toda a linha,Atur seluruh baris,تعيين الصف كاملاً
+matrix.whole_column,整列设为,整列設為,Set whole column,Définir toute la colonne,列全体を設定,열 전체 설정,Задать весь столбец,Fijar toda la columna,Ganze Spalte setzen,Definir toda a coluna,Atur seluruh kolom,تعيين العمود كاملاً
+matrix.tick_all,全部勾选,全部勾選,Tick all,Tout cocher,すべてチェック,모두 선택,Отметить все,Marcar todo,Alle ankreuzen,Marcar tudo,Centang semua,تحديد الكل
+matrix.clear_line,清除「{0}」的 {1} 条记录？,清除「{0}」的 {1} 筆記錄？,Clear {1} record(s) of "{0}"?,Effacer {1} enregistrement(s) de « {0} » ?,「{0}」の {1} 件をクリアしますか？,「{0}」의 {1}건을 지우시겠습니까?,Очистить записи ({1}) для «{0}»?,¿Borrar {1} registro(s) de «{0}»?,{1} Datensatz/-sätze von „{0}“ löschen?,Limpar {1} registo(s) de "{0}"?,Hapus {1} data dari "{0}"?,مسح {1} سجل من "{0}"؟
+matrix.flip,行列对调,行列對調,Swap rows and columns,Inverser lignes et colonnes,行と列を入れ替え,행과 열 바꾸기,Поменять строки и столбцы,Intercambiar filas y columnas,Zeilen und Spalten tauschen,Trocar linhas e colunas,Tukar baris dan kolom,تبديل الصفوف والأعمدة
+matrix.cleared,已清除,已清除,Cleared,Effacé,クリアしました,지웠습니다,Очищено,Borrado,Gelöscht,Limpo,Dihapus,تم المسح
+matrix.undo,撤销,復原,Undo,Annuler,元に戻す,실행 취소,Отменить,Deshacer,Rückgängig,Desfazer,Urungkan,تراجع
+feedback.title,反馈,回饋,Feedback,Retour,フィードバック,피드백,Отзыв,Comentarios,Feedback,Feedback,Umpan Balik,ملاحظات
+feedback.tip,点选有问题的元素 · 按住 Alt 选更细的元素 · Esc 退出,點選有問題的元素 · 按住 Alt 選更細的元素 · Esc 退出,Click the element in question · hold Alt for a finer one · Esc to quit,Cliquez sur l’élément concerné · Alt pour un élément plus fin · Échap pour quitter,対象の要素をクリック · Alt で細かい要素 · Esc で終了,문제 요소를 클릭 · Alt로 더 작은 요소 · Esc로 종료,Щёлкните по элементу · Alt — точнее · Esc — выход,Haga clic en el elemento · Alt para uno más fino · Esc para salir,Element anklicken · Alt für ein feineres · Esc zum Beenden,Clique no elemento · Alt para um mais fino · Esc para sair,Klik elemen yang bermasalah · tahan Alt untuk elemen lebih kecil · Esc untuk keluar,انقر على العنصر · Alt لعنصر أدق · Esc للخروج
+feedback.mine,我的反馈,我的回饋,My feedback,Mes retours,自分のフィードバック,내 피드백,Мои отзывы,Mis comentarios,Mein Feedback,O meu feedback,Umpan balik saya,ملاحظاتي
+feedback.pick_more,再选一个,再選一個,Pick another,Choisir un autre,もう一つ選ぶ,하나 더 선택,Выбрать ещё,Elegir otro,Weiteres wählen,Escolher outro,Pilih lagi,اختر عنصرًا آخر
+feedback.placeholder,哪里不对，希望是什么样,哪裡不對，希望是什麼樣,"What is wrong, and how should it be","Ce qui ne va pas, et ce qui est attendu",何が問題で、どうあるべきか,무엇이 문제이고 어떻게 되어야 하는지,Что не так и как должно быть,Qué está mal y cómo debería ser,"Was ist falsch, und wie sollte es sein",O que está errado e como deveria ser,"Apa yang salah, dan seharusnya bagaimana",ما المشكلة وكيف ينبغي أن يكون
+feedback.submit,提交,提交,Submit,Envoyer,送信,제출,Отправить,Enviar,Senden,Enviar,Kirim,إرسال
+feedback.need_text,写一句哪里不对,寫一句哪裡不對,Say what is wrong,Dites ce qui ne va pas,問題点を入力してください,무엇이 문제인지 적어 주세요,"Опишите, что не так",Diga qué está mal,Beschreiben Sie das Problem,Diga o que está errado,Tuliskan apa yang salah,اذكر ما المشكلة
+feedback.thanks,已记下，谢谢,已記下，謝謝,"Noted, thank you","Noté, merci",受け付けました。ありがとうございます,접수되었습니다. 감사합니다,"Записано, спасибо","Anotado, gracias","Notiert, danke","Registado, obrigado","Tercatat, terima kasih",تم التسجيل، شكرًا
+feedback.empty,还没有反馈,還沒有回饋,No feedback yet,Aucun retour,フィードバックはまだありません,아직 피드백이 없습니다,Отзывов пока нет,Aún no hay comentarios,Noch kein Feedback,Ainda sem feedback,Belum ada umpan balik,لا توجد ملاحظات بعد
+feedback.locate,定位,定位,Locate,Localiser,位置を表示,위치 찾기,Показать,Localizar,Anzeigen,Localizar,Temukan,تحديد الموقع
+feedback.reply,回复,回覆,Reply,Réponse,返信,답변,Ответ,Respuesta,Antwort,Resposta,Balasan,الرد
+feedback.missing,{0} 个元素不在当前页面上，可能在已关闭的弹窗里,{0} 個元素不在當前頁面上，可能在已關閉的彈窗裡,"{0} element(s) are not on this page, maybe in a closed dialog","{0} élément(s) absents de la page, peut-être dans une fenêtre fermée",{0} 個の要素がこのページにありません（閉じたダイアログ内かもしれません）,{0}개 요소가 이 페이지에 없습니다(닫힌 대화상자 안일 수 있음),"{0} элемент(ов) нет на странице — возможно, в закрытом окне","{0} elemento(s) no están en la página, quizá en un diálogo cerrado","{0} Element(e) nicht auf der Seite, evtl. in einem geschlossenen Dialog","{0} elemento(s) não estão na página, talvez num diálogo fechado","{0} elemen tidak ada di halaman ini, mungkin di dialog yang tertutup",{0} عنصر غير موجود في الصفحة، ربما في نافذة مغلقة
+feedback.panel,第 {0} 栏,第 {0} 欄,panel {0},panneau {0},{0} 列目,{0}번째 패널,панель {0},panel {0},Bereich {0},painel {0},panel {0},اللوحة {0}
+feedback.bug,Bug,Bug,Bug,Bug,バグ,버그,Ошибка,Error,Fehler,Erro,Bug,خطأ
+feedback.suggestion,建议,建議,Suggestion,Suggestion,提案,제안,Предложение,Sugerencia,Vorschlag,Sugestão,Saran,اقتراح
+feedback.style,样式,樣式,Style,Style,スタイル,스타일,Оформление,Estilo,Gestaltung,Estilo,Tampilan,التنسيق
+feedback.open,待处理,待處理,Open,Ouvert,未対応,대기,Открыт,Abierto,Offen,Aberto,Terbuka,مفتوح
+feedback.accepted,已受理,已受理,Accepted,Accepté,受付済,접수됨,Принят,Aceptado,Angenommen,Aceite,Diterima,مقبول
+feedback.done,已完成,已完成,Done,Terminé,完了,완료,Готово,Hecho,Erledigt,Concluído,Selesai,منجز
+feedback.rejected,不处理,不處理,Rejected,Rejeté,対応しない,반려,Отклонён,Rechazado,Abgelehnt,Rejeitado,Ditolak,مرفوض
+feedback.table,列表,列表,List,Liste,一覧,목록,Список,Lista,Liste,Lista,Daftar,القائمة
+feedback.sheet,多维表格,多維表格,Sheet,Feuille,シート,시트,Таблица,Hoja,Tabelle,Folha,Lembar,الجدول
+feedback.form,编辑,編輯,Form,Formulaire,フォーム,양식,Форма,Formulario,Formular,Formulário,Formulir,النموذج
+feedback.page,页面,頁面,Page,Page,ページ,페이지,Страница,Página,Seite,Página,Halaman,الصفحة
+[iam]
+iam.access.by_user,按用户,按使用者,By user,Par utilisateur,ユーザー別,사용자별,По пользователю,Por usuario,Nach Benutzer,Por utilizador,Per pengguna,حسب المستخدم
+iam.access.by_menu,按菜单,按選單,By menu,Par menu,メニュー別,메뉴별,По меню,Por menú,Nach Menü,Por menu,Per menu,حسب القائمة
+iam.access.pick_user,选择用户,選擇使用者,Pick a user,Choisir un utilisateur,ユーザーを選択,사용자 선택,Выберите пользователя,Elija un usuario,Benutzer wählen,Escolha um utilizador,Pilih pengguna,اختر مستخدمًا
+iam.access.pick_menu,选择菜单,選擇選單,Pick a menu,Choisir un menu,メニューを選択,메뉴 선택,Выберите меню,Elija un menú,Menü wählen,Escolha um menu,Pilih menu,اختر قائمة
+iam.access.intro_user,查看用户实际能进的菜单、字段权限和数据范围，以及来自哪个角色,查看使用者實際能進的選單、欄位權限和資料範圍，以及來自哪個角色,"What a user actually reaches (menus, field access, rows) and through which role","Ce qu'un utilisateur atteint réellement (menus, champs, données) et par quel rôle",ユーザーが実際に使えるメニュー・項目・データとその付与ロール,사용자가 실제로 접근하는 메뉴·필드·데이터와 그 출처 역할,"Что пользователь реально видит (меню, поля, строки) и через какую роль","Lo que un usuario alcanza realmente (menús, campos, filas) y por qué rol","Was ein Benutzer tatsächlich erreicht (Menüs, Felder, Zeilen) und über welche Rolle","O que um utilizador alcança realmente (menus, campos, linhas) e por que perfil","Apa yang benar-benar dijangkau pengguna (menu, kolom, baris) dan lewat peran apa",ما يصل إليه المستخدم فعلًا (القوائم والحقول والصفوف) وعبر أي دور
+iam.access.intro_menu,查看谁能访问这个菜单，通过哪个角色,查看誰能存取這個選單，透過哪個角色,Who reaches a menu and through which role,Qui atteint un menu et par quel rôle,このメニューを使えるユーザーと付与ロール,이 메뉴에 접근하는 사용자와 그 역할,Кто имеет доступ к меню и через какую роль,Quién alcanza un menú y por qué rol,Wer ein Menü erreicht und über welche Rolle,Quem alcança um menu e por que perfil,Siapa yang menjangkau menu dan lewat peran apa,من يصل إلى القائمة وعبر أي دور
+iam.access.locked,已锁定,已鎖定,Locked,Verrouillé,ロック中,잠김,Заблокирован,Bloqueado,Gesperrt,Bloqueado,Terkunci,مقفل
+iam.access.admin,超级管理员,超級管理員,Administrator,Administrateur,管理者,관리자,Администратор,Administrador,Administrator,Administrador,Administrator,مسؤول
+iam.access.admin_hint,不受角色限制，能访问全部菜单和数据,不受角色限制，能存取全部選單和資料,Not bound by roles: every menu and every row,Hors rôles : tous les menus et toutes les données,ロールに関係なく全メニュー・全データ,역할과 무관하게 모든 메뉴와 데이터,Без ограничений ролей: все меню и все строки,Sin límites de rol: todos los menús y filas,Ohne Rollenbindung: alle Menüs und Zeilen,Sem limites de perfil: todos os menus e linhas,Tanpa batas peran: semua menu dan baris,غير مقيد بالأدوار: كل القوائم وكل الصفوف
+iam.access.role_off,角色已停用，不生效,角色已停用，不生效,"Role disabled, not in effect","Rôle désactivé, sans effet",ロール無効、適用されません,"역할 비활성, 적용 안 됨","Роль отключена, не действует","Rol desactivado, sin efecto","Rolle deaktiviert, wirkungslos","Perfil desativado, sem efeito","Peran nonaktif, tidak berlaku",الدور معطل ولا يسري
+iam.access.no_role,无角色,無角色,No role,Aucun rôle,ロールなし,역할 없음,Нет роли,Sin rol,Keine Rolle,Sem perfil,Tanpa peran,بلا دور
+iam.access.tab_menus,菜单,選單,Menus,Menus,メニュー,메뉴,Меню,Menús,Menüs,Menus,Menu,القوائم
+iam.access.tab_models,模型,模型,Models,Modèles,モデル,모델,Модели,Modelos,Modelle,Modelos,Model,النماذج
+iam.access.sub_model,无菜单入口,無選單入口,No menu,Sans menu,メニューなし,메뉴 없음,Нет меню,Sin menú,Kein Menü,Sem menu,Tanpa menu,بلا قائمة
+iam.access.sub_model_hint,没有菜单直接打开，只有字段或行规则提到它（如一对多子表）,沒有選單直接開啟，只有欄位或列規則提到它（如一對多子表）,"No menu opens it; only a field or row rule names it (a sub-table, say)",Aucun menu ne l'ouvre ; seule une règle le cite (une sous-table par exemple),メニューからは開かれず、ルールにのみ登場（子テーブルなど）,메뉴로 열리지 않고 규칙에서만 언급됨(하위 테이블 등),"Не открывается меню, упоминается только в правилах (например, подтаблица)","Ningún menú lo abre; solo lo nombra una regla (una subtabla, por ejemplo)",Kein Menü öffnet es; nur eine Regel nennt es (etwa eine Untertabelle),"Nenhum menu o abre; só uma regra o refere (uma subtabela, por exemplo)",Tidak dibuka menu; hanya disebut aturan (misalnya subtabel),لا تفتحه قائمة؛ تذكره قاعدة فقط (جدول فرعي مثلًا)
+iam.access.fields_restricted,受限字段,受限欄位,Restricted fields,Champs restreints,制限項目,제한 필드,Ограниченные поля,Campos restringidos,Eingeschränkte Felder,Campos restritos,Kolom terbatas,حقول مقيدة
+iam.access.rows_all,全部,全部,All,Toutes,すべて,전체,Все,Todas,Alle,Todas,Semua,الكل
+iam.access.row_title,数据范围,資料範圍,Row reach,Portée des données,データ範囲,데이터 범위,Охват строк,Alcance de filas,Zeilenreichweite,Alcance de linhas,Jangkauan baris,نطاق الصفوف
+iam.access.row_merge,多个角色时取并集：任一角色能看到的行都能看到,多個角色時取聯集：任一角色能看到的列都能看到,Several roles add up: a row any of them reaches is reached,Plusieurs rôles s'additionnent : une ligne atteinte par l'un l'est,複数ロールは和集合：いずれかで見える行は見える,여러 역할은 합집합: 하나라도 보이면 보임,"Роли суммируются: строка доступна, если доступна любой роли",Varios roles se suman: una fila que alcance cualquiera se alcanza,"Mehrere Rollen addieren sich: was eine erreicht, wird erreicht",Vários perfis somam-se: uma linha alcançada por qualquer um é alcançada,Beberapa peran digabung: baris yang dijangkau salah satunya terjangkau,تتجمع الأدوار: أي صف يصله أحدها يُتاح
+iam.access.field_title,字段权限,欄位權限,Field access,Accès aux champs,項目権限,필드 권한,Доступ к полям,Acceso a campos,Feldzugriff,Acesso a campos,Akses kolom,صلاحيات الحقول
+iam.access.field_merge,多个角色时取最宽松：只有每个角色都限制的场景才受限。悬停单元格看各角色规则,多個角色時取最寬鬆：只有每個角色都限制的場景才受限。懸停儲存格看各角色規則,"Several roles: the most lenient wins, so a scene stays restricted only if every role restricts it. Hover a cell for each role's rule",Plusieurs rôles : le plus souple l'emporte. Survolez une cellule pour la règle de chaque rôle,複数ロールは最も緩い設定が優先。セルにカーソルで各ロールのルール,여러 역할은 가장 느슨한 규칙 적용. 셀에 마우스를 올려 역할별 규칙 확인,"При нескольких ролях действует самое мягкое правило. Наведите на ячейку, чтобы увидеть правила ролей",Con varios roles gana el más permisivo. Pase sobre una celda para ver la regla de cada rol,Bei mehreren Rollen gilt die mildeste. Zelle überfahren für die Regel jeder Rolle,Com vários perfis prevalece o mais permissivo. Passe sobre uma célula para ver a regra de cada perfil,Beberapa peran: yang paling longgar berlaku. Arahkan ke sel untuk aturan tiap peran,عند تعدد الأدوار يسري الأكثر تساهلًا. مرر فوق الخلية لرؤية قاعدة كل دور
+iam.access.field,字段,欄位,Field,Champ,項目,필드,Поле,Campo,Feld,Campo,Kolom,الحقل
+iam.access.open,开放,開放,Open,Ouvert,制限なし,제한 없음,Открыто,Abierto,Offen,Aberto,Terbuka,مفتوح
+iam.access.why,各角色规则,各角色規則,By role,Par rôle,ロール別,역할별,По ролям,Por rol,Nach Rolle,Por perfil,Per peran,حسب الدور
+iam.access.no_model,没有可访问的模型,沒有可存取的模型,No model reached,Aucun modèle atteint,利用できるモデルなし,접근 가능한 모델 없음,Нет доступных моделей,Ningún modelo alcanzado,Kein Modell erreichbar,Nenhum modelo alcançado,Tidak ada model,لا توجد نماذج متاحة
+iam.access.holders,可访问人数,可存取人數,Users,Utilisateurs,ユーザー数,사용자 수,Пользователи,Usuarios,Benutzer,Utilizadores,Pengguna,المستخدمون
+iam.access.user,用户,使用者,User,Utilisateur,ユーザー,사용자,Пользователь,Usuario,Benutzer,Utilizador,Pengguna,المستخدم
+iam.access.org,组织,組織,Organization,Organisation,組織,조직,Организация,Organización,Organisation,Organização,Organisasi,المؤسسة
+iam.access.via,通过,透過,Via,Via,付与元,부여 경로,Через,Vía,Über,Via,Melalui,عبر
+iam.access.inspect,查看权限,查看權限,Inspect,Inspecter,権限を見る,권한 보기,Просмотр,Inspeccionar,Prüfen,Inspecionar,Periksa,فحص
+iam.access.only_notable,只看有限制的模型,只看有限制的模型,Only models a role narrows,Seulement les modèles restreints,制限のあるモデルのみ,제한이 있는 모델만,Только ограниченные модели,Solo modelos restringidos,Nur eingeschränkte Modelle,Apenas modelos restritos,Hanya model terbatas,النماذج المقيدة فقط
+iam.access.model,模型,模型,Model,Modèle,モデル,모델,Модель,Modelo,Modell,Modelo,Model,النموذج
+iam.access.no_user,没有匹配的用户,沒有符合的使用者,No matching user,Aucun utilisateur,該当するユーザーなし,일치하는 사용자 없음,Нет пользователей,Sin usuarios,Kein Benutzer,Sem utilizadores,Tidak ada pengguna,لا يوجد مستخدم
+iam.access.row_error,无法计算,無法計算,Cannot tell,Indéterminé,算出できません,계산 불가,Не определить,No calculable,Nicht bestimmbar,Indeterminado,Tidak dapat dihitung,تعذر الحساب
+iam.access.stat_pages,可进页面,可進頁面,Pages,Pages,ページ,페이지,Страницы,Páginas,Seiten,Páginas,Halaman,الصفحات
+iam.access.stat_buttons,按钮权限,按鈕權限,Buttons,Boutons,ボタン,버튼,Кнопки,Botones,Schaltflächen,Botões,Tombol,الأزرار
+iam.access.stat_models,可访问模型,可存取模型,Models,Modèles,モデル,모델,Модели,Modelos,Modelle,Modelos,Model,النماذج
+iam.access.stat_rows,数据受限模型,資料受限模型,Row-limited models,Modèles à données limitées,データ制限モデル,데이터 제한 모델,Модели с ограничением строк,Modelos con filas limitadas,Zeilenbeschränkte Modelle,Modelos com linhas limitadas,Model baris terbatas,نماذج مقيدة الصفوف
+iam.access.no_holder,没有人能访问,沒有人能存取,Nobody reaches it,Personne ne l'atteint,誰も使えません,접근 가능한 사용자 없음,Нет доступа ни у кого,Nadie lo alcanza,Niemand erreicht es,Ninguém o alcança,Tidak ada yang menjangkau,لا أحد يصل إليها
+iam.access.none_notable,没有角色限制这些模型，数据和字段都完整可见,沒有角色限制這些模型，資料和欄位都完整可見,"No role narrows these models: every row and every field is reached","Aucun rôle ne restreint ces modèles : toutes les lignes et tous les champs sont accessibles",どのロールもこれらのモデルを制限していません。全データ・全項目が見えます,어떤 역할도 이 모델을 제한하지 않습니다. 모든 데이터와 필드가 보입니다,Ни одна роль не ограничивает эти модели: доступны все строки и поля,Ningún rol restringe estos modelos: todas las filas y campos son accesibles,Keine Rolle schränkt diese Modelle ein: alle Zeilen und Felder sind erreichbar,Nenhum perfil restringe estes modelos: todas as linhas e campos estão acessíveis,Tidak ada peran yang membatasi model ini: semua baris dan kolom terjangkau,لا يقيّد أي دور هذه النماذج: كل الصفوف والحقول متاحة

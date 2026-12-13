@@ -14,6 +14,7 @@ import xyz.erupt.annotation.config.QueryExpression;
 import xyz.erupt.annotation.constant.AnnotationConst;
 import xyz.erupt.annotation.constant.SceneEnum;
 import xyz.erupt.annotation.exception.EruptException;
+import xyz.erupt.annotation.fun.FieldPowerHandler;
 import xyz.erupt.annotation.fun.AttachmentProxy;
 import xyz.erupt.annotation.fun.VLModel;
 import xyz.erupt.annotation.query.Condition;
@@ -26,8 +27,10 @@ import xyz.erupt.core.annotation.EruptAttachmentUpload;
 import xyz.erupt.core.config.GsonFactory;
 import xyz.erupt.core.constant.EruptConst;
 import xyz.erupt.core.exception.EruptApiErrorTip;
+import xyz.erupt.core.exception.EruptFieldException;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
 import xyz.erupt.core.i18n.I18nTranslate;
+import xyz.erupt.core.invoke.FieldPowerInvoke;
 import xyz.erupt.core.invoke.DataProxyInvoke;
 import xyz.erupt.core.proxy.AnnotationProcess;
 import xyz.erupt.core.proxy.ProxyContext;
@@ -58,6 +61,13 @@ public class EruptUtil {
 
     // Extract the field marked as "erupt" from the "object" and place it into the "map".
 
+    // rows that are not saved yet (no primary key) go last
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void sortByPrimaryKey(List<Object> rows, String pk) {
+        rows.sort(Comparator.comparing(row -> (Comparable) ((Map<String, Object>) row).get(pk),
+                Comparator.nullsLast(Comparator.naturalOrder())));
+    }
+
     /**
      * @param valueMapping whether to map to the actual value
      */
@@ -69,9 +79,17 @@ public class EruptUtil {
                     !eruptModel.getErupt().primaryKeyCol().equals(fieldModel.getFieldName())) {
                 continue;
             }
+            // an added field's value is not in the entity: putExtendValues brings it
+            if (fieldModel.isExtend()) continue;
             Field field = fieldModel.getField();
             field.setAccessible(true);
             Object value = field.get(obj);
+            // hidden from the user: no value; masked: a text keeps its ends, any other value has no form control that could show a mark, so it stays empty
+            FieldPowerHandler.Access access = null == value ? null : FieldPowerInvoke.opened(eruptModel.getEruptName(), fieldModel.getFieldName());
+            if (null != access && FieldPowerHandler.Access.READONLY != access) {
+                if (FieldPowerHandler.Access.MASKED == access && value instanceof String) map.put(field.getName(), FieldPowerInvoke.mask(value));
+                continue;
+            }
             if (null != value) {
                 EruptField eruptField = fieldModel.getEruptField();
                 switch (eruptField.edit().type()) {
@@ -141,6 +159,10 @@ public class EruptUtil {
                         for (Object o : collectionRef) {
                             list.add(generateEruptDataMap(tabEruptModelRef, o, valueMapping));
                         }
+                        // a Set without @OrderBy reads back in hash order, so the rows would move between opens
+                        if (!(collectionRef instanceof List) && !ReflectUtil.hasAnnotationNamed(field, "OrderBy")) {
+                            sortByPrimaryKey(list, tabEruptModelRef.getErupt().primaryKeyCol());
+                        }
                         map.put(field.getName(), list);
                         break;
                     case PASSWORD:
@@ -192,7 +214,12 @@ public class EruptUtil {
     }
 
     public static List<VLModel> getChoiceListFilter(EruptModel eruptModel, EruptFieldModel fieldModel, Object data) {
-        return enumFallback(eruptModel, fieldModel, getChoiceListFilter(eruptModel, fieldModel.getEruptField().edit(), data));
+        return getChoiceListFilter(eruptModel, fieldModel, data, null);
+    }
+
+    // parent: the form the row sits in, for a row of a sub-table
+    public static List<VLModel> getChoiceListFilter(EruptModel eruptModel, EruptFieldModel fieldModel, Object data, Object parent) {
+        return enumFallback(eruptModel, fieldModel, getChoiceListFilter(eruptModel, fieldModel.getEruptField().edit(), data, parent));
     }
 
     // A CHOICE field typed as a Java enum needs neither vl nor fetchHandler: its constants are the options,
@@ -228,15 +255,20 @@ public class EruptUtil {
 
     @SuppressWarnings("unchecked")
     public static List<VLModel> getChoiceListFilter(EruptModel eruptModel, Edit edit, Object data) {
+        return getChoiceListFilter(eruptModel, edit, data, null);
+    }
+
+    @SuppressWarnings("unchecked")
+    public static List<VLModel> getChoiceListFilter(EruptModel eruptModel, Edit edit, Object data, Object parent) {
         List<VLModel> vls = new ArrayList<>();
         if (edit.type() == EditType.CHOICE) {
             vls.addAll(Stream.of(edit.choiceType().vl()).map(vl -> new VLModel(vl.value(), vl.label(), vl.desc(), vl.color(), vl.disable())).toList());
             Stream.of(edit.choiceType().fetchHandler()).filter(clazz -> !clazz.isInterface()).forEach(clazz ->
-                    Optional.ofNullable(EruptSpringUtil.getBean(clazz).fetchFilter(data, edit.choiceType().fetchHandlerParams())).ifPresent(vls::addAll));
+                    Optional.ofNullable(EruptSpringUtil.getBean(clazz).fetchFilter(data, parent, edit.choiceType().fetchHandlerParams())).ifPresent(vls::addAll));
         } else if (edit.type() == EditType.MULTI_CHOICE) {
             vls.addAll(Stream.of(edit.multiChoiceType().vl()).map(vl -> new VLModel(vl.value(), vl.label(), vl.desc(), vl.color(), vl.disable())).toList());
             Stream.of(edit.multiChoiceType().fetchHandler()).filter(clazz -> !clazz.isInterface()).forEach(clazz ->
-                    Optional.ofNullable(EruptSpringUtil.getBean(clazz).fetchFilter(data, edit.multiChoiceType().fetchHandlerParams())).ifPresent(vls::addAll));
+                    Optional.ofNullable(EruptSpringUtil.getBean(clazz).fetchFilter(data, parent, edit.multiChoiceType().fetchHandlerParams())).ifPresent(vls::addAll));
         }
         if (eruptModel.isI18n()) {
             vls.forEach(vl -> vl.setLabel(I18nTranslate.$translate(vl.getLabel())));
@@ -338,27 +370,44 @@ public class EruptUtil {
             Edit edit = fieldModel.getEruptField().edit();
             if (edit.search().value() && edit.search().notNull()) {
                 Condition condition = conditionMap.get(fieldModel.getFieldName());
-                if (null == condition || null == condition.getValue()) {
-                    throw new EruptApiErrorTip(R.Status.INFO, edit.title() + " " + I18nTranslate.$translate("erupt.notnull"), R.PromptWay.MESSAGE);
+                // a null test carries no value and is a condition all the same
+                if (null != condition && (QueryExpression.NULL == condition.getExpression() || QueryExpression.NOT_NULL == condition.getExpression())) {
+                    continue;
                 }
-                if (condition.getValue() instanceof List) {
-                    if (((List<?>) condition.getValue()).isEmpty()) {
-                        throw new EruptApiErrorTip(R.Status.INFO + " " + edit.title() + " " + I18nTranslate.$translate("erupt.notnull"), R.PromptWay.MESSAGE);
-                    }
+                if (null == condition || null == condition.getValue()
+                        || (condition.getValue() instanceof Collection<?> values && values.isEmpty())) {
+                    throw new EruptApiErrorTip(R.Status.INFO, edit.title() + " " + I18nTranslate.$translate("erupt.notnull"), R.PromptWay.MESSAGE);
                 }
             }
         }
     }
 
+    /**
+     * The field rules of a submitted record: not null, format, number, length, XSS, and those of the forms it
+     * nests (COMBINE, MULTI_FORM rows). Every refused field is reported at once, one error per field in form
+     * order, a COMBINE's inner field by its path and a MULTI_FORM by its first refused row; an XSS hit stops at once. {@code DataProxy#validate} runs only on a record whose fields all
+     * passed, as a cross-field rule reads the others, and reports one error.
+     */
     public static R<Void> validateEruptValue(EruptModel eruptModel, JsonObject jsonObject) {
+        return validateEruptValue(eruptModel, jsonObject, null);
+    }
+
+    // scene: the write being validated, whose fields the user's field permissions may require; null: none
+    public static R<Void> validateEruptValue(EruptModel eruptModel, JsonObject jsonObject, FieldPowerHandler.Scene scene) {
+        List<R.FieldError> errors = new ArrayList<>();
         for (EruptFieldModel field : eruptModel.getEruptFieldModels()) {
-            R<Void> result = validateEruptField(eruptModel, field, jsonObject);
-            if (!result.isSuccess()) {
-                return result;
-            }
+            R<Void> result = validateEruptField(eruptModel, field, jsonObject, scene);
+            if (result.isSuccess()) continue;
+            // a nested form already named its own fields: their paths are prefixed with the one holding that form
+            R<Void> under = result.under(field.getFieldName());
+            if (result.getPromptWay() == R.PromptWay.DIALOG) return under;
+            errors.addAll(under.getErrors());
         }
+        if (!errors.isEmpty()) return R.error(errors);
         try {
             DataProxyInvoke.invoke(eruptModel, (dataProxy -> dataProxy.validate(GsonFactory.getGson().fromJson(jsonObject.toString(), eruptModel.getClazz()))));
+        } catch (EruptFieldException e) {
+            return R.error(List.of(new R.FieldError(e.getField(), e.getMessage())));
         } catch (EruptException e) {
             return R.error(e.getMessage());
         }
@@ -369,11 +418,11 @@ public class EruptUtil {
      * Validate one field of a submitted payload. Split out of {@link #validateEruptValue} to keep
      * the per-field rules readable; every caller validates a whole row.
      */
-    private static R<Void> validateEruptField(EruptModel eruptModel, EruptFieldModel field, JsonObject jsonObject) {
+    private static R<Void> validateEruptField(EruptModel eruptModel, EruptFieldModel field, JsonObject jsonObject, FieldPowerHandler.Scene scene) {
         {
             Edit edit = field.getEruptField().edit();
             JsonElement value = jsonObject.get(field.getFieldName());
-            if (edit.notNull()) {
+            if (edit.notNull() || (null != scene && FieldPowerInvoke.required(eruptModel.getEruptName(), field.getFieldName(), scene))) {
                 if (null == value || value.isJsonNull()) {
                     return R.error(edit.title() + " " + I18nTranslate.$translate("erupt.notnull"));
                 } else if (value.isJsonArray() && value.getAsJsonArray().isEmpty()) {
@@ -409,7 +458,9 @@ public class EruptUtil {
             }
             if (!AnnotationConst.EMPTY_STR.equals(edit.dynamic().condition())) {
                 if (null == value || value.isJsonNull()) {
-                    Object dependFieldValue = null == jsonObject.get(edit.dynamic().dependField()) ? null : jsonObject.get(edit.dynamic().dependField()).getAsString();
+                    // an unset field arrives as JSON null, which has no string form
+                    JsonElement depend = jsonObject.get(edit.dynamic().dependField());
+                    Object dependFieldValue = null == depend || depend.isJsonNull() ? null : depend.getAsString();
                     Map<String, Object> vars = new HashMap<>();
                     vars.put(LambdaSee.field(Dynamic.Var::getValue), dependFieldValue);
                     boolean dynamic = ScriptUtil.eval("!!(" + edit.dynamic().condition() + ")", vars, boolean.class);
@@ -499,6 +550,36 @@ public class EruptUtil {
         return TypeUtil.typeStrConvertObject(id, primaryField.getType());
     }
 
+    /**
+     * The rows a sub-table is left with: a submitted row that is already stored (same primary key)
+     * is written onto the stored row, which stays in the collection, instead of taking its place.
+     * A submitted row is a bare copy; left in the collection of a loaded entity it fails the next
+     * flush ("detached entity passed to persist"), which any query a DataProxy runs before the
+     * save sets off, and it would drop whatever the row holds beyond its form.
+     */
+    @SneakyThrows
+    private static List<Object> keepStoredRows(EruptFieldModel fieldModel, Collection<Object> stored, Collection<?> submitted) {
+        // nothing submitted for the sub-table: its rows stay
+        if (null == submitted) return new ArrayList<>(stored);
+        List<Object> rows = new ArrayList<>(submitted);
+        EruptModel rowModel = EruptCoreService.getErupt(fieldModel.getFieldReturnName());
+        if (stored.isEmpty() || null == rowModel) return rows;
+        Field pk = ReflectUtil.findClassField(rowModel.getClazz(), rowModel.getErupt().primaryKeyCol());
+        if (null == pk) return rows;
+        pk.setAccessible(true);
+        Map<Object, Object> storedByPk = new HashMap<>();
+        for (Object row : stored) Optional.ofNullable(pk.get(row)).ifPresent(id -> storedByPk.put(id, row));
+        rows.replaceAll(row -> {
+            try {
+                Object kept = null == pk.get(row) ? null : storedByPk.get(pk.get(row));
+                return null == kept ? row : dataTarget(rowModel, row, kept, SceneEnum.EDIT);
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        return rows;
+    }
+
     // Copy the non-empty data source of object A to object B
     public static Object dataTarget(EruptModel eruptModel, Object data, Object target, SceneEnum sceneEnum) {
         for (EruptFieldModel fieldModel : eruptModel.getEruptFieldModels()) {
@@ -513,6 +594,8 @@ public class EruptUtil {
      * PASSWORD placeholder, auto-trim and collection semantics to the field it changes.
      */
     public static void dataTargetField(EruptFieldModel fieldModel, Object data, Object target, SceneEnum sceneEnum) {
+        // an added field is written to its column by extendValues, not onto the entity
+        if (fieldModel.isExtend()) return;
         {
             EruptField eruptField = fieldModel.getEruptField();
             boolean readonly = sceneEnum == SceneEnum.EDIT ? eruptField.edit().readonly().edit() : eruptField.edit().readonly().add();
@@ -534,8 +617,9 @@ public class EruptUtil {
                         if (null == s) {
                             f.set(target, f.get(data));
                         } else {
+                            List<Object> rows = keepStoredRows(fieldModel, s, (Collection<?>) f.get(data));
                             s.clear();
-                            s.addAll((Collection<?>) f.get(data));
+                            s.addAll(rows);
                             f.set(target, s);
                         }
                     } else {
@@ -559,6 +643,7 @@ public class EruptUtil {
      */
     public static void copyEruptFields(EruptModel eruptModel, Object source, Object target) {
         for (EruptFieldModel fieldModel : eruptModel.getEruptFieldModels()) {
+            if (fieldModel.isExtend()) continue;
             Field field = fieldModel.getField();
             try {
                 field.setAccessible(true);
@@ -567,6 +652,44 @@ public class EruptUtil {
                 log.error("erupt data copy error", e);
             }
         }
+    }
+
+    /**
+     * The submitted values of the fields added to the model at runtime (erupt-designer extend mode),
+     * typed for their columns. Only the fields the payload names are returned, so an absent one keeps
+     * its stored value; so does one the form shows read-only or the user's field permissions close.
+     */
+    public static Map<String, Object> extendValues(EruptModel eruptModel, JsonObject data, SceneEnum sceneEnum) {
+        Map<String, Object> values = new LinkedHashMap<>();
+        FieldPowerHandler.Scene scene = sceneEnum == SceneEnum.ADD ? FieldPowerHandler.Scene.ADD : FieldPowerHandler.Scene.EDIT;
+        for (EruptFieldModel fieldModel : eruptModel.getEruptFieldModels()) {
+            if (!fieldModel.isExtend() || !data.has(fieldModel.getFieldName())) continue;
+            Edit edit = fieldModel.getEruptField().edit();
+            boolean readonly = sceneEnum == SceneEnum.EDIT ? edit.readonly().edit() : edit.readonly().add();
+            if (readonly && !edit.readonly().allowChange()) continue;
+            FieldPowerHandler.Access access = FieldPowerInvoke.access(eruptModel.getEruptName(), fieldModel.getFieldName(), scene);
+            if (FieldPowerHandler.Access.HIDDEN == access || FieldPowerHandler.Access.READONLY == access
+                    || FieldPowerHandler.Access.MASKED == access) continue;
+            JsonElement value = data.get(fieldModel.getFieldName());
+            Object typed = null == value || value.isJsonNull() ? null
+                    : GsonFactory.getGson().fromJson(value, fieldModel.getField().getGenericType());
+            if (typed instanceof String text && edit.type() == EditType.INPUT && edit.inputType().autoTrim()) typed = text.trim();
+            values.put(fieldModel.getFieldName(), typed);
+        }
+        return values;
+    }
+
+    // The stored values of the model's added fields put into a record's map, shown as generateEruptDataMap shows the others
+    public static void putExtendValues(EruptModel eruptModel, Map<String, Object> values, Map<String, Object> map) {
+        values.forEach((name, value) -> {
+            if (null == value) return;
+            FieldPowerHandler.Access access = FieldPowerInvoke.opened(eruptModel.getEruptName(), name);
+            if (null != access && FieldPowerHandler.Access.READONLY != access) {
+                if (FieldPowerHandler.Access.MASKED == access && value instanceof String) map.put(name, FieldPowerInvoke.mask(value));
+                return;
+            }
+            map.put(name, value);
+        });
     }
 
     // Clear the default values generated by serialized objects (verified through JSON strings)

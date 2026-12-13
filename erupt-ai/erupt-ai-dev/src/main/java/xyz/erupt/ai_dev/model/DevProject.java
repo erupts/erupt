@@ -8,6 +8,7 @@ import org.hibernate.annotations.TenantId;
 import xyz.erupt.ai_dev.proxy.DevProjectProxy;
 import xyz.erupt.annotation.Erupt;
 import xyz.erupt.annotation.EruptField;
+import xyz.erupt.annotation.EruptExtensible;
 import xyz.erupt.annotation.EruptI18n;
 import xyz.erupt.annotation.config.QueryExpression;
 import xyz.erupt.annotation.constant.AnnotationConst;
@@ -49,6 +50,7 @@ import java.util.Set;
 @Setter
 @Entity
 @EruptI18n
+@EruptExtensible
 public class DevProject extends MetaModelUpdateVo {
 
     // owner tenant, UpmsTenant.PLATFORM for the platform: stamped from the writer's session and

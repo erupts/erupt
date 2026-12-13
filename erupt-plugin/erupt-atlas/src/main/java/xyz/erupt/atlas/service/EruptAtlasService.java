@@ -22,6 +22,7 @@ import xyz.erupt.atlas.vo.AtlasView;
 import xyz.erupt.atlas.vo.PowerRow;
 import xyz.erupt.atlas.vo.ModelDetail;
 import xyz.erupt.core.constant.EruptConst;
+import xyz.erupt.core.constant.MenuTypeEnum;
 import xyz.erupt.core.i18n.I18nTranslate;
 import xyz.erupt.core.invoke.EruptRemoteRouterManager;
 import xyz.erupt.core.service.EruptApplication;
@@ -32,6 +33,8 @@ import xyz.erupt.core.view.EruptFieldModel;
 import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.jpa.dao.EruptDao;
 import xyz.erupt.upms.model.EruptMenu;
+import xyz.erupt.upms.model.EruptRole;
+import xyz.erupt.upms.service.EruptUserService;
 
 
 
@@ -99,6 +102,13 @@ public class EruptAtlasService {
     // Absent when the app runs without erupt-data-jpa; the menu audit is simply skipped then
     @Resource
     private ObjectProvider<EruptDao> eruptDaoProvider;
+
+    @Resource
+    private EruptUserService eruptUserService;
+
+    // the menu types whose page is the model itself, each served at /build/{type}/{model}
+    private static final Set<String> MODEL_PAGES = Set.of(MenuTypeEnum.TABLE.getCode(), MenuTypeEnum.SHEET.getCode(),
+            MenuTypeEnum.TREE.getCode(), MenuTypeEnum.FORM.getCode());
 
     public void scanCubes() {
         cubeClasses.clear();
@@ -241,7 +251,33 @@ public class EruptAtlasService {
         return new ModelDetail(model.getEruptName(), i18n(model.getClazz(), erupt.name()),
                 i18n(model.getClazz(), erupt.desc()), source(model.getClazz()),
                 tableOf(model.getClazz()), "erupt", EruptCoreService.isRuntimeErupt(model.getEruptName()),
-                erupt.primaryKeyCol(), powers(erupt.power()), dataProxy, fields, new ArrayList<>());
+                erupt.primaryKeyCol(), powers(erupt.power()), dataProxy, fields, new ArrayList<>(),
+                this.route(model.getEruptName()), this.access(model.getEruptName()));
+    }
+
+    // Who can see the model: each menu that opens it, and the enabled roles holding that menu.
+    // An administrator sees every menu without a role, so is not listed
+    private List<ModelDetail.Access> access(String eruptName) {
+        EruptDao eruptDao = eruptDaoProvider.getIfAvailable();
+        if (null == eruptDao) return new ArrayList<>();
+        List<EruptMenu> menus = eruptDao.lambdaQuery(EruptMenu.class).list().stream()
+                .filter(it -> eruptName.equalsIgnoreCase(it.getValue()) && MODEL_PAGES.contains(it.getType())).toList();
+        if (menus.isEmpty()) return new ArrayList<>();
+        List<EruptRole> roles = eruptDao.lambdaQuery(EruptRole.class).eq(EruptRole::getStatus, true).list();
+        List<ModelDetail.Access> access = new ArrayList<>();
+        for (EruptMenu menu : menus) {
+            List<String> holders = roles.stream().filter(it -> null != it.getMenus() && it.getMenus().stream()
+                    .anyMatch(m -> m.getId().equals(menu.getId()))).map(EruptRole::getName).sorted().toList();
+            access.add(new ModelDetail.Access(I18nTranslate.$translate(menu.getName()), menu.getType(), holders));
+        }
+        return access;
+    }
+
+    // Read off the caller's own menus: a page they may not open is no page to send them to
+    private String route(String eruptName) {
+        EruptMenu menu = eruptUserService.getEruptMenuByValue(eruptName);
+        if (null == menu || !MODEL_PAGES.contains(menu.getType())) return null;
+        return "/build/" + menu.getType() + "/" + menu.getValue();
     }
 
     private ModelDetail cubeDetail(String simpleName) {
@@ -263,7 +299,7 @@ public class EruptAtlasService {
             }
             return new ModelDetail(simpleName, i18n(cubeClass, cube.name()), i18n(cubeClass, cube.description()),
                     source(cubeClass), null,
-                    "cube", false, null, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), items);
+                    "cube", false, null, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), items, null, new ArrayList<>());
         }
         return null;
     }

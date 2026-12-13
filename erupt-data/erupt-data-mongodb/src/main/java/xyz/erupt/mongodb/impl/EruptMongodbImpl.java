@@ -27,6 +27,7 @@ import xyz.erupt.core.view.EruptFieldModel;
 import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.core.view.Page;
 
+import xyz.erupt.core.util.ReflectUtil;
 import java.lang.reflect.Field;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -50,6 +51,24 @@ public class EruptMongodbImpl implements IEruptDataService, ApplicationRunner {
     public Object findDataById(EruptModel eruptModel, Object id) {
         Query query = new Query(Criteria.where(eruptModel.getErupt().primaryKeyCol()).is(id));
         return mongoTemplate.findOne(query, eruptModel.getClazz());
+    }
+
+    // one find for all the keys, answered in the order asked for
+    @SneakyThrows
+    @Override
+    public List<Object> findDataByIds(EruptModel eruptModel, Collection<?> ids) {
+        String pk = eruptModel.getErupt().primaryKeyCol();
+        Field pkField = ReflectUtil.findClassField(eruptModel.getClazz(), pk);
+        pkField.setAccessible(true);
+        Map<Object, Object> found = new HashMap<>();
+        for (Object data : mongoTemplate.find(new Query(Criteria.where(pk).in(ids)), eruptModel.getClazz())) {
+            found.put(pkField.get(data), data);
+        }
+        List<Object> list = new ArrayList<>();
+        for (Object id : ids) {
+            if (found.containsKey(id)) list.add(found.get(id));
+        }
+        return list;
     }
 
     @SneakyThrows

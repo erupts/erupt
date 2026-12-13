@@ -12,8 +12,12 @@ import java.util.stream.Stream;
 public enum MenuTypeEnum {
 
     TABLE("table", "Table View", "Erupt Class Name"),
+    // the records as an editable sheet, saved cell by cell (Vis.Type.SHEET as the one view)
+    SHEET("sheet", "Sheet View", "Erupt Class Name"),
     TREE("tree", "Tree View", "Erupt Class Name"),
     FORM("form", "Form View", "Erupt Class Name"),
+    // a page of tabs: each child menu (a table, tree, form, sheet, link ...) is one tab, granted on its own
+    TABS("tabs", "Tab Page", null),
     BUTTON("button", "Function Button", null),
     API("api", "Interface Name", null),
     LINK("link", "Open Link in Frame", "URL"),
