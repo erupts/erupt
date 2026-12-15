@@ -68,7 +68,6 @@ public class KnowledgeDocument extends MetaModelUpdateVo {
     )
     private String attachment;
 
-    @Lob
     @Column(length = AnnotationConst.CONFIG_LENGTH)
     @EruptField(
             edit = @Edit(title = "Content", type = EditType.CODE_EDITOR,

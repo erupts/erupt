@@ -1,6 +1,5 @@
 package xyz.erupt.generator.base;
 
-import jakarta.persistence.Lob;
 import jakarta.persistence.Transient;
 import lombok.Getter;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -29,9 +28,9 @@ public enum GeneratorType {
     INPUT(EditType.INPUT, "Text Input", String.class.getSimpleName(), "inputType = @InputType"),
     PASSWORD(EditType.PASSWORD, "Password Input", String.class.getSimpleName(), null),
     TEXTAREA(EditType.TEXTAREA, "Textarea", String.class.getSimpleName(), null),
-    HTML_EDITOR(EditType.HTML_EDITOR, "Rich Text Editor", "@" + Lob.class.getSimpleName() + " " + String.class.getSimpleName(), null),
-    CODE_EDITOR(EditType.CODE_EDITOR, "Code Editor", "@" + Lob.class.getSimpleName() + " " + String.class.getSimpleName(), "codeEditType = @CodeEditorType(language = \"sql\")"),
-    MARKDOWN(EditType.MARKDOWN, "Markdown Editor", "@" + Lob.class.getSimpleName() + " " + String.class.getSimpleName(), null),
+    HTML_EDITOR(EditType.HTML_EDITOR, "Rich Text Editor", String.class.getSimpleName(), null),
+    CODE_EDITOR(EditType.CODE_EDITOR, "Code Editor", String.class.getSimpleName(), "codeEditType = @CodeEditorType(language = \"sql\")"),
+    MARKDOWN(EditType.MARKDOWN, "Markdown Editor", String.class.getSimpleName(), null),
     COLOR(EditType.COLOR, "Color Picker", String.class.getSimpleName(), null),
     ICON(EditType.ICON, "Icon Picker", String.class.getSimpleName(), null),
     NUMBER(EditType.NUMBER, "Number Input", Integer.class.getSimpleName(), "numberType = @NumberType"),
@@ -290,6 +289,14 @@ public enum GeneratorType {
     //whether the field points at another entity instead of holding a value
     public boolean ref() {
         return false;
+    }
+
+    //edited as a document rather than a line: stored in the dialect's unbounded text column (AnnotationConst.CONFIG_LENGTH)
+    public boolean longText() {
+        return switch (this) {
+            case HTML_EDITOR, CODE_EDITOR, MARKDOWN -> true;
+            default -> false;
+        };
     }
 
     //fields the user is likely to search on; text blobs and media are not among them

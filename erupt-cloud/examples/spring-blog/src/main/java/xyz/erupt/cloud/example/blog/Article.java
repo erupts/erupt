@@ -2,11 +2,11 @@ package xyz.erupt.cloud.example.blog;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import xyz.erupt.annotation.Erupt;
 import xyz.erupt.annotation.EruptField;
+import xyz.erupt.annotation.constant.AnnotationConst;
 import xyz.erupt.annotation.sub_erupt.Power;
 import xyz.erupt.annotation.sub_erupt.RowOperation;
 import xyz.erupt.annotation.sub_field.Edit;
@@ -99,15 +99,15 @@ public class Article extends BaseModel {
     @EruptField(views = @View(title = "Review At", sortable = true), edit = @Edit(title = "Review At"))
     private LocalDateTime reviewAt;
 
-    @Lob
+    @Column(length = AnnotationConst.CONFIG_LENGTH)
     @EruptField(edit = @Edit(title = "Content", type = EditType.HTML_EDITOR))
     private String content;
 
-    @Lob
+    @Column(length = AnnotationConst.CONFIG_LENGTH)
     @EruptField(edit = @Edit(title = "Notes", type = EditType.MARKDOWN))
     private String notes;
 
-    @Lob
+    @Column(length = AnnotationConst.CONFIG_LENGTH)
     @EruptField(edit = @Edit(title = "Meta (JSON)", type = EditType.CODE_EDITOR, codeEditType = @CodeEditorType(language = "json")))
     private String meta;
 

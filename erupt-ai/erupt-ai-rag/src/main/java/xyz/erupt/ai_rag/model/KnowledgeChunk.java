@@ -55,7 +55,6 @@ public class KnowledgeChunk extends BaseModel {
     )
     private Integer seq;
 
-    @Lob
     @Column(length = AnnotationConst.CONFIG_LENGTH)
     @EruptField(
             views = @View(title = "Text"),

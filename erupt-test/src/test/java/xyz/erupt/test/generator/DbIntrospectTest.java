@@ -195,6 +195,20 @@ public class DbIntrospectTest extends EruptApplicationTests {
     }
 
     @Test
+    public void longTextColumnTest() {
+        //a document edited field goes to the dialect's unbounded text column, never a LOB (oid on PostgreSQL)
+        GeneratorClass clazz = introspect("e_gen_audit");
+        GeneratorField field = clazz.getFields().stream().filter(it -> !Boolean.TRUE.equals(it.getPrimaryKey())
+                && "String".equals(it.getType().fieldType(it))).findFirst().orElseThrow();
+        field.setType(GeneratorType.MARKDOWN);
+        field.setJavaType(null);
+        String code = CodeRender.render(clazz);
+        assertTrue(code.contains("length = AnnotationConst.CONFIG_LENGTH"), code);
+        assertTrue(code.contains("import xyz.erupt.annotation.constant.AnnotationConst;"), code);
+        assertFalse(code.contains("@Lob"), code);
+    }
+
+    @Test
     public void dataSourceChoiceTest() {
         //the primary datasource is always offered, erupt-designer registers a second one
         assertTrue(dbIntrospectService.dataSources().stream().anyMatch(it -> "dataSource".equals(it.getValue())));

@@ -1,5 +1,6 @@
 package xyz.erupt.generator.service;
 
+import xyz.erupt.annotation.constant.AnnotationConst;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.generator.base.GeneratorType;
 import xyz.erupt.generator.base.SuperModel;
@@ -88,6 +89,7 @@ public class CodeRender {
         GeneratorType type = field.getType();
         String fieldType = fieldType(field);
         Collections.addAll(imports, type.imports());
+        if (type.longText() && String.class.getSimpleName().equals(fieldType)) imports.add(AnnotationConst.class.getName());
         Optional.ofNullable(TYPE_IMPORTS.get(baseType(fieldType))).ifPresent(imports::add);
         StringBuilder sb = new StringBuilder();
         sb.append(INDENT).append("@EruptField(\n");
@@ -122,9 +124,12 @@ public class CodeRender {
         if (null != field.getColumnName() && !field.getColumnName().isEmpty()) {
             attrs.add("name = \"" + field.getColumnName() + "\"");
         }
-        if (null != field.getLength() && field.getLength() > 0 && field.getLength() != DEFAULT_LENGTH
-                && fieldType.endsWith(String.class.getSimpleName()) && !fieldType.startsWith("@Lob")) {
-            attrs.add("length = " + field.getLength());
+        if (String.class.getSimpleName().equals(fieldType)) {
+            if (field.getType().longText()) {
+                attrs.add("length = " + AnnotationConst.class.getSimpleName() + ".CONFIG_LENGTH");
+            } else if (null != field.getLength() && field.getLength() > 0 && field.getLength() != DEFAULT_LENGTH) {
+                attrs.add("length = " + field.getLength());
+            }
         }
         return attrs.isEmpty() ? null : "@Column(" + String.join(", ", attrs) + ")";
     }
@@ -134,7 +139,7 @@ public class CodeRender {
                 ? field.getType().fieldType(field) : field.getJavaType();
     }
 
-    //Set<Dept> -> Set, @Lob String -> String
+    //Set<Dept> -> Set
     private static String baseType(String fieldType) {
         String type = fieldType.contains("<") ? fieldType.substring(0, fieldType.indexOf('<')) : fieldType;
         return type.substring(type.lastIndexOf(' ') + 1);

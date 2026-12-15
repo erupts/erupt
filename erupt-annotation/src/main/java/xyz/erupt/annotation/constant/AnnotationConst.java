@@ -20,5 +20,6 @@ public class AnnotationConst {
 
     public static final int REMARK_LENGTH = 2000;
 
-    public static final int CONFIG_LENGTH = 10_485_760;
+    // Hibernate's Length.LONG32: the dialect's unbounded text column (text, longtext, clob, varchar(max)), never a LOB
+    public static final int CONFIG_LENGTH = Integer.MAX_VALUE;
 }
