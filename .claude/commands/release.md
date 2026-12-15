@@ -1,5 +1,5 @@
 ---
-description: Ship a new erupt version — merge develop→master on erupt/erupt-web and tag them with the changelog from erupt-docs, tag erupt-cube/erupt-flow/erupt-tenant
+description: Ship a new erupt version — merge develop→master on erupt/erupt-web, tag them with the changelog from erupt-docs, tag erupt-cube/erupt-flow/erupt-tenant/erupt-iam, cut the previous line's maintenance branch, publish a GitHub Release for every tag
 argument-hint: <version, e.g. 2.4.0>
 allowed-tools: Bash, Read, Grep
 ---
@@ -10,17 +10,20 @@ Release version: **$ARGUMENTS** (call it `VER` below).
 
 If no version was given above, read it from `<version>` in `erupt/pom.xml` and ask the user to confirm.
 
-Publishing to Maven Central is done by the user, not by this command.
+Publishing to Maven Central and pushing the Docker image (`erupt-deploy/erupt-docker/deploy.sh`,
+`erupts/erupt:VER` and `:latest` on Docker Hub) are done by the user, not by this command — but the final
+report must remind the user of both, with the current state of each.
 
 Repos are siblings under `~/Code`:
 
 | Repo | Branches | What happens |
 |------|----------|--------------|
-| `erupt` | develop → master | merge, tag `VER` with the changelog |
-| `erupt-web` | develop → master | merge, tag `VER` with the changelog |
-| `erupt-cube` | main | tag `VER` |
-| `erupt-flow` | main | tag `VER` |
-| `erupt-tenant` | master | tag `VER` |
+| `erupt` | develop → master | merge, tag `VER` with the changelog, maintenance branch, release |
+| `erupt-web` | develop → master | merge, tag `VER` with the changelog, maintenance branch, release |
+| `erupt-cube` | main | tag `VER`, release |
+| `erupt-flow` | main | tag `VER`, release |
+| `erupt-tenant` | master | tag `VER`, release |
+| `erupt-iam` | master | tag `VER`, release (commercial module, private repo) |
 
 ## Step 1 — merge and tag
 
@@ -30,8 +33,9 @@ Repos are siblings under `~/Code`:
 - Every repo above has a clean working tree, is on the branch in the table and is level with its remote
   after `git fetch`. Untracked `.flattened-pom.xml` files do not count.
 - Tag `VER` exists neither locally nor on `origin` (`git ls-remote --tags origin VER`) in any repo.
-- `erupt-cube`, `erupt-flow` and `erupt-tenant` already depend on erupt `VER` in their `pom.xml`, and
-  each has commits since its previous tag (`git log --oneline $(git describe --tags --abbrev=0)..HEAD`).
+- `erupt-cube`, `erupt-flow`, `erupt-tenant` and `erupt-iam` already depend on erupt `VER` in their
+  `pom.xml`, and each has commits since its previous tag
+  (`git log --oneline $(git describe --tags --abbrev=0)..HEAD`; a repo with no tag yet passes).
 - `~/Code/erupt-docs/en/guide/changelog.md` has a `## VER (` section. Read the local file as it is; do
   not pull or edit erupt-docs. If the section is missing, stop and ask the user.
 
@@ -77,7 +81,7 @@ Show the commit each tag will point at.
   git push origin "$VER"
   ```
 
-- `erupt-cube`, `erupt-flow`, `erupt-tenant`: annotated tag on the current HEAD of their branch.
+- `erupt-cube`, `erupt-flow`, `erupt-tenant`, `erupt-iam`: annotated tag on the current HEAD of their branch.
 
   ```bash
   git tag -a "$VER" -m "<repo> $VER"
@@ -85,6 +89,57 @@ Show the commit each tag will point at.
   ```
 
 Tags are `VER` without a `v` prefix.
+
+`erupt-flow` also has a Gitee push URL with no credentials on this machine; that push fails and is
+ignored — only GitHub counts.
+
+### 1.5 Maintenance branch for the previous line (erupt, erupt-web)
+
+Only when `VER` opens a new line, i.e. it is a major or minor release (`x.y.0`); a patch release
+(`x.y.z`, z > 0) skips this step.
+
+Name the branch after the line being left behind, with a literal `x` for the patch: releasing `2.5.0`
+creates `2.4.x`. It points at the last master commit before this release's merge, which is the first
+parent of the merge commit from 1.3. Skip a repo whose branch already exists.
+
+```bash
+MERGE=<merge commit from 1.3>
+git push origin "$(git rev-parse "$MERGE^1"):refs/heads/$PREV_LINE"      # PREV_LINE=2.4.x
+```
+
+### 1.6 GitHub Releases
+
+A tag alone is not a release: every repo that got a tag gets a GitHub Release with the same name,
+and `VER` is marked latest.
+
+- `erupt`, `erupt-web`: the body is the changelog without its first line (the version heading is the
+  release title already), with the VitePress containers turned into what GitHub renders and the
+  in-page anchors made absolute:
+
+  ```bash
+  BODY=<scratchpad>/release-body-$VER.md
+  sed '1d' "$NOTES" \
+    | sed -E 's#\]\(\#([a-z0-9-]+)\)#](https://docs.erupt.xyz/en/guide/changelog\#\1)#g' \
+    | awk '/^:::warning/ {w = 1; t = $0; sub(/^:::warning ?/, "", t); print "> [!WARNING]"
+                          if (t != "") print "> **" t "**"; next}
+           /^::: details/ {d = 1; t = $0; sub(/^::: details ?/, "", t)
+                           print "<details>"; print "<summary>" t "</summary>"; print ""; next}
+           /^:::[[:space:]]*$/ {if (d) {print ""; print "</details>"} w = 0; d = 0; next}
+           w {print "> " $0; next} {print}' \
+    | sed '1{/^$/d;}' > "$BODY"
+  grep -c ':::' "$BODY"      # must be 0
+  gh release create "$VER" --repo <owner/repo> --verify-tag --title "$VER" --notes-file "$BODY" --latest
+  ```
+
+- `erupt-cube`, `erupt-flow`, `erupt-tenant`, `erupt-iam`: generated notes since the previous tag
+  (leave `--notes-start-tag` out for a repo's first tag).
+
+  ```bash
+  gh release create "$VER" --repo <owner/repo> --verify-tag --title "$VER" --generate-notes \
+    --notes-start-tag <previous tag> --latest
+  ```
+
+When back-filling a release for an older tag, pass `--latest=false` so it does not take the badge.
 
 ## Rules
 
@@ -94,4 +149,13 @@ Tags are `VER` without a `v` prefix.
 
 ## Final report
 
-Version, the two merge PR links and merge commits, and a table of repo → tag → commit → pushed.
+Version, the two merge PR links and merge commits, a table of repo → tag → commit → pushed → release
+link, and the maintenance branches created (or why none).
+
+Then the reminders, each with what is live right now:
+
+- Maven Central: `curl -s -o /dev/null -w '%{http_code}' https://repo1.maven.org/maven2/xyz/erupt/erupt-spring-boot-starter/$VER/erupt-spring-boot-starter-$VER.pom`
+  (200 = published).
+- Docker Hub: the newest tags from `https://hub.docker.com/v2/repositories/erupts/erupt/tags?page_size=5`.
+  The image builds from the released artifacts, so it comes after Maven Central (or on a machine that has
+  `VER` installed locally).
