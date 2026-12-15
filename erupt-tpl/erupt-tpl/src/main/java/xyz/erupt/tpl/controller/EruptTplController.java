@@ -62,7 +62,7 @@ public class EruptTplController implements EruptRouter.VerifyHandler {
      */
     @SuppressWarnings("unchecked")
     @GetMapping(value = "/**", produces = HTML_MIME_TYPE)
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.MENU, verifyHandler = EruptTplController.class,
+    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, verifyHandler = EruptTplController.class,
             verifyMethod = EruptRouter.VerifyMethod.PARAM)
     public void eruptTplPage(HttpServletRequest request, HttpServletResponse response) throws Exception {
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
@@ -83,7 +83,7 @@ public class EruptTplController implements EruptRouter.VerifyHandler {
     }
 
     @Override
-    public String convertAuthStr(EruptRouter eruptRouter, HttpServletRequest request, String authStr) {
+    public String convertAuthStr(EruptRouter eruptRouter, HttpServletRequest request) {
         return request.getRequestURI().split(EruptRestPath.ERUPT_API + EruptTplController.TPL + "/")[1];
     }
 
@@ -95,7 +95,7 @@ public class EruptTplController implements EruptRouter.VerifyHandler {
      * @page
      */
     @GetMapping(value = "/html-field/{erupt}/{field}", produces = HTML_MIME_TYPE)
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, verifyMethod = EruptRouter.VerifyMethod.PARAM)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, verifyMethod = EruptRouter.VerifyMethod.PARAM)
     public void eruptFieldHtml(@PathVariable("erupt") String eruptName, @PathVariable("field") String field, HttpServletResponse response) {
         EruptModel eruptModel = EruptCoreService.getErupt(eruptName);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
@@ -113,7 +113,7 @@ public class EruptTplController implements EruptRouter.VerifyHandler {
      * @page
      */
     @GetMapping(value = "/operation-tpl/{erupt}/{code}", produces = HTML_MIME_TYPE)
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, verifyMethod = EruptRouter.VerifyMethod.PARAM)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, verifyMethod = EruptRouter.VerifyMethod.PARAM)
     public void operationTpl(@PathVariable("erupt") String eruptName, @PathVariable("code") String code,
                              @RequestParam(value = "ids", required = false) String[] ids, HttpServletResponse response) {
         EruptModel eruptModel = EruptCoreService.getErupt(eruptName);
@@ -138,7 +138,7 @@ public class EruptTplController implements EruptRouter.VerifyHandler {
      * @page
      */
     @GetMapping(value = "/vis-tpl/{erupt}/{code}", produces = HTML_MIME_TYPE)
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, verifyMethod = EruptRouter.VerifyMethod.PARAM)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, verifyMethod = EruptRouter.VerifyMethod.PARAM)
     public void visTpl(@PathVariable("erupt") String eruptName, @PathVariable("code") String code, HttpServletResponse response) {
         EruptModel eruptModel = EruptCoreService.getErupt(eruptName);
         Vis vis = Arrays.stream(eruptModel.getErupt().vis()).filter(it ->
@@ -158,7 +158,7 @@ public class EruptTplController implements EruptRouter.VerifyHandler {
      * @page
      */
     @GetMapping(value = "/view-tpl/{erupt}/{field}/{id}", produces = HTML_MIME_TYPE)
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, verifyMethod = EruptRouter.VerifyMethod.PARAM)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, verifyMethod = EruptRouter.VerifyMethod.PARAM)
     public void viewTpl(@PathVariable("erupt") String eruptName, @PathVariable("field") String field,
                         @PathVariable("id") String id, HttpServletResponse response) {
         EruptModel eruptModel = EruptCoreService.getErupt(eruptName);

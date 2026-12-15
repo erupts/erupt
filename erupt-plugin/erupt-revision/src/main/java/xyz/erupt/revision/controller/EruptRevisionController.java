@@ -32,13 +32,13 @@ public class EruptRevisionController {
     private EruptRevisionService eruptRevisionService;
 
     @GetMapping("/{erupt}/{id}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
     public R<List<RevisionVo>> list(@PathVariable("erupt") String erupt, @PathVariable("id") String id) {
         return R.ok(eruptRevisionService.list(erupt, id));
     }
 
     @PostMapping("/{erupt}/{id}/{revisionId}/rollback")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
     public R<Void> rollback(@PathVariable("erupt") String erupt, @PathVariable("id") String id,
                             @PathVariable("revisionId") Long revisionId) {
         eruptRevisionService.rollback(erupt, id, revisionId);
@@ -47,7 +47,7 @@ public class EruptRevisionController {
 
     /** Brings a deleted record back from the recycle bin; the body is the record's primary key, which may be new. */
     @PostMapping("/{erupt}/{id}/restore")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
     public R<Object> restore(@PathVariable("erupt") String erupt, @PathVariable("id") String id) {
         return R.ok(eruptRevisionService.restore(erupt, id));
     }

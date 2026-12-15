@@ -3,7 +3,10 @@ package xyz.erupt.core.annotation;
 import jakarta.servlet.http.HttpServletRequest;
 import xyz.erupt.annotation.config.Comment;
 
+import org.springframework.web.servlet.HandlerMapping;
+
 import java.lang.annotation.*;
+import java.util.Map;
 
 /**
  * @author YuePeng
@@ -15,12 +18,6 @@ import java.lang.annotation.*;
 @Comment("API menu permission verification, only effective for interfaces under /erupt-api/**")
 public @interface EruptRouter {
 
-    @Comment("Split the request path by '/', defines which index position character serves as the menu permission identifier")
-    int authIndex() default 0;
-
-    @Comment("Used together with authIndex; the effective permission index position is: skipAuthIndex + authIndex")
-    int skipAuthIndex() default 2;
-
     @Comment("High-privilege security check mechanism; must not be bypassed for any reason")
     boolean highSafe() default false;
 
@@ -30,7 +27,8 @@ public @interface EruptRouter {
     @Comment("Permission verification method")
     VerifyMethod verifyMethod() default EruptRouter.VerifyMethod.HEADER;
 
-    @Comment("Define route verification rules")
+    @Comment("Names the menu a MENU route is checked against; required for a MENU route. An ERUPT route is checked " +
+            "against its {erupt} path variable")
     Class<? extends VerifyHandler> verifyHandler() default VerifyHandler.class;
 
     @Comment("Whether erupt-cloud-server may forward this API to the node that owns the erupt. " +
@@ -149,13 +147,17 @@ public @interface EruptRouter {
     interface VerifyHandler {
 
         /**
-         * Dynamically convert the authorization menu permission identifier string
-         *
-         * @param authStr the original permission identifier string
-         * @return the new permission string
+         * The menu value a MENU route is checked against
          */
-        default String convertAuthStr(EruptRouter eruptRouter, HttpServletRequest request, String authStr) {
-            return authStr;
+        String convertAuthStr(EruptRouter eruptRouter, HttpServletRequest request);
+
+        /**
+         * A path variable of the matched route, as Spring resolved it before any interceptor runs
+         */
+        @SuppressWarnings("unchecked")
+        static String pathVariable(HttpServletRequest request, String name) {
+            return request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE) instanceof Map<?, ?> vars
+                    ? ((Map<String, String>) vars).get(name) : null;
         }
 
     }

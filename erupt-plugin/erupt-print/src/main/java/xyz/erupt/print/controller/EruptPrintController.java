@@ -38,7 +38,7 @@ public class EruptPrintController {
     private EruptService eruptService;
 
     @PostMapping("/{erupt}/{id}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT)
     public R<String> print(@PathVariable("erupt") String erupt, @PathVariable("id") String id, @RequestParam("config") Long configId) {
         EruptModel eruptModel = EruptCoreService.getErupt(erupt);
         // the template is one a print manager saved for this model: a request names it, it never carries it
@@ -60,7 +60,7 @@ public class EruptPrintController {
         return R.ok(PrintVar.PRINT_VAR_MAP.values().stream().map(it -> new VLModel(it.code(), it.name())).toList());
     }
 
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT)
     @GetMapping("/{erupt}/prints")
     public R<List<EruptPrintConfig>> prints(@PathVariable("erupt") String erupt) {
         return R.ok(eruptDao.lambdaQuery(EruptPrintConfig.class).eq(EruptPrintConfig::getErupt, erupt).list());

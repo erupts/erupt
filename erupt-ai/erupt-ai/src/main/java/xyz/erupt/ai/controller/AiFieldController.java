@@ -65,7 +65,7 @@ public class AiFieldController {
      * actually opted in, and that the caller may write the record at all.
      */
     @PostMapping(value = "/{erupt}/{fieldName}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT)
     public SseEmitter generate(@PathVariable("erupt") String eruptName,
                                @PathVariable("fieldName") String fieldName,
                                @RequestBody AiFieldRequest request) {

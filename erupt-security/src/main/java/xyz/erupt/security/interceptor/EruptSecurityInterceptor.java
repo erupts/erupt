@@ -6,14 +6,18 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.event.ContextRefreshedEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.AsyncHandlerInterceptor;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import xyz.erupt.core.annotation.EruptRouter;
 import xyz.erupt.core.constant.EruptConst;
+import xyz.erupt.core.constant.EruptRestPath;
 import xyz.erupt.core.context.MetaContext;
 import xyz.erupt.core.context.MetaErupt;
 import xyz.erupt.core.context.MetaUser;
@@ -82,6 +86,29 @@ public class EruptSecurityInterceptor implements AsyncHandlerInterceptor {
         return true;
     }
 
+    /**
+     * An ERUPT route is authorized against the erupt its path names and a MENU route against its verifyHandler,
+     * so one that lacks it can only fail at request time. Found here instead, when the application starts.
+     */
+    @EventListener
+    public void checkRoutes(ContextRefreshedEvent event) {
+        event.getApplicationContext().getBeansOfType(RequestMappingHandlerMapping.class).values().forEach(mapping ->
+                mapping.getHandlerMethods().forEach((info, method) -> {
+                    EruptRouter eruptRouter = method.getMethodAnnotation(EruptRouter.class);
+                    if (null == eruptRouter) return;
+                    if (eruptRouter.verifyType() == EruptRouter.VerifyType.MENU && eruptRouter.verifyHandler().isInterface()) {
+                        throw new IllegalStateException("@EruptRouter(verifyType = MENU) needs a verifyHandler: " + method);
+                    }
+                    if (eruptRouter.verifyType() != EruptRouter.VerifyType.ERUPT) return;
+                    for (String pattern : info.getPatternValues()) {
+                        if (!pattern.contains(EruptRestPath.ERUPT_NAME_HOLDER)) {
+                            throw new IllegalStateException("@EruptRouter(verifyType = ERUPT) needs the path variable "
+                                    + EruptRestPath.ERUPT_NAME_HOLDER + ": " + pattern + " → " + method);
+                        }
+                    }
+                }));
+    }
+
     @Override
     public boolean preHandle(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler) throws IOException {
         EruptRouter eruptRouter = null;
@@ -140,16 +167,14 @@ public class EruptSecurityInterceptor implements AsyncHandlerInterceptor {
             return false;
         }
         //Permission verification
-        String authStr = request.getServletPath().split("/")[eruptRouter.skipAuthIndex() + eruptRouter.authIndex()];
         switch (eruptRouter.verifyType()) {
             case LOGIN -> {
 
             }
             case MENU -> {
-                if (!eruptRouter.verifyHandler().isInterface()) {
-                    authStr = EruptSpringUtil.getBean(eruptRouter.verifyHandler()).convertAuthStr(eruptRouter, request, authStr);
-                }
-                if (null == eruptUserService.getEruptMenuByValue(authStr)) {
+                String authStr = eruptRouter.verifyHandler().isInterface() ? null
+                        : EruptSpringUtil.getBean(eruptRouter.verifyHandler()).convertAuthStr(eruptRouter, request);
+                if (null == authStr || null == eruptUserService.getEruptMenuByValue(authStr)) {
                     response.setStatus(HttpStatus.FORBIDDEN.value());
                     response.sendError(HttpStatus.FORBIDDEN.value());
                     return false;
@@ -157,6 +182,12 @@ public class EruptSecurityInterceptor implements AsyncHandlerInterceptor {
                 MetaContext.register(new MetaErupt(null, authStr));
             }
             case ERUPT -> {
+                // the erupt the route serves: its {erupt} path variable, which has to be the erupt the client named
+                String authStr = EruptRouter.VerifyHandler.pathVariable(request, EruptRestPath.ERUPT_VAR);
+                if (null == authStr) {
+                    response.setStatus(HttpStatus.NOT_FOUND.value());
+                    return false;
+                }
                 EruptModel eruptModel = EruptCoreService.getEruptWithRemote(eruptName);
                 if (StringUtils.isNotBlank(parentEruptName)) {
                     // The client claims this request serves a sub-form of parentEruptName; verify the

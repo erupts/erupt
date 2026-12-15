@@ -31,47 +31,47 @@ public class EruptCommentController {
     private EruptCommentService eruptCommentService;
 
     @GetMapping("/{erupt}/{id}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
     public R<List<CommentVo>> list(@PathVariable("erupt") String erupt, @PathVariable("id") String id) {
         return R.ok(eruptCommentService.list(erupt, id));
     }
 
     // comment count per record for the rows of one table page: body is the list of record ids
     @PostMapping("/{erupt}/counts")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
     public R<Map<String, Long>> counts(@PathVariable("erupt") String erupt, @RequestBody List<String> ids) {
         return R.ok(eruptCommentService.counts(erupt, ids));
     }
 
     @GetMapping("/{erupt}/mention-users")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
     public R<List<MentionVo>> mentionUsers(@PathVariable("erupt") String erupt,
                                            @RequestParam(value = "keyword", required = false) String keyword) {
         return R.ok(eruptCommentService.mentionCandidates(keyword));
     }
 
     @PostMapping("/{erupt}/{id}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
     public R<CommentVo> add(@PathVariable("erupt") String erupt, @PathVariable("id") String id, @RequestBody CommentInput input) {
         return R.ok(eruptCommentService.add(erupt, id, input));
     }
 
     @PutMapping("/{erupt}/{id}/{commentId}/resolved")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
     public R<CommentVo> resolved(@PathVariable("erupt") String erupt, @PathVariable("id") String id,
                                  @PathVariable("commentId") Long commentId, @RequestParam("value") boolean value) {
         return R.ok(eruptCommentService.setResolved(erupt, id, commentId, value));
     }
 
     @PutMapping("/{erupt}/{id}/{commentId}/pinned")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
     public R<CommentVo> pinned(@PathVariable("erupt") String erupt, @PathVariable("id") String id,
                                @PathVariable("commentId") Long commentId, @RequestParam("value") boolean value) {
         return R.ok(eruptCommentService.setPinned(erupt, id, commentId, value));
     }
 
     @DeleteMapping("/{erupt}/{id}/{commentId}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
     public R<Void> delete(@PathVariable("erupt") String erupt, @PathVariable("id") String id, @PathVariable("commentId") Long commentId) {
         eruptCommentService.delete(erupt, id, commentId);
         return R.ok();

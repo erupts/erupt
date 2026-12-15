@@ -57,7 +57,7 @@ public class EruptComponentController {
      */
     @SuppressWarnings("unchecked")
     @PostMapping("/auto-complete/{erupt}/{field}")
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.AUTO_COMPLETE)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.AUTO_COMPLETE)
     public List<Object> autoCompleteValue(@PathVariable("erupt") String eruptName,
                                           @PathVariable("field") String field,
                                           @RequestParam("val") String val,
@@ -93,7 +93,7 @@ public class EruptComponentController {
      * @return value/label pairs
      */
     @GetMapping("/choice-item/{erupt}/{field}")
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.OPTIONS)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.OPTIONS)
     public List<VLModel> choiceItem(@PathVariable("erupt") String eruptName,
                                     @PathVariable("field") String field) {
         // an erupt-cloud node erupt's static options are answered here, from its node's build
@@ -112,7 +112,7 @@ public class EruptComponentController {
      * @return value/label pairs
      */
     @PostMapping("/choice-item-filter/{erupt}/{field}")
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.OPTIONS)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.OPTIONS)
     public List<VLModel> choiceFilter(@PathVariable("erupt") String eruptName,
                                       @PathVariable("field") String field,
                                       @RequestBody JsonObject data) {
@@ -141,7 +141,7 @@ public class EruptComponentController {
      * @return tags
      */
     @PostMapping("/tags-item/{erupt}/{field}")
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.OPTIONS)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.OPTIONS)
     public List<String> tagsItem(@PathVariable("erupt") String eruptName,
                                  @PathVariable("field") String field,
                                  @RequestBody JsonObject data
@@ -169,7 +169,7 @@ public class EruptComponentController {
      * @return mention candidates
      */
     @PostMapping("/textarea-mention/{erupt}/{field}")
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT)
     public List<String> textareaMention(@PathVariable("erupt") String eruptName,
                                         @PathVariable("field") String field,
                                         @RequestBody JsonObject data
@@ -191,7 +191,7 @@ public class EruptComponentController {
      */
     @SuppressWarnings("unchecked")
     @PostMapping("/button/{erupt}/{field}")
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.BUTTON)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.BUTTON)
     public R<EruptButtonVo> buttonClick(@PathVariable("erupt") String eruptName,
                                         @PathVariable("field") String field,
                                         @RequestBody JsonObject data) {
@@ -222,7 +222,7 @@ public class EruptComponentController {
      * @return hint words
      */
     @GetMapping("/code-edit-hints/{erupt}/{field}")
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT)
     public List<String> codeEditHints(@PathVariable("erupt") String eruptName,
                                       @PathVariable("field") String field) {
         EruptFieldModel fieldModel = EruptCoreService.getErupt(eruptName).getEruptFieldMap().get(field);

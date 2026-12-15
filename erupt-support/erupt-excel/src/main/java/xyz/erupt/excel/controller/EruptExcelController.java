@@ -94,7 +94,7 @@ public class EruptExcelController {
      * @return format code and display name of every registered codec
      */
     @GetMapping("/formats")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.LOGIN)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.LOGIN)
     public List<Map<String, Object>> formats() {
         return codecs.list().stream().map(it -> Map.<String, Object>of("format", it.format(), "name", it.name())).toList();
     }
@@ -107,7 +107,7 @@ public class EruptExcelController {
      * @download
      */
     @GetMapping(value = "/template/{erupt}")
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.IMPORTABLE, resolve = EruptRouter.Resolve.EXCEL_TEMPLATE)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.IMPORTABLE, resolve = EruptRouter.Resolve.EXCEL_TEMPLATE)
     // The template is always Excel: it carries the validations and hints a text format cannot
     public void template(@PathVariable("erupt") String eruptName,
                          HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -131,7 +131,7 @@ public class EruptExcelController {
      */
     @PostMapping("/export/{erupt}")
     @EruptRecordOperate(value = "Export", dynamicConfig = EruptRecordNaming.class)
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.EXPORT,
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.EXPORT,
             payload = EruptRouter.Payload.TABLE_QUERY, resolve = EruptRouter.Resolve.EXCEL_EXPORT)
     public void export(@PathVariable("erupt") String eruptName,
                        @RequestBody TableQuery tableQuery,
@@ -162,7 +162,7 @@ public class EruptExcelController {
      */
     @PostMapping("/import/{erupt}")
     @EruptRecordOperate(value = "Import", dynamicConfig = EruptRecordNaming.class)
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.IMPORTABLE, resolve = EruptRouter.Resolve.EXCEL_IMPORT)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.IMPORTABLE, resolve = EruptRouter.Resolve.EXCEL_IMPORT)
     @Transactional
     public R<Void> importData(@PathVariable("erupt") String eruptName, @RequestParam("file") MultipartFile file) {
         EruptModel eruptModel = EruptCoreService.getErupt(eruptName);

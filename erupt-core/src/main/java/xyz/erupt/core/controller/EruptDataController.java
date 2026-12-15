@@ -81,7 +81,7 @@ public class EruptDataController {
      * @return one page of rows as maps keyed by field name
      */
     @PostMapping({"/table/{erupt}"})
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.QUERY, payload = EruptRouter.Payload.TABLE_QUERY, resolve = EruptRouter.Resolve.PAGE)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.QUERY, payload = EruptRouter.Payload.TABLE_QUERY, resolve = EruptRouter.Resolve.PAGE)
     public Page getEruptData(@PathVariable("erupt") String eruptName, @RequestBody TableQuery tableQuery) {
         if (tableQuery.getPageSize() > MAX_PAGE_SIZE) {
             tableQuery.setPageSize(MAX_PAGE_SIZE);
@@ -102,7 +102,7 @@ public class EruptDataController {
      * @return column name to aggregated value
      */
     @PostMapping("/aggregate/{erupt}")
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.QUERY, payload = EruptRouter.Payload.TABLE_QUERY)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.QUERY, payload = EruptRouter.Payload.TABLE_QUERY)
     public Map<String, Object> getEruptAggregate(@PathVariable("erupt") String eruptName, @RequestBody TableQuery tableQuery) {
         return eruptService.getEruptAggregate(EruptCoreService.getErupt(eruptName), tableQuery);
     }
@@ -114,7 +114,7 @@ public class EruptDataController {
      * @return nested tree nodes
      */
     @GetMapping("/tree/{erupt}")
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.QUERY, resolve = EruptRouter.Resolve.TREE)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.QUERY, resolve = EruptRouter.Resolve.TREE)
     public Collection<TreeModel> getEruptTreeData(@PathVariable("erupt") String eruptName) {
         EruptModel eruptModel = EruptCoreService.getErupt(eruptName);
         Erupts.powerLegal(eruptModel, PowerObject::isQuery);
@@ -132,7 +132,7 @@ public class EruptDataController {
      */
     @GetMapping("/init-value/{erupt}")
     @SneakyThrows
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.ADD)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.ADD)
     public Map<String, Object> initEruptValue(@PathVariable("erupt") String eruptName) {
         EruptModel eruptModel = EruptCoreService.getErupt(eruptName);
         Object behavior = eruptModel.getClazz().getDeclaredConstructor().newInstance();
@@ -156,7 +156,7 @@ public class EruptDataController {
      * @return record as a map keyed by field name
      */
     @GetMapping("/{erupt}/{id}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, power = {EruptRouter.Power.EDIT, EruptRouter.Power.VIEW_DETAILS}, resolve = EruptRouter.Resolve.RECORD)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, power = {EruptRouter.Power.EDIT, EruptRouter.Power.VIEW_DETAILS}, resolve = EruptRouter.Resolve.RECORD)
     public Map<String, Object> getEruptDataById(@PathVariable("erupt") String eruptName, @PathVariable("id") String id,
                                                 @RequestParam(value = "scene", required = false) String scene) {
         // Remote resolution: called in-process by AI tools (findEruptDataByPk) with node erupt names
@@ -187,7 +187,7 @@ public class EruptDataController {
      * @return the records in the order asked for, each a map keyed by field name
      */
     @PostMapping("/batch/{erupt}")
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, power = {EruptRouter.Power.EDIT, EruptRouter.Power.VIEW_DETAILS}, resolve = EruptRouter.Resolve.RECORDS)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, power = {EruptRouter.Power.EDIT, EruptRouter.Power.VIEW_DETAILS}, resolve = EruptRouter.Resolve.RECORDS)
     public List<Map<String, Object>> getEruptDataByIds(@PathVariable("erupt") String eruptName, @RequestBody List<String> ids) {
         EruptModel eruptModel = EruptCoreService.getEruptWithRemote(eruptName);
         if (eruptModel.isRemote()) {
@@ -210,7 +210,7 @@ public class EruptDataController {
      * @return form object, or null when no handler is configured
      */
     @PostMapping("/{erupt}" + OPERATOR_PATH_STR + "/{code}/form-value")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.OPERATION_FORM)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.OPERATION_FORM)
     @SneakyThrows
     public Object eruptOperatorFormValue(@PathVariable("erupt") String eruptName, @PathVariable("code") String code, @RequestParam(value = "ids", required = false) List<Object> ids) {
         if (null == ids) ids = new ArrayList<>();
@@ -241,7 +241,7 @@ public class EruptDataController {
      * @return result; data holds the handler script when there is one
      */
     @PostMapping("/{erupt}" + OPERATOR_PATH_STR + "/{code}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.OPERATION)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.OPERATION)
     @EruptRecordOperate(value = "", dynamicConfig = EruptRowOperationNaming.class)
     public R<?> eruptOperatorExec(@PathVariable("erupt") String eruptName, @PathVariable("code") String code, @RequestBody JsonObject body) {
         EruptModel eruptModel = EruptCoreService.getErupt(eruptName);
@@ -291,7 +291,7 @@ public class EruptDataController {
      * @return nested tree nodes
      */
     @GetMapping("/tab/tree/{erupt}/{tabFieldName}")
-    @EruptRouter(authIndex = 3, verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.TAB_TREE)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.TAB_TREE)
     public Collection<TreeModel> findTabTree(@PathVariable("erupt") String eruptName, @PathVariable("tabFieldName") String tabFieldName) {
         EruptModel eruptModel = EruptCoreService.getErupt(eruptName);
 //        Erupts.powerLegal(eruptModel, powerObject -> powerObject.isViewDetails() || powerObject.isEdit());
@@ -312,7 +312,7 @@ public class EruptDataController {
      * @return id, label and remark of every option
      */
     @GetMapping("/{erupt}/checkbox/{fieldName}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.CHECKBOX)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.CHECKBOX)
     public Collection<CheckboxModel<Object, Object, Object>> findCheckbox(@PathVariable("erupt") String eruptName, @PathVariable("fieldName") String fieldName) {
         EruptModel eruptModel = EruptCoreService.getErupt(eruptName);
         EruptFieldModel eruptFieldModel = eruptModel.getEruptFieldMap().get(fieldName);
@@ -358,7 +358,7 @@ public class EruptDataController {
      * @return one page of referenced rows
      */
     @PostMapping("/{erupt}/reference-table/{fieldName}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.REFERENCE_TABLE)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.REFERENCE_TABLE)
     public Page getReferenceTable(@PathVariable("erupt") String eruptName,
                                   @PathVariable("fieldName") String fieldName,
                                   @RequestParam(value = "dependValue", required = false) Serializable dependValue,
@@ -400,7 +400,7 @@ public class EruptDataController {
      */
     @SneakyThrows
     @GetMapping("/depend-tree/{erupt}")
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.LINK_TREE)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.LINK_TREE)
     public Collection<TreeModel> getDependTree(@PathVariable("erupt") String erupt) {
         EruptModel eruptModel = EruptCoreService.getErupt(erupt);
         String field = eruptModel.getErupt().linkTree().field();
@@ -420,7 +420,7 @@ public class EruptDataController {
      * @return nested tree nodes
      */
     @GetMapping("/{erupt}/reference-tree/{fieldName}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.REFERENCE_TREE)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.REFERENCE_TREE)
     public Collection<TreeModel> getReferenceTree(@PathVariable("erupt") String erupt,
                                                   @PathVariable("fieldName") String fieldName,
                                                   @RequestParam(value = "dependValue", required = false) Serializable dependValue) {
@@ -454,7 +454,7 @@ public class EruptDataController {
      * @return extra rows
      */
     @PostMapping("/extra-row/{erupt}")
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.QUERY, payload = EruptRouter.Payload.TABLE_QUERY)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.QUERY, payload = EruptRouter.Payload.TABLE_QUERY)
     public List<Row> extraRow(@PathVariable("erupt") String erupt, @RequestBody TableQuery tableQuery) {
         List<Row> rows = new ArrayList<>();
         DataProxyInvoke.invoke(EruptCoreService.getErupt(erupt), dataProxy ->
@@ -472,7 +472,7 @@ public class EruptDataController {
      * @return values to populate and edit expressions to apply
      */
     @PostMapping("/onchange/{erupt}/{field}")
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.ONCHANGE)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.ONCHANGE)
     public R<OnChangeVo> onchange(@PathVariable("erupt") String eruptName, @PathVariable("field") String field, @RequestBody JsonObject data) {
         EruptModel eruptModel = EruptCoreService.getErupt(eruptName);
         Edit edit = eruptModel.getEruptFieldMap().get(field).getEruptField().edit();

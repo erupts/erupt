@@ -63,7 +63,7 @@ public class EruptGanttController {
      * @return ok when saved
      */
     @PostMapping("/{erupt}/update_date")
-    @EruptRouter(skipAuthIndex = 4, authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.EDIT,
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.EDIT,
             resolve = EruptRouter.Resolve.VIS_GANTT_DATE)
     @Transactional
     @SneakyThrows
@@ -92,7 +92,7 @@ public class EruptGanttController {
      * @return task primary key to the primary keys of its predecessors
      */
     @PostMapping("/{erupt}/links")
-    @EruptRouter(skipAuthIndex = 4, authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT,
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT,
             resolve = EruptRouter.Resolve.VIS_GANTT_LINKS)
     @Transactional
     @SneakyThrows
@@ -121,7 +121,7 @@ public class EruptGanttController {
      * @return ok when saved
      */
     @PostMapping("/{erupt}/link")
-    @EruptRouter(skipAuthIndex = 4, authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.EDIT,
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, power = EruptRouter.Power.EDIT,
             resolve = EruptRouter.Resolve.VIS_GANTT_LINK)
     @Transactional
     @SneakyThrows

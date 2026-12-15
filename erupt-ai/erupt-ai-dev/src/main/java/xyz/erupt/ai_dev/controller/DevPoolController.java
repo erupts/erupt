@@ -116,7 +116,7 @@ public class DevPoolController implements EruptRouter.VerifyHandler {
     private DevReviewService devReviewService;
 
     @Override
-    public String convertAuthStr(EruptRouter eruptRouter, HttpServletRequest request, String authStr) {
+    public String convertAuthStr(EruptRouter eruptRouter, HttpServletRequest request) {
         return PAGE;
     }
 

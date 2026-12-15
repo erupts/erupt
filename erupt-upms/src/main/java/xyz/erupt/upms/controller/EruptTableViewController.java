@@ -34,7 +34,7 @@ public class EruptTableViewController {
      * @param erupt Model name
      */
     @GetMapping("/{erupt}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
     public R<List<TableViewVo>> list(@PathVariable("erupt") String erupt) {
         return R.ok(eruptTableViewService.list(erupt));
     }
@@ -45,7 +45,7 @@ public class EruptTableViewController {
      * @param erupt Model name
      */
     @PostMapping("/{erupt}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
     public R<TableViewVo> add(@PathVariable("erupt") String erupt, @RequestBody TableViewInput input) {
         return R.ok(eruptTableViewService.add(erupt, input));
     }
@@ -57,7 +57,7 @@ public class EruptTableViewController {
      * @param id    View id
      */
     @PutMapping("/{erupt}/{id}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
     public R<TableViewVo> update(@PathVariable("erupt") String erupt, @PathVariable("id") Long id, @RequestBody TableViewInput input) {
         return R.ok(eruptTableViewService.update(erupt, id, input));
     }
@@ -69,7 +69,7 @@ public class EruptTableViewController {
      * @param id    View id
      */
     @DeleteMapping("/{erupt}/{id}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, cloudProxy = false)
     public R<Void> delete(@PathVariable("erupt") String erupt, @PathVariable("id") Long id) {
         eruptTableViewService.delete(erupt, id);
         return R.ok();

@@ -17,8 +17,11 @@ public class EruptRestPath {
     // Data CRUD operations
     public static final String ERUPT_DATA_MODIFY = ERUPT_DATA + "/modify";
 
+    // Path variable that names the erupt a route serves; what an ERUPT route is authorized against
+    public static final String ERUPT_VAR = "erupt";
+
     // Path segment substituted with the erupt name in remote proxy path templates
-    public static final String ERUPT_NAME_HOLDER = "/{erupt}";
+    public static final String ERUPT_NAME_HOLDER = "/{" + ERUPT_VAR + "}";
 
     // Components
     public static final String ERUPT_COMP = ERUPT_API + "/comp";

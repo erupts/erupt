@@ -38,7 +38,15 @@ import java.util.stream.Collectors;
 @Slf4j
 @RestController
 @RequestMapping(ReportConst.BATH_PATH)
-public class EruptReportController {
+public class EruptReportController implements EruptRouter.VerifyHandler {
+
+    // every route here carries the code of its report, which is also the value of the report's menu
+    private static final String CODE = "code";
+
+    @Override
+    public String convertAuthStr(EruptRouter eruptRouter, HttpServletRequest request) {
+        return EruptRouter.VerifyHandler.pathVariable(request, CODE);
+    }
 
     @Resource
     private EruptDao eruptDao;
@@ -59,7 +67,7 @@ public class EruptReportController {
     private ScriptService scriptService;
 
     @GetMapping("/{code}")
-    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, authIndex = 1)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, verifyHandler = EruptReportController.class)
     public BiVo getBuilder(@PathVariable("code") String code, HttpServletResponse response) {
         Bi bi = eruptDao.lambdaQuery(Bi.class).eq(Bi::getCode, code).one();
         if (null == bi) {
@@ -119,7 +127,7 @@ public class EruptReportController {
     }
 
     @PostMapping("/data/{code}")
-    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, authIndex = 2)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, verifyHandler = EruptReportController.class)
     public BiData queryData(@RequestParam("index") int pageIndex,
                             @RequestParam("size") int pageSize,
                             @RequestParam(value = "sort", required = false) String sortField,
@@ -136,7 +144,7 @@ public class EruptReportController {
     }
 
     @PostMapping("/drill/data/{code}/{drillCode}")
-    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, authIndex = 3)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, verifyHandler = EruptReportController.class)
     public BiData drillData(@PathVariable("code") String code,
                             @PathVariable("drillCode") Integer drillCode,
                             @RequestParam("pageIndex") Integer pageIndex,
@@ -165,7 +173,7 @@ public class EruptReportController {
     }
 
     // reference list endpoint
-    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, authIndex = 1)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, verifyHandler = EruptReportController.class)
     @PostMapping("/{code}/reference/{id}")
     public List<Reference> refQuery(@PathVariable("id") Long dimId, @PathVariable("code") String code,
                                     @RequestBody Map<String, Object> query) {
@@ -198,7 +206,7 @@ public class EruptReportController {
      * @param id   dimension ID
      * @return table data
      */
-    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, authIndex = 1)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, verifyHandler = EruptReportController.class)
     @PostMapping("/{code}/reference-table/{id}")
     public BiData refTableQuery(@PathVariable("code") String code,
                                 @PathVariable("id") Long id) {
@@ -224,7 +232,7 @@ public class EruptReportController {
      * @param code    report code
      * @param query   query params
      */
-    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, authIndex = 1)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, verifyHandler = EruptReportController.class)
     @PostMapping("/{code}/chart/{id}")
     public BiChartApiVo biChart(@PathVariable("id") Long chartId,
                                 @PathVariable("code") String code,
@@ -242,7 +250,7 @@ public class EruptReportController {
         return biChartApiVo;
     }
 
-    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, authIndex = 1)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, verifyHandler = EruptReportController.class)
     @PostMapping("/{code}/export/chart/{id}")
     public void exportBiChart(@PathVariable("id") Long chartId,
                               @PathVariable("code") String code,
@@ -262,7 +270,7 @@ public class EruptReportController {
         }
     }
 
-    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, authIndex = 1)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, verifyHandler = EruptReportController.class)
     @PostMapping("/{code}/excel/{id}")
     public void exportExcel(@PathVariable("id") Long id,
                             @PathVariable("code") String code,

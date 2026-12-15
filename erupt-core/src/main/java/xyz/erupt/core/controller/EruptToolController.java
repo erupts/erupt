@@ -1,5 +1,6 @@
 package xyz.erupt.core.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +25,12 @@ import java.util.List;
 @RestController
 @RequestMapping(EruptRestPath.ERUPT_TOOL)
 @RequiredArgsConstructor
-public class EruptToolController {
+public class EruptToolController implements EruptRouter.VerifyHandler {
+
+    @Override
+    public String convertAuthStr(EruptRouter eruptRouter, HttpServletRequest request) {
+        return EruptConst.ERUPT_LOG;
+    }
 
     /**
      * Tail of the in-memory application log.
@@ -35,7 +41,7 @@ public class EruptToolController {
      * @return log lines
      */
     @GetMapping(EruptConst.ERUPT_LOG)
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.MENU)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.MENU, verifyHandler = EruptToolController.class)
     public List<LogMessage> eruptLog(@RequestParam(value = "size", defaultValue = "1000") Long size,
                                      @RequestParam(value = "offset", required = false) Long offset) {
         return EruptLogManager.getEventQueue(size, offset);

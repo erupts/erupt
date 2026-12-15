@@ -35,7 +35,7 @@ public class EruptModuleController implements EruptRouter.VerifyHandler {
     private EruptMenuService eruptMenuService;
 
     @Override
-    public String convertAuthStr(EruptRouter eruptRouter, HttpServletRequest request, String authStr) {
+    public String convertAuthStr(EruptRouter eruptRouter, HttpServletRequest request) {
         return PAGE;
     }
 

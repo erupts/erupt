@@ -54,7 +54,7 @@ public class FileCenterController implements EruptRouter.VerifyHandler {
 
     // Every endpoint here belongs to the page's menu
     @Override
-    public String convertAuthStr(EruptRouter eruptRouter, HttpServletRequest request, String authStr) {
+    public String convertAuthStr(EruptRouter eruptRouter, HttpServletRequest request) {
         return PAGE;
     }
 

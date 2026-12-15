@@ -21,7 +21,7 @@ public class EruptPrintConfigController {
     private EruptDao eruptDao;
 
     @GetMapping("/{erupt}/list")
-    @EruptRouter(authIndex = 2, verifyType = EruptRouter.VerifyType.ERUPT)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT)
     public R<List<EruptPrintConfig>> list(@PathVariable("erupt") String erupt) {
         return R.ok(eruptDao.lambdaQuery(EruptPrintConfig.class)
                 .eq(EruptPrintConfig::getErupt, erupt).list());

@@ -41,7 +41,7 @@ public class EruptBuildController {
      * @return build model
      */
     @GetMapping("/{erupt}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT)
     @SneakyThrows
     public EruptBuildModel getEruptBuild(@PathVariable("erupt") String eruptName) {
         return this.build(eruptName, new HashSet<>());
@@ -105,7 +105,7 @@ public class EruptBuildController {
      * @return build model of the referenced erupt
      */
     @GetMapping("/{erupt}/{field}")
-    @EruptRouter(authIndex = 1, verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.FIELD_BUILD)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.FIELD_BUILD)
     public EruptBuildModel getEruptBuildByField(@PathVariable("erupt") String eruptName, @PathVariable("field") String field) {
         EruptModel eruptModel = EruptCoreService.getEruptView(eruptName);
         EruptFieldModel fieldModel = eruptModel.getEruptFieldMap().get(field);
