@@ -19,13 +19,16 @@ public class SessionKey {
     public static final String TOKEN_OLINE = AUTH_SPACE + "token:"; //Stores TOKEN usage status
 
     public static final String USER_INFO = AUTH_SPACE + "user:"; //Cached user information
+
+    public static final String TOKEN_TTL = AUTH_SPACE + "token-ttl:"; //Minutes the session was granted, the length a refresh restores
     //User-related keys
     public static final String[] USER_KEY_GROUP = {
             MENU_VIEW,
             MENU_VALUE_MAP,
             FIELD_POWER,
             TOKEN_OLINE,
-            USER_INFO
+            USER_INFO,
+            TOKEN_TTL
     };
     public static final String LOGIN_ERROR = AUTH_SPACE + "login-error:"; //Number of login failures
 

@@ -43,7 +43,7 @@ public class EruptProp {
     // Whether to use Redis for session management
     private boolean redisSession = false;
 
-    // Whether to automatically refresh the token expiry in the Redis session (effective when redisSession is true)
+    // Slide the session expiry: once half the granted length has passed, a request restores it (Redis and local sessions)
     private boolean redisSessionRefresh = false;
 
     // Default locale

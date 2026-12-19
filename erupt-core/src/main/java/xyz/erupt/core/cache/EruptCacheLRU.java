@@ -41,13 +41,7 @@ public class EruptCacheLRU<V> extends LinkedHashMap<String, EruptCacheLRU.Expire
 
     @Override
     public V get(String key) {
-        lock.readLock().lock();
-        ExpireNode<V> expireNode;
-        try {
-            expireNode = super.get(key);
-        } finally {
-            lock.readLock().unlock();
-        }
+        ExpireNode<V> expireNode = this.node(key);
         if (expireNode == null) return null;
         if (expireNode.expire < System.currentTimeMillis()) {
             try {
@@ -65,12 +59,24 @@ public class EruptCacheLRU<V> extends LinkedHashMap<String, EruptCacheLRU.Expire
 
     @Override
     public void expire(String key, long ttl) {
-        super.get(key).setExpire(System.currentTimeMillis() + ttl);
+        ExpireNode<V> node = this.node(key);
+        if (null != node) node.setExpire(System.currentTimeMillis() + ttl);
     }
 
     @Override
     public Long getExpire(String key) {
-        return super.get(key).expire - System.currentTimeMillis();
+        ExpireNode<V> node = this.node(key);
+        return null == node ? null : node.expire - System.currentTimeMillis();
+    }
+
+    // accessOrder=true makes LinkedHashMap.get reorder the list, so it needs the write lock
+    private ExpireNode<V> node(String key) {
+        lock.writeLock().lock();
+        try {
+            return super.get(key);
+        } finally {
+            lock.writeLock().unlock();
+        }
     }
 
     @Override

@@ -65,6 +65,19 @@ public class EruptTokenService {
         eruptSessionService.put(SessionKey.MENU_VIEW + token, GsonFactory.getGson().toJson(eruptMenuVos), tokenExpire, TimeUnit.MINUTES);
         eruptSessionService.put(SessionKey.USER_INFO + token, GsonFactory.getGson().toJson(metaUserinfo), tokenExpire, TimeUnit.MINUTES);
         eruptSessionService.put(SessionKey.TOKEN_OLINE + token, metaUserinfo.getAccount(), tokenExpire, TimeUnit.MINUTES);
+        eruptSessionService.put(SessionKey.TOKEN_TTL + token, String.valueOf(tokenExpire), tokenExpire, TimeUnit.MINUTES);
+    }
+
+    // Sliding expiry: once less than half the granted length is left, restore the session's keys to that length.
+    // One TTL lookup per request instead of an EXPIRE per key, and a token keeps the length it was issued with
+    public void refreshToken(String token) {
+        Long left = eruptSessionService.getExpire(SessionKey.TOKEN_OLINE + token);
+        if (null == left || left < 0) return;
+        Object ttl = eruptSessionService.get(SessionKey.TOKEN_TTL + token);
+        // sessions minted before TOKEN_TTL existed fall back to the default length
+        long minutes = null == ttl ? eruptUpmsSettings.sessionMinutes() - 1 : Long.parseLong(ttl.toString());
+        if (left > TimeUnit.MINUTES.toMillis(minutes) / 2) return;
+        for (String uk : SessionKey.USER_KEY_GROUP) eruptSessionService.expire(uk + token, minutes, TimeUnit.MINUTES);
     }
 
     // Menu view cached at login for the given token, with names translated; null if the session is gone

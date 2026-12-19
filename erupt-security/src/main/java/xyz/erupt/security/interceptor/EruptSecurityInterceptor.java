@@ -30,7 +30,6 @@ import xyz.erupt.core.interceptor.SessionScopeGuard;
 import xyz.erupt.security.service.OperationService;
 import xyz.erupt.upms.constant.EruptReqHeaderConst;
 import xyz.erupt.upms.constant.SessionKey;
-import xyz.erupt.upms.service.EruptUpmsSettings;
 import xyz.erupt.upms.service.EruptTokenService;
 import xyz.erupt.upms.service.EruptSiteSettingService;
 import xyz.erupt.upms.service.EruptSessionService;
@@ -39,7 +38,6 @@ import xyz.erupt.upms.service.EruptUserService;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 /**
  * @author YuePeng
@@ -55,9 +53,6 @@ public class EruptSecurityInterceptor implements AsyncHandlerInterceptor {
 
     @Resource
     private EruptProp eruptProp;
-
-    @Resource
-    private EruptUpmsSettings eruptUpmsSettings;
 
     @Resource
     private EruptSiteSettingService eruptSiteSettingService;
@@ -223,11 +218,7 @@ public class EruptSecurityInterceptor implements AsyncHandlerInterceptor {
                 }
             }
         }
-        if (eruptProp.isRedisSessionRefresh()) {
-            for (String uk : SessionKey.USER_KEY_GROUP) {
-                sessionService.expire(uk + token, eruptUpmsSettings.sessionMinutes(), TimeUnit.MINUTES);
-            }
-        }
+        if (eruptProp.isRedisSessionRefresh()) eruptTokenService.refreshToken(token);
         return true;
     }
 

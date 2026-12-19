@@ -95,6 +95,16 @@ public class EruptSessionService {
         }
     }
 
+    // Milliseconds left before the key expires; null when it is gone, negative when it never expires
+    public Long getExpire(String key) {
+        if (eruptProp.isRedisSession()) {
+            Long left = stringRedisTemplate.getExpire(key, TimeUnit.MILLISECONDS);
+            return null == left || left == -2 ? null : left;
+        } else {
+            return eruptLocalSession.getExpire(key);
+        }
+    }
+
     public Object get(String key) {
         if (eruptProp.isRedisSession()) {
             return stringRedisTemplate.opsForValue().get(key);
