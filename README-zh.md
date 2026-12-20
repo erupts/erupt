@@ -450,14 +450,6 @@ Erupt 会上报匿名使用统计 —— erupt 版本、已装模块、JDK、操
 
 > `觉得 Erupt 帮到了你？请给个 Star。` 开源不易，对项目成长帮助很大。
 
-<a href="https://www.star-history.com/#erupts/erupt&Date" target="_blank">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=erupts/erupt&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=erupts/erupt&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=erupts/erupt&type=Date" />
- </picture>
-</a>
-
 ---
 
 ## 11 · LICENSE
