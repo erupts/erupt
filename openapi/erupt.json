@@ -7627,6 +7627,12 @@
             "type": "boolean",
             "example": true
           },
+          "sheetEdit": {
+            "format": "boolean",
+            "description": "No comments found.",
+            "type": "boolean",
+            "example": true
+          },
           "ai": {
             "format": "boolean",
             "description": "No comments found.",

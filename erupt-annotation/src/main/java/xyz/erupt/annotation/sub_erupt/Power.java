@@ -39,6 +39,10 @@ public @interface Power {
             "Every row runs the cell edit pipeline, so a field that opted out of cellEdit is excluded here too")
     boolean batchEdit() default true;
 
+    @Comment("Whether the table offers its \"Edit as sheet\" button, which lays the page out as a sheet to edit many rows at once. " +
+            "The sheet saves through the ordinary update, so this hides the entry and grants nothing: edit still decides")
+    boolean sheetEdit() default true;
+
     @Comment("Whether AI tools may inspect and operate on this Erupt model")
     boolean ai() default true;
 

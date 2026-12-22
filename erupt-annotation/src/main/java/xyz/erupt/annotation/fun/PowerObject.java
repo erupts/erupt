@@ -34,6 +34,8 @@ public class PowerObject {
 
     private boolean batchEdit = true;
 
+    private boolean sheetEdit = true;
+
     private boolean ai = true;
 
     private boolean comment = true;
@@ -52,6 +54,7 @@ public class PowerObject {
         this.copy = power.copy();
         this.cellEdit = power.cellEdit();
         this.batchEdit = power.batchEdit();
+        this.sheetEdit = power.sheetEdit();
         this.ai = power.ai();
         this.comment = power.comment();
         this.revision = power.revision();

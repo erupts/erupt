@@ -1608,6 +1608,7 @@
     "print": true,
     "query": true,
     "revision": true,
+    "sheetEdit": true,
     "viewDetails": true
   },
   "rowOperation": {
