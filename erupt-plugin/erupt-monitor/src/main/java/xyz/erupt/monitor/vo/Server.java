@@ -4,10 +4,12 @@ import lombok.Getter;
 import lombok.Setter;
 import oshi.SystemInfo;
 import oshi.software.os.OperatingSystem;
+import oshi.util.Memoizer;
 import xyz.erupt.core.util.EruptSpringUtil;
 
 import java.util.Date;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -27,6 +29,11 @@ public class Server {
     private Sys sys;
 
     private List<Gpu> gpus;
+
+    // asking the OS for its graphics cards costs about half a second (macOS runs system_profiler) and oshi
+    // asks again on every call, while a card is not swapped under a running server: asked once per JVM
+    private static final Supplier<List<Gpu>> GPUS = Memoizer.memoize(() -> new SystemInfo().getHardware()
+            .getGraphicsCards().stream().map(Gpu::new).collect(Collectors.toList()));
 
     /**
      * Real-time network / disk IO rate
@@ -48,7 +55,7 @@ public class Server {
         this.setMem(new Mem(si));
         this.setJvm(new Jvm());
         this.setSys(new Sys());
-        this.setGpus(si.getHardware().getGraphicsCards().stream().map(Gpu::new).collect(Collectors.toList()));
+        this.setGpus(GPUS.get());
         this.setSysFiles(os.getFileSystem().getFileStores().stream().map(SysFile::new).collect(Collectors.toList()));
         long startupDate = EruptSpringUtil.getApplicationContext().getStartupDate();
         this.setStartupDate(new Date(startupDate));
