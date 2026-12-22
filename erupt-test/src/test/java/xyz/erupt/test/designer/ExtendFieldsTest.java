@@ -29,7 +29,9 @@ import xyz.erupt.core.view.EruptFieldModel;
 import xyz.erupt.designer.service.EruptDesignerService;
 import xyz.erupt.excel.controller.EruptExcelController;
 import xyz.erupt.excel.service.EruptExcelService;
-import xyz.erupt.jpa.extend.ExtendColumnType;
+import xyz.erupt.core.extend.ExtendColumn;
+import xyz.erupt.core.extend.ExtendColumnType;
+import xyz.erupt.core.extend.ExtendStore;
 import xyz.erupt.jpa.service.EruptExtendColumnService;
 import xyz.erupt.test.EruptApplicationTests;
 import xyz.erupt.test.model.extend.ExtendCustomer;
@@ -78,6 +80,19 @@ public class ExtendFieldsTest extends EruptApplicationTests {
     }
 
     @Test
+    void addingAColumnCostsWhatTheDatabaseMakesOfIt() {
+        assertEquals(ExtendStore.Cost.REWRITE, EruptExtendColumnService.addCost("MySQL", "5.7.44-log"));
+        assertEquals(ExtendStore.Cost.REWRITE, EruptExtendColumnService.addCost("MySQL", "8.0.11"));
+        assertEquals(ExtendStore.Cost.METADATA, EruptExtendColumnService.addCost("MySQL", "8.0.12"));
+        assertEquals(ExtendStore.Cost.METADATA, EruptExtendColumnService.addCost("MySQL", "8.4.3"));
+        // MariaDB behind the MySQL driver
+        assertEquals(ExtendStore.Cost.METADATA, EruptExtendColumnService.addCost("MySQL", "5.5.5-10.6.12-MariaDB"));
+        assertEquals(ExtendStore.Cost.REWRITE, EruptExtendColumnService.addCost("MariaDB", "10.2.44-MariaDB"));
+        assertEquals(ExtendStore.Cost.METADATA, EruptExtendColumnService.addCost("PostgreSQL", "16.4"));
+        assertEquals(ExtendStore.Cost.UNKNOWN, EruptExtendColumnService.addCost("H2", "2.2.224 (2023-09-17)"));
+    }
+
+    @Test
     void addedFieldsWorkLikeAnnotatedOnes() {
         String source = "x_1", budget = "x_2", sign = "x_3";
         Map<String, ExtendColumnType> columns = new LinkedHashMap<>();
@@ -87,7 +102,16 @@ public class ExtendFieldsTest extends EruptApplicationTests {
         this.extend(columns, field(source, "Source", EditType.CHOICE, null),
                 field(budget, "Budget", EditType.NUMBER, "BigDecimal"),
                 field(sign, "Sign Date", EditType.DATE, null));
-        assertTrue(extendColumnService.columns(ExtendCustomer.class).containsAll(columns.keySet()));
+        // the table's columns: the entity's are mapped, the added ones free to bind with the kind they were added as
+        Map<String, ExtendColumn> stored = new HashMap<>();
+        extendColumnService.columns(ExtendCustomer.class).forEach(it -> stored.put(it.name(), it));
+        assertTrue(stored.get("id").mapped(), stored.toString());
+        assertFalse(stored.get(budget).mapped());
+        assertEquals(ExtendColumnType.DECIMAL, stored.get(budget).type());
+        assertTrue(ExtendColumnType.DATE.reads(stored.get(sign).type()));
+        assertTrue(ExtendColumnType.TEXT.reads(stored.get(source).type()));
+        // adding costs something on a table; what exactly is the database's to say
+        assertNotEquals(ExtendStore.Cost.NONE, extendColumnService.store(ExtendCustomer.class).addCost());
         EruptModel model = EruptCoreService.getErupt(ERUPT);
         assertTrue(model.getEruptFieldMap().get(budget).isExtend());
 
@@ -119,7 +143,7 @@ public class ExtendFieldsTest extends EruptApplicationTests {
         model = EruptCoreService.getErupt(ERUPT);
         assertNull(model.getEruptFieldMap().get(budget));
         assertNotNull(model.getEruptFieldMap().get(source));
-        assertTrue(extendColumnService.columns(ExtendCustomer.class).contains(budget));
+        assertTrue(extendColumnService.columns(ExtendCustomer.class).stream().anyMatch(it -> budget.equals(it.name())));
         assertEquals("phone", preEruptDataService.getEruptData(model, a.toString(), false).get(source));
     }
 

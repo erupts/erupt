@@ -69,6 +69,9 @@ public class DesignerForm {
         // linked @Erupt class name for reference / tab types
         private String linkErupt;
 
+        // a new field added to a code model that takes a column the table already has instead of a new one
+        private String column;
+
         // a field added to a code model that is switched off: it leaves the model, its column and data stay
         private Boolean disabled;
 

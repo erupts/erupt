@@ -2,6 +2,15 @@ package xyz.erupt.mongodb.impl;
 
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
+import org.bson.Document;
+import org.bson.types.Decimal128;
+import org.springframework.core.convert.ConversionService;
+import org.springframework.data.mongodb.core.query.Update;
+import xyz.erupt.annotation.EruptExtensible;
+import xyz.erupt.core.extend.ExtendColumn;
+import xyz.erupt.core.extend.ExtendColumnType;
+import xyz.erupt.core.extend.ExtendDataService;
+import xyz.erupt.core.extend.ExtendStore;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -38,7 +47,7 @@ import java.util.regex.Pattern;
  * date 2020-03-06.
  */
 @Service
-public class EruptMongodbImpl implements IEruptDataService, ApplicationRunner {
+public class EruptMongodbImpl implements IEruptDataService, ExtendDataService, ApplicationRunner {
 
     public static final String MONGODB_PROCESS = "mongodb";
 
@@ -89,11 +98,7 @@ public class EruptMongodbImpl implements IEruptDataService, ApplicationRunner {
             } else if (!"".equals(eruptModel.getErupt().orderBy())) {
                 this.orderByTokenToQuery(eruptModel, query, eruptModel.getErupt().orderBy());
             }
-            List<Map<String, Object>> newList = new ArrayList<>();
-            for (Object obj : mongoTemplate.find(query, eruptModel.getClazz())) {
-                newList.add(mongoObjectToMap(obj));
-            }
-            page.setList(newList);
+            page.setList(this.rows(eruptModel, query));
         } else {
             page.setList(new ArrayList<>());
         }
@@ -146,7 +151,7 @@ public class EruptMongodbImpl implements IEruptDataService, ApplicationRunner {
             // the list's criteria, reused as the $match stage
             CriteriaDefinition match = new CriteriaDefinition() {
                 @Override
-                public org.bson.Document getCriteriaObject() {
+                public Document getCriteriaObject() {
                     return query.getQueryObject();
                 }
 
@@ -321,7 +326,138 @@ public class EruptMongodbImpl implements IEruptDataService, ApplicationRunner {
 
     @Override
     public void editData(EruptModel eruptModel, Object object) {
+        if (null == eruptModel.getClazz().getAnnotation(EruptExtensible.class)) {
+            mongoTemplate.save(object);
+            return;
+        }
+        // save replaces the document whole, and the added fields are keys the class does not map: put them back
+        // shortcut: two writes, so a reader in between sees the document without them; replace with one write if that matters
+        Document unmapped = this.document(eruptModel, mongoTemplate.getConverter().getMappingContext()
+                .getRequiredPersistentEntity(eruptModel.getClazz()).getIdentifierAccessor(object).getIdentifier());
         mongoTemplate.save(object);
+        if (null == unmapped) return;
+        Object id = unmapped.get(ID);
+        this.mappedKeys(eruptModel.getClazz()).forEach(unmapped::remove);
+        if (unmapped.isEmpty()) return;
+        mongoTemplate.getCollection(mongoTemplate.getCollectionName(eruptModel.getClazz()))
+                .updateOne(new Document(ID, id), new Document("$set", unmapped));
+    }
+
+    // The documents a query finds as rows: the class's fields, and the added fields read from the keys the class does not map
+    private List<Map<String, Object>> rows(EruptModel eruptModel, Query query) {
+        List<Map<String, Object>> rows = new ArrayList<>();
+        if (!eruptModel.extended()) {
+            for (Object obj : mongoTemplate.find(query, eruptModel.getClazz())) rows.add(mongoObjectToMap(obj));
+            return rows;
+        }
+        // the query is mapped as the class's, the documents come back as they are stored
+        for (Document document : mongoTemplate.query(eruptModel.getClazz()).as(Document.class).matching(query).all()) {
+            Map<String, Object> row = mongoObjectToMap(mongoTemplate.getConverter().read(eruptModel.getClazz(), document));
+            row.putAll(this.extendValues(eruptModel, document));
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    // the stored document of one record, or null
+    private Document document(EruptModel eruptModel, Object id) {
+        return mongoTemplate.query(eruptModel.getClazz()).as(Document.class)
+                .matching(new Query(Criteria.where(eruptModel.getErupt().primaryKeyCol()).is(id))).firstValue();
+    }
+
+    // a document's values of the model's added fields, each as its field's java type
+    private Map<String, Object> extendValues(EruptModel eruptModel, Document document) {
+        Map<String, Object> values = new LinkedHashMap<>();
+        ConversionService conversion = mongoTemplate.getConverter().getConversionService();
+        for (EruptFieldModel field : eruptModel.getEruptFieldModels()) {
+            if (!field.isExtend()) continue;
+            Object value = document.get(field.getFieldName());
+            Class<?> type = field.getField().getType();
+            // a value the field cannot read (a key bound while holding something else) shows as empty rather than failing the page
+            try {
+                if (value instanceof Decimal128 decimal) value = decimal.bigDecimalValue();
+                values.put(field.getFieldName(), null == value || type.isInstance(value) ? value : conversion.convert(value, type));
+            } catch (RuntimeException e) {
+                values.put(field.getFieldName(), null);
+            }
+        }
+        return values;
+    }
+
+    @Override
+    public Map<String, Object> readExtend(EruptModel eruptModel, Object id) {
+        if (!eruptModel.extended()) return Map.of();
+        Document document = this.document(eruptModel, id);
+        return null == document ? Map.of() : this.extendValues(eruptModel, document);
+    }
+
+    @Override
+    public void writeExtend(EruptModel eruptModel, Object id, Map<String, Object> values) {
+        Update update = new Update();
+        values.forEach((name, value) -> {
+            EruptFieldModel field = eruptModel.getEruptFieldMap().get(name);
+            if (null != field && field.isExtend()) update.set(name, value);
+        });
+        if (update.getUpdateObject().isEmpty()) return;
+        mongoTemplate.updateFirst(new Query(Criteria.where(eruptModel.getErupt().primaryKeyCol()).is(id)), update, eruptModel.getClazz());
+    }
+
+    @Override
+    public ExtendStore extendStore(EruptModel eruptModel) {
+        String version = mongoTemplate.executeCommand(new Document("buildInfo", 1)).getString("version");
+        return new ExtendStore(mongoTemplate.getCollectionName(eruptModel.getClazz()), "MongoDB " + version, ExtendStore.Cost.NONE);
+    }
+
+    @Override
+    public long extendRows(EruptModel eruptModel) {
+        return mongoTemplate.estimatedCount(eruptModel.getClazz());
+    }
+
+    // how many of the latest documents are read to learn which keys a collection holds
+    private static final int KEY_SAMPLE = 200;
+
+    /**
+     * A collection declares no keys, so they are learnt from its latest documents: a key only
+     * older documents carry is not listed, and a key takes the kind of the first value found.
+     */
+    @Override
+    public List<ExtendColumn> extendColumns(EruptModel eruptModel) {
+        Set<String> mapped = this.mappedKeys(eruptModel.getClazz());
+        Map<String, ExtendColumnType> keys = new LinkedHashMap<>();
+        for (Document document : mongoTemplate.getCollection(mongoTemplate.getCollectionName(eruptModel.getClazz()))
+                .find().sort(new Document(ID, -1)).limit(KEY_SAMPLE)) {
+            document.forEach((key, value) -> {
+                if (null == keys.get(key)) keys.put(key, type(value));
+            });
+        }
+        List<ExtendColumn> columns = new ArrayList<>();
+        keys.forEach((key, type) -> columns.add(new ExtendColumn(key, type, mapped.contains(key))));
+        return columns;
+    }
+
+    // nothing to declare: a document carries a key once a value is written to it
+    @Override
+    public void addExtendColumns(EruptModel eruptModel, Map<String, ExtendColumnType> columns) {
+    }
+
+    private static final String ID = "_id";
+
+    // the keys the class's own properties are stored under
+    private Set<String> mappedKeys(Class<?> clazz) {
+        Set<String> keys = new HashSet<>(List.of(ID, "_class"));
+        mongoTemplate.getConverter().getMappingContext().getRequiredPersistentEntity(clazz).forEach(it -> keys.add(it.getFieldName()));
+        return keys;
+    }
+
+    // the kind a stored value reads as; null for what no added field holds (documents, arrays, object ids…)
+    private static ExtendColumnType type(Object value) {
+        if (value instanceof String) return ExtendColumnType.TEXT;
+        if (value instanceof Integer) return ExtendColumnType.INTEGER;
+        if (value instanceof Long) return ExtendColumnType.LONG;
+        if (value instanceof Double || value instanceof Decimal128) return ExtendColumnType.DECIMAL;
+        if (value instanceof Boolean) return ExtendColumnType.BOOLEAN;
+        if (value instanceof Date) return ExtendColumnType.DATE_TIME;
+        return null;
     }
 
     @Override
@@ -335,8 +471,7 @@ public class EruptMongodbImpl implements IEruptDataService, ApplicationRunner {
         this.addQueryCondition(eruptModel, eruptQuery, query);
         columns.stream().map(column -> this.populateMapping(eruptModel, column.getName())).forEach(query.fields()::include);
         List<Map<String, Object>> list = new ArrayList<>();
-        for (Object obj : mongoTemplate.find(query, eruptModel.getClazz())) {
-            Map<String, Object> row = this.mongoObjectToMap(obj);
+        for (Map<String, Object> row : this.rows(eruptModel, query)) {
             // project by column alias, matching the jpa / memory implementations
             Map<String, Object> map = new LinkedHashMap<>();
             for (Column column : columns) map.put(column.getAlias(), row.get(column.getName()));

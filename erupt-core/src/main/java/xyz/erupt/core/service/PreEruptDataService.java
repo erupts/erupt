@@ -7,6 +7,7 @@ import xyz.erupt.annotation.constant.AnnotationConst;
 import xyz.erupt.annotation.expr.Expr;
 import xyz.erupt.annotation.query.Sort;
 import xyz.erupt.annotation.sub_erupt.Filter;
+import xyz.erupt.core.extend.ExtendDataService;
 import xyz.erupt.core.invoke.DataProcessorManager;
 import xyz.erupt.core.invoke.DataProxyInvoke;
 import xyz.erupt.core.invoke.RowPowerInvoke;
@@ -42,7 +43,7 @@ public class PreEruptDataService {
         if (null == data || !eruptModel.extended()) return map;
         Object pk = ReflectUtil.findFieldChain(eruptModel.getErupt().primaryKeyCol(), data);
         if (null == pk) return map;
-        EruptUtil.putExtendValues(eruptModel, DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).readExtend(eruptModel, pk), map);
+        EruptUtil.putExtendValues(eruptModel, ExtendDataService.of(eruptModel).map(it -> it.readExtend(eruptModel, pk)).orElse(Map.of()), map);
         return map;
     }
 

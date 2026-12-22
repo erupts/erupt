@@ -20,6 +20,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import xyz.erupt.annotation.query.Condition;
 import xyz.erupt.annotation.sub_erupt.Filter;
+import xyz.erupt.core.extend.ExtendColumn;
+import xyz.erupt.core.extend.ExtendColumnType;
+import xyz.erupt.core.extend.ExtendDataService;
+import xyz.erupt.core.extend.ExtendStore;
 import xyz.erupt.core.annotation.EruptDataSource;
 import xyz.erupt.core.constant.EruptConst;
 import xyz.erupt.core.invoke.DataProcessorManager;
@@ -46,7 +50,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
-public class EruptDataServiceDbImpl implements IEruptDataService {
+public class EruptDataServiceDbImpl implements IEruptDataService, ExtendDataService {
 
     static {
         DataProcessorManager.register(EruptConst.DEFAULT_DATA_PROCESSOR, EruptDataServiceDbImpl.class);
@@ -215,6 +219,26 @@ public class EruptDataServiceDbImpl implements IEruptDataService {
     @Override
     public void writeExtend(EruptModel eruptModel, Object id, Map<String, Object> values) {
         extendColumnService.write(eruptModel, id, values);
+    }
+
+    @Override
+    public ExtendStore extendStore(EruptModel eruptModel) {
+        return extendColumnService.store(eruptModel.getClazz());
+    }
+
+    @Override
+    public long extendRows(EruptModel eruptModel) {
+        return extendColumnService.rows(eruptModel.getClazz());
+    }
+
+    @Override
+    public List<ExtendColumn> extendColumns(EruptModel eruptModel) {
+        return extendColumnService.columns(eruptModel.getClazz());
+    }
+
+    @Override
+    public void addExtendColumns(EruptModel eruptModel, Map<String, ExtendColumnType> columns) {
+        extendColumnService.addColumns(eruptModel.getClazz(), columns);
     }
 
     @Override

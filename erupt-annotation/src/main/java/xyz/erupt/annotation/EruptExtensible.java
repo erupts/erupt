@@ -6,8 +6,10 @@ import java.lang.annotation.*;
  * Lets administrators add fields to this model at runtime (the extended fields of erupt-iam, designed in the designer).
  * <p>
  * The fields annotated in code stay as they are; an added field is stored in a column the
- * designer adds to the model's own table, and works in lists, forms, search and sorting like
- * an annotated one. Only scalar types can be added, never a relation, and a published field is
+ * designer adds to the model's own table, or in one the table already has and the class does
+ * not map (a key of the model's documents on MongoDB), and works in lists, forms, search and
+ * sorting like an annotated one. The model's data source has to be one that holds added fields:
+ * JPA and MongoDB do. Only scalar types can be added, never a relation, and a published field is
  * never dropped with its column. Models without this annotation cannot be extended.
  *
  * @author YuePeng

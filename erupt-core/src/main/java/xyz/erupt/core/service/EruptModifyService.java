@@ -26,6 +26,7 @@ import xyz.erupt.core.event.EruptDeleteEvent;
 import xyz.erupt.core.event.EruptEditEvent;
 import xyz.erupt.core.exception.EruptApiErrorTip;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
+import xyz.erupt.core.extend.ExtendDataService;
 import xyz.erupt.core.invoke.DataProcessorManager;
 import xyz.erupt.core.invoke.DataProxyInvoke;
 import xyz.erupt.core.invoke.EruptRemoteRouterManager;
@@ -191,8 +192,8 @@ public class EruptModifyService {
         Object pk = pkField.get(old);
         // the fields added at runtime are not in the entity: the row is whole only with their stored values
         if (eruptModel.extended()) {
-            DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).readExtend(eruptModel, pk)
-                    .forEach((name, stored) -> merged.add(name, GsonFactory.getGson().toJsonTree(stored)));
+            ExtendDataService.of(eruptModel).ifPresent(it -> it.readExtend(eruptModel, pk)
+                    .forEach((name, stored) -> merged.add(name, GsonFactory.getGson().toJsonTree(stored))));
         }
         merged.add(fieldName, value);
         R<Void> validation = EruptUtil.validateEruptValue(eruptModel, merged, FieldPowerHandler.Scene.EDIT);
@@ -304,7 +305,9 @@ public class EruptModifyService {
 
     // the values of the fields added to the model at runtime go to their columns once the row exists
     public void writeExtend(EruptModel eruptModel, Object pk, Map<String, Object> values) {
-        if (!values.isEmpty()) DataProcessorManager.getEruptDataProcessor(eruptModel.getClazz()).writeExtend(eruptModel, pk, values);
+        if (values.isEmpty()) return;
+        ExtendDataService.of(eruptModel).orElseThrow(() -> new UnsupportedOperationException("This store cannot hold added fields"))
+                .writeExtend(eruptModel, pk, values);
     }
 
     // write the submitted values onto the loaded row, run beforeUpdate and save, inside the store's edit scope
