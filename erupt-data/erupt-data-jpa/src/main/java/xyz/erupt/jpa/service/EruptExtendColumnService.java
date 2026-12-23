@@ -2,18 +2,20 @@ package xyz.erupt.jpa.service;
 
 import jakarta.annotation.Resource;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.Tuple;
 import org.hibernate.Session;
+import org.hibernate.dialect.Dialect;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.persister.entity.AbstractEntityPersister;
 import org.hibernate.type.SqlTypes;
 import org.hibernate.type.descriptor.sql.spi.DdlTypeRegistry;
 import org.springframework.stereotype.Service;
-import xyz.erupt.core.constant.EruptConst;
 import xyz.erupt.core.extend.ExtendColumn;
 import xyz.erupt.core.extend.ExtendColumnType;
 import xyz.erupt.core.extend.ExtendStore;
 import xyz.erupt.core.view.EruptFieldModel;
 import xyz.erupt.core.view.EruptModel;
+import xyz.erupt.jpa.constant.SqlLang;
 import xyz.erupt.jpa.dao.EruptJpaUtils;
 
 import java.sql.*;
@@ -28,8 +30,9 @@ import java.util.stream.Stream;
  * to it at runtime (erupt-designer extend mode). Lists, search and sorting read them in the list hql
  * ({@link EruptJpaUtils#extendColumn}); this service reads and writes them for one record and adds them.
  * <p>
- * Every statement is built from the model's mapping and from column names checked to be plain
- * identifiers; values are always bound, never written into the sql.
+ * Every statement is built from the model's mapping, column names checked to be plain identifiers and
+ * the keywords of {@link SqlLang}; the dialect words the ddl, and values are always bound, never
+ * written into the sql.
  *
  * @author YuePeng
  * date 2026-12-09
@@ -39,21 +42,26 @@ public class EruptExtendColumnService {
 
     private static final Pattern COLUMN = Pattern.compile("[A-Za-z][A-Za-z0-9_]{0,62}");
 
+    private static final String ID = "id";
+
     @Resource
     private EntityManagerService entityManagerService;
 
     // The values of the record's added fields, keyed by field name
-    @SuppressWarnings({"unchecked", "SqlSourceToSinkFlow"})
+    @SuppressWarnings("SqlSourceToSinkFlow")
     public Map<String, Object> read(EruptModel eruptModel, Object id) {
         List<EruptFieldModel> fields = eruptModel.getEruptFieldModels().stream().filter(EruptFieldModel::isExtend).toList();
         if (fields.isEmpty()) return Map.of();
         String name = eruptModel.getEruptName();
-        String hql = "select new map(" + fields.stream().map(it -> EruptJpaUtils.extendColumn(eruptModel, it) + EruptJpaUtils.AS + it.getFieldName())
-                .collect(Collectors.joining(", ")) + ") from " + name + EruptJpaUtils.AS + name
-                + " where " + name + EruptConst.DOT + EruptJpaUtils.legalPath(eruptModel.getErupt().primaryKeyCol()) + " = :id";
+        String hql = SqlLang.SELECT + fields.stream().map(it -> EruptJpaUtils.extendColumn(eruptModel, it) + SqlLang.AS + it.getFieldName())
+                .collect(Collectors.joining(SqlLang.COMMA)) + SqlLang.FROM + name + SqlLang.AS + name
+                + SqlLang.WHERE + name + SqlLang.DOT + EruptJpaUtils.legalPath(eruptModel.getErupt().primaryKeyCol())
+                + SqlLang.EQ + SqlLang.NAMED_PARAM + ID;
         return entityManagerService.getEntityManager(eruptModel.getClazz(), em -> {
-            List<Map<String, Object>> rows = em.createQuery(hql).setParameter("id", id).getResultList();
-            return rows.isEmpty() ? Map.of() : new LinkedHashMap<>(rows.get(0));
+            Map<String, Object> values = new LinkedHashMap<>();
+            em.createQuery(hql, Tuple.class).setParameter(ID, id).getResultList().stream().findFirst()
+                    .ifPresent(row -> fields.forEach(it -> values.put(it.getFieldName(), row.get(it.getFieldName()))));
+            return values;
         });
     }
 
@@ -66,9 +74,9 @@ public class EruptExtendColumnService {
             // the insert or update of the entity itself goes first, so the row is there to update
             em.flush();
             AbstractEntityPersister persister = persister(em, eruptModel.getClazz());
-            String sql = "update " + persister.getTableName() + " set "
-                    + fields.stream().map(it -> column(it.getFieldName()) + " = ?").collect(Collectors.joining(", "))
-                    + " where " + persister.getIdentifierColumnNames()[0] + " = ?";
+            String sql = SqlLang.UPDATE + persister.getTableName() + SqlLang.SET
+                    + fields.stream().map(it -> column(it.getFieldName()) + SqlLang.EQ + SqlLang.PARAM).collect(Collectors.joining(SqlLang.COMMA))
+                    + SqlLang.WHERE + persister.getIdentifierColumnNames()[0] + SqlLang.EQ + SqlLang.PARAM;
             em.unwrap(Session.class).doWork(connection -> {
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
                     int index = 1;
@@ -139,7 +147,7 @@ public class EruptExtendColumnService {
         long[] rows = new long[1];
         entityManagerService.entityManagerTran(eruptClass, em -> {
             // shortcut: an exact count scans a big table; switch to the database's own statistics if that gets slow
-            String sql = "select count(*) from " + persister(em, eruptClass).getTableName();
+            String sql = SqlLang.SELECT + SqlLang.COUNT_ALL + SqlLang.FROM + persister(em, eruptClass).getTableName();
             em.unwrap(Session.class).doWork(connection -> {
                 try (Statement statement = connection.createStatement(); ResultSet rs = statement.executeQuery(sql)) {
                     if (rs.next()) rows[0] = rs.getLong(1);
@@ -160,7 +168,7 @@ public class EruptExtendColumnService {
                             .flatMap(it -> Arrays.stream(persister.getPropertyColumnNames(it))))
                     // the mapping may hold a name in the dialect's quotes; the table's metadata never does
                     .filter(Objects::nonNull).forEach(it -> mapped.add(it.replaceAll("[`\"\\[\\]]", "").toLowerCase()));
-            String sql = "select * from " + persister.getTableName() + " where 1 = 0";
+            String sql = SqlLang.SELECT + SqlLang.ALL + SqlLang.FROM + persister.getTableName() + SqlLang.WHERE + SqlLang.ALWAYS_FALSE;
             em.unwrap(Session.class).doWork(connection -> {
                 try (Statement statement = connection.createStatement(); ResultSet rs = statement.executeQuery(sql)) {
                     ResultSetMetaData meta = rs.getMetaData();
@@ -185,11 +193,15 @@ public class EruptExtendColumnService {
         if (missing.isEmpty()) return;
         entityManagerService.entityManagerTran(eruptClass, em -> {
             String table = persister(em, eruptClass).getTableName();
-            var ddlTypes = em.getEntityManagerFactory().unwrap(SessionFactoryImplementor.class).getTypeConfiguration().getDdlTypeRegistry();
+            SessionFactoryImplementor factory = em.getEntityManagerFactory().unwrap(SessionFactoryImplementor.class);
+            DdlTypeRegistry ddlTypes = factory.getTypeConfiguration().getDdlTypeRegistry();
+            // the dialect words the statement as its own schema update would: "add" or "add column", a closing bracket where one is due
+            Dialect dialect = factory.getJdbcServices().getDialect();
             em.unwrap(Session.class).doWork(connection -> {
                 try (Statement statement = connection.createStatement()) {
                     for (Map.Entry<String, ExtendColumnType> it : missing.entrySet()) {
-                        statement.execute("alter table " + table + " add " + column(it.getKey()) + " " + ddl(it.getValue(), ddlTypes));
+                        statement.execute(String.join(SqlLang.SPACE, dialect.getAlterTableString(table), dialect.getAddColumnString(),
+                                column(it.getKey()), ddl(it.getValue(), ddlTypes)) + dialect.getAddColumnSuffixString());
                     }
                 }
             });

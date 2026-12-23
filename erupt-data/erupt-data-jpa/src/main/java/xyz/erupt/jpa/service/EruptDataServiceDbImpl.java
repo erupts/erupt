@@ -36,6 +36,7 @@ import xyz.erupt.core.util.ReflectUtil;
 import xyz.erupt.core.view.EruptFieldModel;
 import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.core.view.Page;
+import xyz.erupt.jpa.constant.SqlLang;
 import xyz.erupt.jpa.dao.EruptJpaDao;
 import xyz.erupt.jpa.dao.EruptJpaUtils;
 import xyz.erupt.jpa.support.JpaSupport;
@@ -51,6 +52,9 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class EruptDataServiceDbImpl implements IEruptDataService, ExtendDataService {
+
+    // prefix of the bound parameters of queryColumn, numbered in the order of its conditions
+    private static final String PARAM = "p";
 
     static {
         DataProcessorManager.register(EruptConst.DEFAULT_DATA_PROCESSOR, EruptDataServiceDbImpl.class);
@@ -257,42 +261,41 @@ public class EruptDataServiceDbImpl implements IEruptDataService, ExtendDataServ
     @Override
     @SuppressWarnings("SqlSourceToSinkFlow")
     public Collection<Map<String, Object>> queryColumn(EruptModel eruptModel, List<Column> columns, EruptQuery query) {
-        StringBuilder hql = new StringBuilder();
-        List<String> columnStrList = new ArrayList<>();
-        columns.forEach(column -> columnStrList.add(EruptJpaUtils.fieldPath(eruptModel, column.getName())
-                + " as " + column.getAlias()));
-        hql.append("select new map(").append(String.join(", ", columnStrList))
-                .append(") from ").append(eruptModel.getEruptName()).append(" as ").append(eruptModel.getEruptName());
+        String name = eruptModel.getEruptName();
+        StringBuilder hql = new StringBuilder(SqlLang.SELECT).append(EruptJpaUtils.newMap(columns.stream()
+                        .map(it -> EruptJpaUtils.fieldPath(eruptModel, it.getName()) + SqlLang.AS + it.getAlias()).toList()))
+                .append(SqlLang.FROM).append(name).append(SqlLang.AS).append(name);
         Set<String> aliasSet = new HashSet<>();
         ReflectUtil.findClassAllFields(eruptModel.getClazz(), field -> {
             if (null != field.getAnnotation(ManyToOne.class) || null != field.getAnnotation(OneToOne.class)) {
                 if (!aliasSet.contains(field.getName())) {
-                    hql.append(" left outer join ").append(eruptModel.getEruptName()).append(EruptConst.DOT)
-                            .append(field.getName()).append(" as ").append(field.getName());
+                    hql.append(SqlLang.LEFT_JOIN).append(name).append(SqlLang.DOT)
+                            .append(field.getName()).append(SqlLang.AS).append(field.getName());
                     aliasSet.add(field.getName());
                 }
             }
         });
-        hql.append(" where 1 = 1 ");
+        hql.append(SqlLang.WHERE).append(SqlLang.ALWAYS_TRUE);
         // client conditions reach the query as bound parameters; only the field path is written
         // into the hql, and it is checked to be an identifier first
         Map<String, Object> params = new LinkedHashMap<>();
         List<Condition> conditions = Optional.ofNullable(query.getConditions()).orElseGet(Collections::emptyList);
         for (Condition condition : conditions) {
-            String param = "p" + params.size();
+            String param = PARAM + params.size();
             EruptFieldModel fieldModel = eruptModel.getEruptFieldMap().get(condition.getKey());
-            hql.append(EruptJpaUtils.AND).append(null != fieldModel && fieldModel.isExtend()
-                    ? EruptJpaUtils.extendColumn(eruptModel, fieldModel) : EruptJpaUtils.legalPath(condition.getKey())).append(" = :").append(param);
+            hql.append(SqlLang.AND).append(null != fieldModel && fieldModel.isExtend()
+                            ? EruptJpaUtils.extendColumn(eruptModel, fieldModel) : EruptJpaUtils.legalPath(condition.getKey()))
+                    .append(SqlLang.EQ).append(SqlLang.NAMED_PARAM).append(param);
             params.put(param, null == fieldModel ? condition.getValue()
                     : EruptUtil.convertObjectType(fieldModel, condition.getValue()));
         }
-        Optional.ofNullable(query.getConditionStrings()).ifPresent(c -> c.forEach(it -> hql.append(EruptJpaUtils.AND).append(it)));
+        Optional.ofNullable(query.getConditionStrings()).ifPresent(c -> c.forEach(it -> hql.append(SqlLang.AND).append(it)));
         Arrays.stream(eruptModel.getErupt().filter()).map(Filter::value)
-                .filter(StringUtils::isNotBlank).forEach(it -> hql.append(EruptJpaUtils.AND).append(it));
+                .filter(StringUtils::isNotBlank).forEach(it -> hql.append(SqlLang.AND).append(it));
         if (null != query.getSort() && !query.getSort().isEmpty()) {
-            hql.append(" order by ").append(query.getSort().stream()
-                    .map(it -> EruptJpaUtils.legalPath(it.getField()) + " " + it.getDirection().name().toLowerCase())
-                    .collect(Collectors.joining(", ")));
+            hql.append(SqlLang.ORDER_BY).append(query.getSort().stream()
+                    .map(it -> EruptJpaUtils.legalPath(it.getField()) + SqlLang.SPACE + it.getDirection().name().toLowerCase())
+                    .collect(Collectors.joining(SqlLang.COMMA)));
         }
         return entityManagerService.getEntityManager(eruptModel.getClazz(), (em) -> {
             Query jpaQuery = em.createQuery(hql.toString());
