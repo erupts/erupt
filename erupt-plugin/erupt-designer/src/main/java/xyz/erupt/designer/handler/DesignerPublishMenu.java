@@ -52,7 +52,7 @@ public class DesignerPublishMenu implements OperationHandler<DesignerEntity, Men
                 eruptDao.lambdaQuery(EruptMenu.class).eq(EruptMenu::getCode, entity.getClassName()).one(),
                 I18nTranslate.$translate("bi.menu_already_exists")
         );
-        Integer max = (Integer) eruptDao.lambdaQuery(EruptMenu.class).max(EruptMenu::getSort);
+        Integer max = eruptDao.lambdaQuery(EruptMenu.class).max(EruptMenu::getSort);
         EruptMenu menu = new EruptMenu(
                 entity.getClassName(), modal.getName(),
                 MenuTypeEnum.TABLE.getCode(), entity.getClassName(),

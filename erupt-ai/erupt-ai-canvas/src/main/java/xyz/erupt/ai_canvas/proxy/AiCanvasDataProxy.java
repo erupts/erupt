@@ -59,7 +59,7 @@ public class AiCanvasDataProxy implements DataProxy<AiCanvas> {
             for (int i = 0; i < CODE_LENGTH; i++) {
                 code.append(CODE_CHARS[RANDOM.nextInt(CODE_CHARS.length)]);
             }
-            if (eruptDao.lambdaQuery(AiCanvas.class).eq(AiCanvas::getCode, code.toString()).count() == 0) {
+            if (!eruptDao.lambdaQuery(AiCanvas.class).eq(AiCanvas::getCode, code.toString()).exists()) {
                 return code.toString();
             }
         }

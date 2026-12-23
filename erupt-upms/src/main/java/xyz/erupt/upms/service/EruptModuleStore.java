@@ -108,7 +108,7 @@ public class EruptModuleStore {
      * database that is gone, which is what the marker files used to get wrong.
      */
     public boolean legacyMarked(String module) {
-        if (null == legacyDatabase) legacyDatabase = eruptDao.lambdaQuery(EruptUser.class).count() > 0;
+        if (null == legacyDatabase) legacyDatabase = eruptDao.lambdaQuery(EruptUser.class).exists();
         return legacyDatabase && ProjectUtil.loaded(module);
     }
 

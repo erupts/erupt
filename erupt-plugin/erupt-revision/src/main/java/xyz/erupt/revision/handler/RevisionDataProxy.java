@@ -63,7 +63,7 @@ public class RevisionDataProxy implements DataProxy<EruptRecordRevision> {
         if (null == recordId || null == version) return false;
         return eruptDao.lambdaQuery(EruptRecordRevision.class)
                 .eq(EruptRecordRevision::getErupt, erupt).eq(EruptRecordRevision::getRecordId, recordId.toString())
-                .gt(EruptRecordRevision::getVersion, version).count() > 0;
+                .gt(EruptRecordRevision::getVersion, version).exists();
     }
 
     static String summarize(EruptModel model, List<FieldChange> changes, boolean before) {

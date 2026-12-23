@@ -41,7 +41,7 @@ public class EruptRoleDataProxy implements DataProxy<EruptRole> {
 
     @Override
     public void beforeAdd(EruptRole eruptRole) {
-        Integer max = (Integer) eruptDao.lambdaQuery(EruptRole.class).max(EruptRole::getSort);
+        Integer max = eruptDao.lambdaQuery(EruptRole.class).max(EruptRole::getSort);
         eruptRole.setSort(null == max ? 10 : max + 10);
     }
 

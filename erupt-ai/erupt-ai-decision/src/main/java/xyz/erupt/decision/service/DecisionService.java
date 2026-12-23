@@ -29,9 +29,9 @@ public class DecisionService {
     /** The model everything falls back to; any enabled one will do when none is marked default */
     public DecisionModel defaultModel() {
         DecisionModel model = eruptDao.lambdaQuery(DecisionModel.class)
-                .eq(DecisionModel::getDefaultModel, true).eq(DecisionModel::getEnable, true).limit(1).one();
+                .eq(DecisionModel::getDefaultModel, true).eq(DecisionModel::getEnable, true).first();
         if (null == model) {
-            model = eruptDao.lambdaQuery(DecisionModel.class).eq(DecisionModel::getEnable, true).limit(1).one();
+            model = eruptDao.lambdaQuery(DecisionModel.class).eq(DecisionModel::getEnable, true).first();
         }
         if (null == model) throw new EruptWebApiRuntimeException("No decision model is configured");
         return model;
@@ -39,14 +39,14 @@ public class DecisionService {
 
     public DecisionModel model(String name) {
         DecisionModel model = eruptDao.lambdaQuery(DecisionModel.class)
-                .eq(DecisionModel::getName, name).eq(DecisionModel::getEnable, true).limit(1).one();
+                .eq(DecisionModel::getName, name).eq(DecisionModel::getEnable, true).first();
         if (null == model) throw new EruptWebApiRuntimeException("No such decision model: " + name);
         return model;
     }
 
     public DecisionDef def(String code) {
         DecisionDef def = eruptDao.lambdaQuery(DecisionDef.class)
-                .eq(DecisionDef::getCode, code).eq(DecisionDef::getEnable, true).limit(1).one();
+                .eq(DecisionDef::getCode, code).eq(DecisionDef::getEnable, true).first();
         if (null == def) throw new EruptWebApiRuntimeException("No such decision: " + code);
         return def;
     }

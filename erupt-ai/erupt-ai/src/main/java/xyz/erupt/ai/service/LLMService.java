@@ -86,7 +86,7 @@ public class LLMService {
     }
 
     public String send(List<ChatMessage> chatMessages) {
-        return this.send(eruptDao.lambdaQuery(LLM.class).eq(LLM::getDefaultLLM, true).eq(LLM::getEnable, true).limit(1).one(), chatMessages);
+        return this.send(eruptDao.lambdaQuery(LLM.class).eq(LLM::getDefaultLLM, true).eq(LLM::getEnable, true).first(), chatMessages);
     }
 
     public String send(LLM llm, String prompt) {

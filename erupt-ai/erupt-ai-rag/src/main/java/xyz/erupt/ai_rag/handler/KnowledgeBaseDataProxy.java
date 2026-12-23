@@ -27,7 +27,7 @@ public class KnowledgeBaseDataProxy implements DataProxy<KnowledgeBase> {
 
     @Override
     public void beforeDelete(KnowledgeBase kb) {
-        if (eruptDao.lambdaQuery(KnowledgeDocument.class).eq(KnowledgeDocument::getKb, kb).count() > 0) {
+        if (eruptDao.lambdaQuery(KnowledgeDocument.class).eq(KnowledgeDocument::getKb, kb).exists()) {
             throw new EruptWebApiRuntimeException(I18nTranslate.$translate("rag.kb_has_documents"));
         }
         try {

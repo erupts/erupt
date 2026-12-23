@@ -4,6 +4,8 @@ import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.annotation.Rollback;
+import xyz.erupt.jpa.dao.EruptLambdaQuery;
+import xyz.erupt.jpa.model.BaseModel;
 import xyz.erupt.test.EruptApplicationTests;
 import xyz.erupt.test.model.query.Grade;
 import xyz.erupt.test.model.query.Student;
@@ -109,6 +111,88 @@ public class LambdaQueryTest extends EruptApplicationTests {
                 .likeValue(true, Student::getName, "B%")
                 .orderBy(true, Student::getName)
                 .with().list();
+    }
+
+    private void threeStudents() {
+        newStudent("Alice", 18);
+        newStudent("Alice", 20);
+        newStudent("Bob", 22);
+        eruptDao.getEntityManager().flush();
+    }
+
+    @Test
+    void countIgnoresPaging() {
+        threeStudents();
+        Assertions.assertEquals(3, eruptDao.lambdaQuery(Student.class).limit(1).offset(2).count());
+        // the same query can be paged again: the first page() leaves its limit and offset behind
+        EruptLambdaQuery<Student> query = eruptDao.lambdaQuery(Student.class).orderBy(Student::getAge);
+        Assertions.assertEquals(3, query.page(1, 1).getTotal());
+        Assertions.assertEquals(3, query.page(1, 2).getTotal());
+        Assertions.assertEquals(22, query.page(1, 2).getList().get(0).getAge());
+    }
+
+    @Test
+    void distinctCount() {
+        threeStudents();
+        Assertions.assertEquals(3, eruptDao.lambdaQuery(Student.class).distinct().count());
+        Assertions.assertEquals(3, eruptDao.lambdaQuery(Student.class).count(Student::getName));
+        Assertions.assertEquals(2, eruptDao.lambdaQuery(Student.class).distinct().count(Student::getName));
+        Assertions.assertEquals(2, eruptDao.lambdaQuery(Student.class).distinct().listSelect(Student::getName).size());
+    }
+
+    @Test
+    void selectLeavesTheQueryReusable() {
+        threeStudents();
+        EruptLambdaQuery<Student> query = eruptDao.lambdaQuery(Student.class).eq(Student::getName, "Alice");
+        Assertions.assertEquals(List.of("Alice", "Alice"), query.listSelect(Student::getName));
+        Assertions.assertEquals(2, query.count());
+        Assertions.assertEquals("Alice", query.list().get(0).getName());
+        Assertions.assertEquals(2, query.listSelect(Student::getName).size());
+    }
+
+    @Test
+    void selectIntoClass() {
+        threeStudents();
+        List<Student> names = eruptDao.lambdaQuery(Student.class).orderBy(Student::getAge).listSelect(Student.class, Student::getName);
+        Assertions.assertEquals("Bob", names.get(2).getName());
+        Assertions.assertNull(names.get(2).getAge());
+        Student bob = eruptDao.lambdaQuery(Student.class).eq(Student::getName, "Bob").oneSelect(Student.class, Student::getName, Student::getAge);
+        Assertions.assertEquals(22, bob.getAge());
+        Assertions.assertEquals("Bob", eruptDao.lambdaQuery(Student.class).eq(Student::getAge, 22).oneSelect(Student.class, Student::getName).getName());
+    }
+
+    @Test
+    void superclassGetter() {
+        Student alice = newStudent("Alice", 18);
+        eruptDao.getEntityManager().flush();
+        Assertions.assertEquals("Alice", eruptDao.lambdaQuery(Student.class).eq(BaseModel::getId, alice.getId()).one().getName());
+        // a getter of an unrelated entity is still refused rather than read off the queried one
+        Assertions.assertThrows(RuntimeException.class, () -> eruptDao.lambdaQuery(Student.class).eq(Grade::getName, "Alice").count());
+    }
+
+    @Test
+    void firstAndExists() {
+        threeStudents();
+        EruptLambdaQuery<Student> alice = eruptDao.lambdaQuery(Student.class).eq(Student::getName, "Alice").orderByDesc(Student::getAge);
+        Assertions.assertEquals(20, alice.first().getAge());
+        Assertions.assertEquals(2, alice.list().size());
+        Assertions.assertTrue(alice.exists());
+        Assertions.assertNull(eruptDao.lambdaQuery(Student.class).eq(Student::getName, "Nobody").first());
+        Assertions.assertFalse(eruptDao.lambdaQuery(Student.class).eq(Student::getName, "Nobody").exists());
+        // paging belongs to the rows, not to whether there are any
+        Assertions.assertTrue(eruptDao.lambdaQuery(Student.class).offset(10).exists());
+    }
+
+    @Test
+    void typedMinMax() {
+        threeStudents();
+        Integer max = eruptDao.lambdaQuery(Student.class).max(Student::getAge);
+        Integer min = eruptDao.lambdaQuery(Student.class).limit(1).offset(1).min(Student::getAge);
+        String last = eruptDao.lambdaQuery(Student.class).max(Student::getName);
+        Assertions.assertEquals(22, max);
+        Assertions.assertEquals(18, min);
+        Assertions.assertEquals("Bob", last);
+        Assertions.assertNull(eruptDao.lambdaQuery(Student.class).eq(Student::getName, "Nobody").max(Student::getAge));
     }
 
 }

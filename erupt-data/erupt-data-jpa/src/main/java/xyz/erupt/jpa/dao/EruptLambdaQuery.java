@@ -388,117 +388,105 @@ public class EruptLambdaQuery<T> {
         return this.singleResult();
     }
 
+    // the first matching row, or null; unlike one() it does not fail when several rows match
+    @SuppressWarnings("unchecked")
+    public T first() {
+        List<T> rows = this.run(() -> this.geneQuery(true).setMaxResults(1).getResultList());
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    public boolean exists() {
+        return !this.run(() -> this.geneQuery(false, "1").setMaxResults(1).getResultList()).isEmpty();
+    }
+
     public List<T> list() {
         return this.resultList();
     }
 
     public final <S> S oneSelect(SFunction<T, S> field) {
-        this.querySchema.columns.add(LambdaSee.field(field));
-        return this.singleResult();
+        return this.singleResult(LambdaSee.field(field));
     }
 
     public final <S> List<S> listSelect(SFunction<T, S> field) {
-        this.querySchema.columns.add(LambdaSee.field(field));
-        return this.resultList();
+        return this.resultList(LambdaSee.field(field));
     }
 
     @SafeVarargs
     public final <R> List<R> listSelect(Class<R> requiredType, SFunction<T, ?>... fields) {
-        for (SFunction<T, ?> field : fields) this.querySchema.columns.add(LambdaSee.field(field));
-        List<Object[]> objects = this.resultList();
-        return objects.stream().map(it -> objectToClazz(requiredType, it, fields)).collect(Collectors.toList());
+        List<Object> rows = this.resultList(columns(fields));
+        return rows.stream().map(it -> objectToClazz(requiredType, it, fields)).collect(Collectors.toList());
     }
 
     @SafeVarargs
     public final <R> R oneSelect(Class<R> requiredType, SFunction<T, ?>... fields) {
-        for (SFunction<T, ?> field : fields) this.querySchema.columns.add(LambdaSee.field(field));
-        Object[] row = this.singleResult();
+        Object row = this.singleResult(columns(fields));
         return null == row ? null : objectToClazz(requiredType, row, fields);
     }
 
     public final <R> List<R> selectByPath(Class<R> requiredType, String... fields) {
-        this.querySchema.columns.addAll(Arrays.asList(fields));
-        return this.resultList();
+        return this.resultList(fields);
     }
 
-    // the jakarta Query is untyped: these two are the only place its results are trusted into the generic type
+    private String[] columns(SFunction<?, ?>[] fields) {
+        return Arrays.stream(fields).map(LambdaSee::field).toArray(String[]::new);
+    }
+
+    // the jakarta Query is untyped: these three are the only place its results are trusted into the generic type
     @SuppressWarnings("unchecked")
-    private <R> R singleResult() {
+    private <R> R singleResult(String... columns) {
         try {
-            return (R) this.run(() -> this.geneQuery().getSingleResult());
+            return (R) this.run(() -> this.geneQuery(true, columns).getSingleResult());
         } catch (NoResultException e) {
             return null;
         }
     }
 
     @SuppressWarnings("unchecked")
-    private <R> List<R> resultList() {
-        return this.run(() -> this.geneQuery().getResultList());
+    private <R> List<R> resultList(String... columns) {
+        return this.run(() -> this.geneQuery(true, columns).getResultList());
+    }
+
+    @SuppressWarnings("unchecked")
+    private <R> R aggregate(String column) {
+        return (R) this.run(() -> this.geneQuery(false, column).getSingleResult());
     }
 
     @SneakyThrows
-    private <R> R objectToClazz(Class<R> clazz, Object[] objects, SFunction<?, ?>... fields) {
+    private <R> R objectToClazz(Class<R> clazz, Object row, SFunction<?, ?>... fields) {
+        // a single selected column comes back as the bare value, several as an array
+        Object[] values = fields.length == 1 ? new Object[]{row} : (Object[]) row;
         R r = clazz.getDeclaredConstructor().newInstance();
         for (int i = 0; i < fields.length; i++) {
             Field f = ReflectUtil.findClassField(clazz, LambdaSee.field(fields[i]));
             f.setAccessible(true);
-            f.set(r, objects[i]);
+            f.set(r, values[i]);
         }
         return r;
     }
 
     public Long count() {
-        try {
-            this.querySchema.columns.add("count(*)");
-            return (Long) this.run(() -> geneQuery(false).getSingleResult());
-        } finally {
-            this.querySchema.columns.clear();
-        }
+        return this.aggregate("count(*)");
     }
 
+    // after distinct() it counts the distinct values of the field
     public <E> Long count(SFunction<E, ?> field) {
-        try {
-            this.querySchema.columns.add("count(" + geneField(field) + ")");
-            return (Long) this.run(() -> geneQuery(false).getSingleResult());
-        } finally {
-            this.querySchema.columns.clear();
-        }
+        return this.aggregate("count(" + (querySchema.distinct ? SqlLang.DISTINCT : "") + geneField(field) + ")");
     }
 
     public <E> Object sum(SFunction<E, ?> field) {
-        try {
-            this.querySchema.columns.add("sum(" + geneField(field) + ")");
-            return this.run(() -> geneQuery(false).getSingleResult());
-        } finally {
-            this.querySchema.columns.clear();
-        }
+        return this.aggregate("sum(" + geneField(field) + ")");
     }
 
     public <E> Double avg(SFunction<E, ?> field) {
-        try {
-            this.querySchema.columns.add("avg(" + geneField(field) + ")");
-            return (Double) this.run(() -> geneQuery(false).getSingleResult());
-        } finally {
-            this.querySchema.columns.clear();
-        }
+        return this.aggregate("avg(" + geneField(field) + ")");
     }
 
-    public <E> Object min(SFunction<E, ?> field) {
-        try {
-            this.querySchema.columns.add("min(" + geneField(field) + ")");
-            return this.run(() -> geneQuery(false).getSingleResult());
-        } finally {
-            this.querySchema.columns.clear();
-        }
+    public <E, R> R min(SFunction<E, R> field) {
+        return this.aggregate("min(" + geneField(field) + ")");
     }
 
-    public <E> Object max(SFunction<E, ?> field) {
-        try {
-            this.querySchema.columns.add("max(" + geneField(field) + ")");
-            return this.run(() -> geneQuery(false).getSingleResult());
-        } finally {
-            this.querySchema.columns.clear();
-        }
+    public <E, R> R max(SFunction<E, R> field) {
+        return this.aggregate("max(" + geneField(field) + ")");
     }
 
     public int delete() {
@@ -516,32 +504,29 @@ public class EruptLambdaQuery<T> {
         return result;
     }
 
-    private Query geneQuery() {
-        return this.geneQuery(true);
-    }
-
     /**
-     * @param useOrderBy count/sum/avg/min/max don't need order
+     * @param rows    whether the query returns rows. An aggregate is one value over every match: it takes no
+     *                order by, no select distinct and no paging, as an offset would skip the only row it returns
+     * @param columns the select list, empty for the entity itself
      */
-    private Query geneQuery(boolean useOrderBy) {
-        StringBuilder select = new StringBuilder();
-        if (!querySchema.columns.isEmpty()) {
-            select.append(SqlLang.SELECT);
-            if (querySchema.distinct) {
-                select.append(SqlLang.DISTINCT);
-            }
-            querySchema.getColumns().forEach(it -> select.append(it).append(SqlLang.COMMA));
-            select.deleteCharAt(select.length() - 1);
+    private Query geneQuery(boolean rows, String... columns) {
+        StringBuilder expr = new StringBuilder();
+        if (columns.length > 0) {
+            expr.append(SqlLang.SELECT);
+            if (rows && querySchema.distinct) expr.append(SqlLang.DISTINCT);
+            expr.append(String.join(SqlLang.COMMA, columns));
         }
-        StringBuilder expr = new StringBuilder(select + SqlLang.FROM + eruptClass.getSimpleName() + SqlLang.AS + eruptClass.getSimpleName());
+        expr.append(SqlLang.FROM).append(eruptClass.getSimpleName()).append(SqlLang.AS).append(eruptClass.getSimpleName());
         if (!querySchema.getWheres().isEmpty())
             expr.append(SqlLang.WHERE).append(String.join(SqlLang.AND, querySchema.getWheres()));
-        if (useOrderBy && !querySchema.getOrders().isEmpty())
+        if (rows && !querySchema.getOrders().isEmpty())
             expr.append(SqlLang.ORDER_BY).append(String.join(SqlLang.COMMA, querySchema.getOrders()));
         Query query = activeEntityManager.createQuery(expr.toString());
         querySchema.getParams().forEach(query::setParameter);
-        Optional.ofNullable(querySchema.getLimit()).ifPresent(query::setMaxResults);
-        Optional.ofNullable(querySchema.getOffset()).ifPresent(query::setFirstResult);
+        if (rows) {
+            Optional.ofNullable(querySchema.getLimit()).ifPresent(query::setMaxResults);
+            Optional.ofNullable(querySchema.getOffset()).ifPresent(query::setFirstResult);
+        }
         return query;
     }
 
@@ -552,7 +537,9 @@ public class EruptLambdaQuery<T> {
     private String geneField(SFunction<?, ?> field) {
         LambdaInfo lambdaInfo = LambdaSee.info(field);
         if (querySchema.with.isEmpty()) {
-            return lambdaInfo.getClazz().getSimpleName() + SqlLang.DOT + lambdaInfo.getField();
+            // a getter referenced through a superclass (BaseModel::getId) still belongs to the queried entity
+            Class<?> owner = lambdaInfo.getClazz().isAssignableFrom(eruptClass) ? eruptClass : lambdaInfo.getClazz();
+            return owner.getSimpleName() + SqlLang.DOT + lambdaInfo.getField();
         } else {
             StringBuilder withs = new StringBuilder();
             querySchema.with.forEach(it -> withs.append(it).append(SqlLang.DOT));
@@ -566,8 +553,6 @@ public class EruptLambdaQuery<T> {
     public static class QuerySchema {
 
         private List<String> with = new ArrayList<>();
-
-        private List<String> columns = new ArrayList<>();
 
         private Map<String, Object> params = new HashMap<>();
 

@@ -27,9 +27,9 @@ public class DecisionModelDataProxy implements DataProxy<DecisionModel>, OnChang
     @Override
     public void beforeAdd(DecisionModel model) {
         // The first one configured is the one everything falls back to
-        model.setDefaultModel(eruptDao.lambdaQuery(DecisionModel.class).count() == 0);
+        model.setDefaultModel(!eruptDao.lambdaQuery(DecisionModel.class).exists());
         if (null == model.getSort()) {
-            Integer max = (Integer) eruptDao.lambdaQuery(DecisionModel.class).max(DecisionModel::getSort);
+            Integer max = eruptDao.lambdaQuery(DecisionModel.class).max(DecisionModel::getSort);
             model.setSort(null == max ? 10 : max + 10);
         }
     }

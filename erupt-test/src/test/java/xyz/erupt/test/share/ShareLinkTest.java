@@ -249,7 +249,7 @@ class ShareLinkTest extends EruptApplicationTests {
             return u;
         });
         transactionTemplate.executeWithoutResult(status -> {
-            if (eruptDao.lambdaQuery(EruptMenu.class).eq(EruptMenu::getCode, PAGE_MENU).count() == 0) {
+            if (!eruptDao.lambdaQuery(EruptMenu.class).eq(EruptMenu::getCode, PAGE_MENU).exists()) {
                 eruptDao.persist(new EruptMenu(PAGE_MENU, "Demo", "tpl", PAGE, null, 3));
             }
         });

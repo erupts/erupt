@@ -229,7 +229,7 @@ public class EruptRevisionService {
     }
 
     private Integer nextVersion(String erupt, String recordId) {
-        Integer max = (Integer) eruptDao.lambdaQuery(EruptRecordRevision.class)
+        Integer max = eruptDao.lambdaQuery(EruptRecordRevision.class)
                 .eq(EruptRecordRevision::getErupt, erupt).eq(EruptRecordRevision::getRecordId, recordId)
                 .max(EruptRecordRevision::getVersion);
         return null == max ? 1 : max + 1;

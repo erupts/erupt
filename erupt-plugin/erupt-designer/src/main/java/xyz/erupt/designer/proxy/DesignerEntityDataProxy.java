@@ -38,7 +38,7 @@ public class DesignerEntityDataProxy implements DataProxy<DesignerEntity> {
         // name taken either by a registered erupt or another design row → one check, one message
         if (null != EruptCoreService.getErupt(entity.getClassName())
                 || eruptDao.lambdaQuery(DesignerEntity.class)
-                .eq(DesignerEntity::getClassName, entity.getClassName()).count() > 0) {
+                .eq(DesignerEntity::getClassName, entity.getClassName()).exists()) {
             throw new EruptWebApiRuntimeException(I18nTranslate.$translate("designer.class_name_exists") + ": " + entity.getClassName());
         }
         entity.setUpdateTime(new Date());

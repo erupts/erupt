@@ -81,7 +81,7 @@ public class AiStaffService {
      */
     public String chat(AiStaff staff, String userMessage) {
         LLM llm = null != staff.getLlm() ? staff.getLlm() : eruptDao.lambdaQuery(LLM.class)
-                .eq(LLM::getDefaultLLM, true).eq(LLM::getEnable, true).limit(1).one();
+                .eq(LLM::getDefaultLLM, true).eq(LLM::getEnable, true).first();
         if (null == llm) throw new EruptWebApiRuntimeException("Not found LLM config");
         LlmRequest llmRequest = llm.toLlmRequest();
         llmRequest.setAutoCallTool(true);

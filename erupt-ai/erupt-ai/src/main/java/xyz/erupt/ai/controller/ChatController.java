@@ -87,7 +87,7 @@ public class ChatController {
             // The expert pins its own model, overriding the chat's selection
             llmModel = eruptDao.find(LLM.class, llmAgent.getLlm().getId());
         } else if (llmId == null) {
-            llmModel = eruptDao.lambdaQuery(LLM.class).eq(LLM::getDefaultLLM, true).eq(LLM::getEnable, true).limit(1).one();
+            llmModel = eruptDao.lambdaQuery(LLM.class).eq(LLM::getDefaultLLM, true).eq(LLM::getEnable, true).first();
         } else {
             llmModel = eruptDao.find(LLM.class, llmId);
         }
@@ -101,7 +101,7 @@ public class ChatController {
         String modelName = null == llmModel ? null : llmModel.getModel();
         // The user message is kept even when no model can answer it, so the chat history
         // never silently drops a turn
-        boolean firstTurn = null == eruptDao.lambdaQuery(AiChatMessage.class).eq(AiChatMessage::getChatId, chatId).limit(1).one();
+        boolean firstTurn = !eruptDao.lambdaQuery(AiChatMessage.class).eq(AiChatMessage::getChatId, chatId).exists();
         AiChatMessage chatMessage = AiChatMessage.create(chatId, llmCode, modelName, ChatSenderType.USER, message, 0);
         chatMessage.setAgentId(agentId);
         chatMessage.setImages(checkImages(images));

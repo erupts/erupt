@@ -52,7 +52,7 @@ public class TreeI18nTest extends EruptApplicationTests {
         token = (String) resp.getBody().get("token");
         assertNotNull(token);
 
-        if (eruptDao.lambdaQuery(I18nTreeModel.class).count() == 0) {
+        if (!eruptDao.lambdaQuery(I18nTreeModel.class).exists()) {
             I18nTreeModel root = new I18nTreeModel();
             root.setName("Y");
             eruptDao.persistAndFlush(root);
@@ -61,7 +61,7 @@ public class TreeI18nTest extends EruptApplicationTests {
             child.setParentId(root.getId());
             eruptDao.persistAndFlush(child);
         }
-        if (eruptDao.lambdaQuery(TreeModel.class).eq(TreeModel::getName, "Y").count() == 0) {
+        if (!eruptDao.lambdaQuery(TreeModel.class).eq(TreeModel::getName, "Y").exists()) {
             TreeModel plain = new TreeModel();
             plain.setName("Y");
             eruptDao.persistAndFlush(plain);

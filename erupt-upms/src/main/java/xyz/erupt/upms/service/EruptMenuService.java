@@ -130,7 +130,7 @@ public class EruptMenuService implements DataProxy<EruptMenu> {
 
     @Override
     public void addBehavior(EruptMenu eruptMenu) {
-        Integer sort = (Integer) eruptDao.lambdaQuery(EruptMenu.class).max(EruptMenu::getSort);
+        Integer sort = eruptDao.lambdaQuery(EruptMenu.class).max(EruptMenu::getSort);
         Optional.ofNullable(sort).ifPresent(it -> eruptMenu.setSort(it + 10));
         eruptMenu.setStatus(MenuStatus.OPEN.getValue());
     }

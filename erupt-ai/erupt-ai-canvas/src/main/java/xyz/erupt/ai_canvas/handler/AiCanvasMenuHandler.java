@@ -43,7 +43,7 @@ public class AiCanvasMenuHandler implements OperationHandler<AiCanvas, MenuPubli
                 eruptDao.lambdaQuery(EruptMenu.class).eq(EruptMenu::getCode, menuCode).one(),
                 I18nTranslate.$translate("ai-canvas.menu_exists")
         );
-        Integer max = (Integer) eruptDao.lambdaQuery(EruptMenu.class).max(EruptMenu::getSort);
+        Integer max = eruptDao.lambdaQuery(EruptMenu.class).max(EruptMenu::getSort);
         eruptDao.persist(new EruptMenu(
                 menuCode, modal.getName(), EruptAiCanvasAutoConfiguration.MENU_TYPE,
                 canvas.getCode(),

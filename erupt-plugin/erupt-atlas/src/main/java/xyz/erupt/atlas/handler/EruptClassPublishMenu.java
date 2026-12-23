@@ -41,7 +41,7 @@ public class EruptClassPublishMenu implements OperationHandler<EruptClassInfo, M
                 eruptDao.lambdaQuery(EruptMenu.class).eq(EruptMenu::getCode, info.getName()).one(),
                 I18nTranslate.$translate("atlas.menu_already_exists")
         );
-        Integer max = (Integer) eruptDao.lambdaQuery(EruptMenu.class).max(EruptMenu::getSort);
+        Integer max = eruptDao.lambdaQuery(EruptMenu.class).max(EruptMenu::getSort);
         EruptMenu menu = new EruptMenu(
                 info.getName(), modal.getName(),
                 MenuTypeEnum.TABLE.getCode(), info.getName(),

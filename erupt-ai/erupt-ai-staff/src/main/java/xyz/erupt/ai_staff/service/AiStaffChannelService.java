@@ -34,7 +34,7 @@ public class AiStaffChannelService {
 
     public String onCallback(String code, ChannelRequest request) {
         AiStaffChannel channel = eruptDao.lambdaQuery(AiStaffChannel.class)
-                .eq(AiStaffChannel::getCode, code).eq(AiStaffChannel::getEnable, true).limit(1).one();
+                .eq(AiStaffChannel::getCode, code).eq(AiStaffChannel::getEnable, true).first();
         if (null == channel) throw new EruptWebApiRuntimeException("Channel not found: " + code);
         StaffChannel staffChannel = this.channelOf(channel);
         // Platforms require a fast ack; the LLM answer goes out through the async path

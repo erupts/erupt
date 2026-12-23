@@ -93,7 +93,7 @@ public class AiCanvasService {
 
     private LLM resolveLlm(AiCanvas view) {
         LLM llm = null != view.getLlm() ? view.getLlm() : eruptDao.lambdaQuery(LLM.class)
-                .eq(LLM::getDefaultLLM, true).eq(LLM::getEnable, true).limit(1).one();
+                .eq(LLM::getDefaultLLM, true).eq(LLM::getEnable, true).first();
         if (null == llm) throw new EruptWebApiRuntimeException("Not found LLM config");
         return llm;
     }
@@ -372,7 +372,7 @@ public class AiCanvasService {
     // EruptDao calls carry their own transactions; called from both sync and SSE paths.
     // The new version becomes the working draft only — publishing stays explicit
     private AiCanvasVersion saveVersion(AiCanvas view, String message, String html) {
-        Number max = (Number) eruptDao.lambdaQuery(AiCanvasVersion.class)
+        Number max = eruptDao.lambdaQuery(AiCanvasVersion.class)
                 .eq(AiCanvasVersion::getCanvasId, view.getId()).max(AiCanvasVersion::getVersion);
         AiCanvasVersion version = new AiCanvasVersion(view, null == max ? 1 : max.intValue() + 1, message, html);
         eruptDao.persistAndFlush(version);

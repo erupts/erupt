@@ -96,7 +96,7 @@ public class AiFieldController {
                 I18nTranslate.$translate("The AI assistant is disabled for this field"));
 
         LLM llmModel = eruptDao.lambdaQuery(LLM.class)
-                .eq(LLM::getDefaultLLM, true).eq(LLM::getEnable, true).limit(1).one();
+                .eq(LLM::getDefaultLLM, true).eq(LLM::getEnable, true).first();
         if (null == llmModel) {
             llmService.sendSseDone(emitter);
             llmService.completeSse(emitter);
