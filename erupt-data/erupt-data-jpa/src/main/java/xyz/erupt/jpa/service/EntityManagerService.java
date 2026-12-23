@@ -15,6 +15,7 @@ import xyz.erupt.annotation.config.Comment;
 import xyz.erupt.core.annotation.EruptDataSource;
 import xyz.erupt.jpa.prop.EruptPropForDb;
 
+import javax.sql.DataSource;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -34,21 +35,24 @@ public class EntityManagerService implements DisposableBean {
 
     private final Map<String, EntityManagerFactory> entityManagerFactoryMap = new HashMap<>();
 
+    private final Map<String, DataSource> dataSourceMap = new HashMap<>();
+
     private final List<EntityManager> extEntityManagers = new ArrayList<>();
 
     private synchronized EntityManagerFactory getEntityManagerFactory(String dbName) {
         if (entityManagerFactoryMap.containsKey(dbName)) return entityManagerFactoryMap.get(dbName);
-        for (EruptPropForDb.DB prop : eruptPropForDb.getDbs()) {
+        for (EruptPropForDb.DB prop : Optional.ofNullable(eruptPropForDb.getDbs()).orElse(new EruptPropForDb.DB[0])) {
             if (dbName.equals(prop.getDatasource().getName())) {
                 Objects.requireNonNull(prop.getDatasource().getName(), "dbs configuration Must specify name → dbs.datasource.name");
                 Objects.requireNonNull(prop.getScanPackages(), String.format("%s DataSource not found 'scanPackages' configuration",
                         prop.getDatasource().getName()));
                 LocalContainerEntityManagerFactoryBean factory = new LocalContainerEntityManagerFactoryBean();
                 {
-                    JpaProperties jpa = prop.getJpa();
+                    //the jpa block is optional, so is every key in it
+                    JpaProperties jpa = Optional.ofNullable(prop.getJpa()).orElseGet(JpaProperties::new);
                     HibernateJpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();
                     vendorAdapter.setGenerateDdl(jpa.isGenerateDdl());
-                    vendorAdapter.setDatabase(jpa.getDatabase());
+                    Optional.ofNullable(jpa.getDatabase()).ifPresent(vendorAdapter::setDatabase);
                     vendorAdapter.setShowSql(jpa.isShowSql());
                     vendorAdapter.setDatabasePlatform(jpa.getDatabasePlatform());
                     factory.setJpaVendorAdapter(vendorAdapter);
@@ -63,7 +67,8 @@ public class EntityManagerService implements DisposableBean {
                     Optional.ofNullable(prop.getDatasource().getUsername()).ifPresent(hikariConfig::setUsername);
                     Optional.ofNullable(prop.getDatasource().getPassword()).ifPresent(hikariConfig::setPassword);
                     Optional.ofNullable(prop.getDatasource().getHikari().getPoolName()).ifPresent(hikariConfig::setPoolName);
-                    factory.setDataSource(new HikariDataSource(hikariConfig));
+                    dataSourceMap.put(dbName, new HikariDataSource(hikariConfig));
+                    factory.setDataSource(dataSourceMap.get(dbName));
                     factory.setPackagesToScan(prop.getScanPackages());
                     factory.afterPropertiesSet();
                 }
@@ -140,6 +145,12 @@ public class EntityManagerService implements DisposableBean {
         return this.getEntityManagerFactory(name).createEntityManager();
     }
 
+
+    // DataSource of an erupt.dbs entry
+    public synchronized DataSource findDataSource(String name) {
+        this.getEntityManagerFactory(name);
+        return dataSourceMap.get(name);
+    }
 
     @Override
     public void destroy() {

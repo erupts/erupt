@@ -140,6 +140,8 @@ public class DbIntrospectTest extends EruptApplicationTests {
         assertTrue(code.contains("import java.math.BigDecimal;"), code);
         assertTrue(code.contains("@ManyToOne"), code);
         assertTrue(code.contains("private GenDept dept;"), code);
+        //erupt refuses to start on a reference whose @View names no column
+        assertTrue(code.contains("views = @View(title = \"Dept\", column = \"name\")"), code);
         assertTrue(code.contains("type = EditType.CHOICE"), code);
         //an inherited id is never declared twice
         assertFalse(code.contains("@Id"), code);
@@ -157,7 +159,7 @@ public class DbIntrospectTest extends EruptApplicationTests {
         String expr = codeDownloadHandler.exec(List.of(introspect("e_gen_employee")), null, null);
         //a single class travels as the java file itself rather than as an archive
         assertTrue(expr.startsWith("downloadFile(\"GenEmployee.java\", "), expr.substring(0, 40));
-        assertTrue(new String(Base64.getDecoder().decode(expr.split("\"")[3]), StandardCharsets.UTF_8)
+        assertTrue(new String(payload(expr), StandardCharsets.UTF_8)
                 .contains("public class GenEmployee"), expr.substring(0, 40));
     }
 
@@ -170,7 +172,7 @@ public class DbIntrospectTest extends EruptApplicationTests {
         //several classes are handed over as one archive
         assertTrue(expr.startsWith("downloadFile(\"erupt-code.zip\", "), expr.substring(0, 40));
         List<String> entries = new ArrayList<>();
-        byte[] zip = Base64.getDecoder().decode(expr.split("\"")[3]);
+        byte[] zip = payload(expr);
         try (ZipInputStream in = new ZipInputStream(new ByteArrayInputStream(zip))) {
             for (ZipEntry entry = in.getNextEntry(); null != entry; entry = in.getNextEntry()) {
                 entries.add(entry.getName());
@@ -217,6 +219,8 @@ public class DbIntrospectTest extends EruptApplicationTests {
         assertNotNull(namespace);
         //the default has to be one of the offered options or the select would open empty
         assertTrue(dbIntrospectService.namespaces(null).stream().anyMatch(it -> namespace.equals(it.getValue())), namespace);
+        //an unknown datasource must not quietly read the primary one
+        assertThrows(RuntimeException.class, () -> dbIntrospectService.tables("no_such_ds", null));
     }
 
     @Test
@@ -281,6 +285,11 @@ public class DbIntrospectTest extends EruptApplicationTests {
 
     private Map<String, GeneratorField> fields(GeneratorClass clazz) {
         return clazz.getFields().stream().collect(Collectors.toMap(GeneratorField::getFieldName, Function.identity()));
+    }
+
+    //gson writes base64 padding as \u003d, which only a js engine reads back as =
+    private byte[] payload(String expr) {
+        return Base64.getDecoder().decode(expr.split("\"")[3].replace("\\u003d", "="));
     }
 
     private void execute(String... sqls) throws Exception {

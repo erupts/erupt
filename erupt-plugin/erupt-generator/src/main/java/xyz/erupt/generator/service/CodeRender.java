@@ -1,6 +1,7 @@
 package xyz.erupt.generator.service;
 
 import xyz.erupt.annotation.constant.AnnotationConst;
+import xyz.erupt.annotation.sub_field.EditType;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.generator.base.GeneratorType;
 import xyz.erupt.generator.base.SuperModel;
@@ -17,6 +18,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Renders a {@link GeneratorClass} into a ready to paste erupt entity.
@@ -48,6 +51,9 @@ public class CodeRender {
 
     //default jpa column length, rendering it would only be noise
     private static final int DEFAULT_LENGTH = 255;
+
+    //the field a reference component shows its target by
+    private static final Pattern LABEL = Pattern.compile("label\\s*=\\s*\"([^\"]+)\"");
 
     public static String render(GeneratorClass clazz) {
         List<GeneratorField> fields = fields(clazz);
@@ -93,7 +99,13 @@ public class CodeRender {
         Optional.ofNullable(TYPE_IMPORTS.get(baseType(fieldType))).ifPresent(imports::add);
         StringBuilder sb = new StringBuilder();
         sb.append(INDENT).append("@EruptField(\n");
+        String typeCode = null == field.getTypeCode() || field.getTypeCode().isEmpty() ? type.getCode() : field.getTypeCode();
         sb.append(INDENT).append(INDENT).append("views = @View(title = \"").append(quote(field.getShowName())).append("\"");
+        //a reference is listed through a field of the entity it points at, erupt refuses to start without one
+        if (EditType.REFERENCE_TREE == type.getMapping() || EditType.REFERENCE_TABLE == type.getMapping()) {
+            Matcher label = LABEL.matcher(null == typeCode ? "" : typeCode);
+            sb.append(", column = \"").append(label.find() ? label.group(1) : "name").append("\"");
+        }
         if (Boolean.TRUE.equals(field.getSortable())) sb.append(", sortable = true");
         if (!Boolean.TRUE.equals(field.getIsShow())) sb.append(", show = false");
         sb.append("),\n");
@@ -102,7 +114,6 @@ public class CodeRender {
         if (Boolean.TRUE.equals(field.getQuery())) sb.append(", search = @Search");
         if (!Boolean.TRUE.equals(field.getIsShow())) sb.append(", show = false");
         if (Boolean.TRUE.equals(field.getNotNull())) sb.append(", notNull = true");
-        String typeCode = null == field.getTypeCode() || field.getTypeCode().isEmpty() ? type.getCode() : field.getTypeCode();
         if (null != typeCode) sb.append(",\n").append(INDENT).append(INDENT).append(INDENT).append(typeCode);
         sb.append(")\n").append(INDENT).append(")\n");
         if (SuperModel.NONE == clazz.getSuperClass() && Boolean.TRUE.equals(field.getPrimaryKey())) {

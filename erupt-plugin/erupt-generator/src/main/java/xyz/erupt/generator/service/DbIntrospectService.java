@@ -13,6 +13,8 @@ import xyz.erupt.generator.base.SuperModel;
 import xyz.erupt.generator.model.GeneratorClass;
 import xyz.erupt.generator.model.GeneratorField;
 import xyz.erupt.generator.model.input.DbImportModal;
+import xyz.erupt.jpa.prop.EruptPropForDb;
+import xyz.erupt.jpa.service.EntityManagerService;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -28,7 +30,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Reads the schema of any datasource registered in the context and turns every
@@ -71,10 +75,17 @@ public class DbIntrospectService {
 
     private final Map<String, DataSource> dataSources;
 
+    private final EruptPropForDb eruptPropForDb;
+
+    private final EntityManagerService entityManagerService;
+
+    //datasource beans plus the ones declared under erupt.dbs, which never become beans
     public List<VLModel> dataSources() {
-        List<VLModel> vls = new ArrayList<>();
-        dataSources.keySet().stream().sorted().forEach(name -> vls.add(new VLModel(name, name)));
-        return vls;
+        Set<String> names = new TreeSet<>(dataSources.keySet());
+        for (EruptPropForDb.DB db : Optional.ofNullable(eruptPropForDb.getDbs()).orElse(new EruptPropForDb.DB[0])) {
+            names.add(db.getDatasource().getName());
+        }
+        return names.stream().map(name -> new VLModel(name, name)).toList();
     }
 
     @SneakyThrows
@@ -314,8 +325,10 @@ public class DbIntrospectService {
     }
 
     private DataSource dataSources(String name) {
-        DataSource dataSource = null == name ? null : dataSources.get(name);
-        return null == dataSource ? dataSources.get(defaultDataSource()) : dataSource;
+        if (null == name || name.isEmpty()) return dataSources.get(defaultDataSource());
+        DataSource dataSource = dataSources.get(name);
+        //falling back to the primary one would read the wrong database without a word, an unknown name fails instead
+        return null == dataSource ? entityManagerService.findDataSource(name) : dataSource;
     }
 
     private static List<String> names(ResultSet rs, String column) throws SQLException {
