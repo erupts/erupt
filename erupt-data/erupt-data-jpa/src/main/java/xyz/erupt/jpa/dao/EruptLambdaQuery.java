@@ -8,6 +8,7 @@ import lombok.Setter;
 import lombok.SneakyThrows;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import xyz.erupt.annotation.query.Direction;
 import xyz.erupt.core.util.ReflectUtil;
 import xyz.erupt.core.view.SimplePage;
 import xyz.erupt.jpa.constant.SqlLang;
@@ -46,10 +47,12 @@ public class EruptLambdaQuery<T> {
     // never collide with the enclosing query's when they are merged
     private final String placeholderPrefix;
 
+    private static final String PLACEHOLDER = "lq", NESTED = "_";
+
     private int placeholderSeq;
 
     public EruptLambdaQuery(EntityManager entityManager, Class<T> eruptClass) {
-        this(entityManager, eruptClass, "lq");
+        this(entityManager, eruptClass, PLACEHOLDER);
     }
 
     private EruptLambdaQuery(EntityManager entityManager, Class<T> eruptClass, String placeholderPrefix) {
@@ -82,8 +85,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public <E, R> EruptLambdaQuery<T> isNull(SFunction<E, R> field) {
-        querySchema.getWheres().add(geneField(field) + " is null");
-        return this;
+        return this.addCondition(geneField(field) + SqlLang.IS_NULL);
     }
 
     public <E, R> EruptLambdaQuery<T> isNull(boolean condition, SFunction<E, R> field) {
@@ -92,8 +94,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public <E, R> EruptLambdaQuery<T> isNotNull(SFunction<E, R> field) {
-        querySchema.getWheres().add(geneField(field) + " is not null");
-        return this;
+        return this.addCondition(geneField(field) + SqlLang.IS_NOT_NULL);
     }
 
     public <E, R> EruptLambdaQuery<T> isNotNull(boolean condition, SFunction<E, R> field) {
@@ -102,10 +103,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public <E, R> EruptLambdaQuery<T> eq(SFunction<E, R> field, Object val) {
-        String placeholder = this.genePlaceholder();
-        querySchema.getWheres().add(geneField(field) + " = :" + placeholder);
-        querySchema.getParams().put(placeholder, val);
-        return this;
+        return this.addCondition(geneField(field) + SqlLang.EQ + this.bind(val));
     }
 
     public <E, R> EruptLambdaQuery<T> eq(boolean condition, SFunction<E, R> field, Object val) {
@@ -114,10 +112,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public <E, R> EruptLambdaQuery<T> ne(SFunction<E, R> field, Object val) {
-        String placeholder = this.genePlaceholder();
-        querySchema.getWheres().add(geneField(field) + " <> :" + placeholder);
-        querySchema.getParams().put(placeholder, val);
-        return this;
+        return this.addCondition(geneField(field) + SqlLang.NE + this.bind(val));
     }
 
     public <E, R> EruptLambdaQuery<T> ne(boolean condition, SFunction<E, R> field, Object val) {
@@ -126,10 +121,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public <E, R> EruptLambdaQuery<T> gt(SFunction<E, R> field, Object val) {
-        String placeholder = this.genePlaceholder();
-        querySchema.getWheres().add(geneField(field) + " > :" + placeholder);
-        querySchema.getParams().put(placeholder, val);
-        return this;
+        return this.addCondition(geneField(field) + SqlLang.GT + this.bind(val));
     }
 
     public <E, R> EruptLambdaQuery<T> gt(boolean condition, SFunction<E, R> field, Object val) {
@@ -138,10 +130,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public <E, R> EruptLambdaQuery<T> lt(SFunction<E, R> field, Object val) {
-        String placeholder = this.genePlaceholder();
-        querySchema.getWheres().add(geneField(field) + " < :" + placeholder);
-        querySchema.getParams().put(placeholder, val);
-        return this;
+        return this.addCondition(geneField(field) + SqlLang.LT + this.bind(val));
     }
 
     public <E, R> EruptLambdaQuery<T> lt(boolean condition, SFunction<E, R> field, Object val) {
@@ -150,10 +139,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public <E, R> EruptLambdaQuery<T> ge(SFunction<E, R> field, Object val) {
-        String placeholder = this.genePlaceholder();
-        querySchema.getWheres().add(geneField(field) + " >= :" + placeholder);
-        querySchema.getParams().put(placeholder, val);
-        return this;
+        return this.addCondition(geneField(field) + SqlLang.GE + this.bind(val));
     }
 
     public <E, R> EruptLambdaQuery<T> ge(boolean condition, SFunction<E, R> field, Object val) {
@@ -162,10 +148,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public <E, R> EruptLambdaQuery<T> le(SFunction<E, R> field, Object val) {
-        String placeholder = this.genePlaceholder();
-        querySchema.getWheres().add(geneField(field) + " <= :" + placeholder);
-        querySchema.getParams().put(placeholder, val);
-        return this;
+        return this.addCondition(geneField(field) + SqlLang.LE + this.bind(val));
     }
 
     public <E, R> EruptLambdaQuery<T> le(boolean condition, SFunction<E, R> field, Object val) {
@@ -174,12 +157,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public <E, R> EruptLambdaQuery<T> between(SFunction<E, R> field, Object val1, Object val2) {
-        String l = this.genePlaceholder();
-        String r = this.genePlaceholder();
-        querySchema.getWheres().add(geneField(field) + " between :" + l + " and " + ":" + r);
-        querySchema.getParams().put(l, val1);
-        querySchema.getParams().put(r, val2);
-        return this;
+        return this.addCondition(geneField(field) + SqlLang.BETWEEN + this.bind(val1) + SqlLang.AND + this.bind(val2));
     }
 
     public <E, R> EruptLambdaQuery<T> between(boolean condition, SFunction<E, R> field, Object val1, Object val2) {
@@ -188,12 +166,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public <E, R> EruptLambdaQuery<T> notBetween(SFunction<E, R> field, Object val1, Object val2) {
-        String l = this.genePlaceholder();
-        String r = this.genePlaceholder();
-        querySchema.getWheres().add(geneField(field) + " not between :" + l + " and " + ":" + r);
-        querySchema.getParams().put(l, val1);
-        querySchema.getParams().put(r, val2);
-        return this;
+        return this.addCondition(geneField(field) + SqlLang.NOT_BETWEEN + this.bind(val1) + SqlLang.AND + this.bind(val2));
     }
 
     public <E, R> EruptLambdaQuery<T> notBetween(boolean condition, SFunction<E, R> field, Object val1, Object val2) {
@@ -202,10 +175,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public <E, R> EruptLambdaQuery<T> in(SFunction<E, R> field, Collection<?> val) {
-        String placeholder = this.genePlaceholder();
-        querySchema.getWheres().add(geneField(field) + " in (:" + placeholder + ")");
-        querySchema.getParams().put(placeholder, new ArrayList<>(val));
-        return this;
+        return this.addCondition(geneField(field) + SqlLang.IN + SqlLang.LEFT_BRACKET + this.bind(new ArrayList<>(val)) + SqlLang.RIGHT_BRACKET);
     }
 
     public <E, R> EruptLambdaQuery<T> in(boolean condition, SFunction<E, R> field, Collection<?> val) {
@@ -223,10 +193,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public <E, R> EruptLambdaQuery<T> notIn(SFunction<E, R> field, Collection<?> val) {
-        String placeholder = this.genePlaceholder();
-        querySchema.getWheres().add(geneField(field) + " not in (:" + placeholder + ")");
-        querySchema.getParams().put(placeholder, new ArrayList<>(val));
-        return this;
+        return this.addCondition(geneField(field) + SqlLang.NOT_IN + SqlLang.LEFT_BRACKET + this.bind(new ArrayList<>(val)) + SqlLang.RIGHT_BRACKET);
     }
 
     public <E, R> EruptLambdaQuery<T> notIn(boolean condition, SFunction<E, R> field, Collection<?> val) {
@@ -244,10 +211,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public <E, R> EruptLambdaQuery<T> like(SFunction<E, R> field, Object val) {
-        String placeholder = this.genePlaceholder();
-        querySchema.getWheres().add(geneField(field) + " like :" + placeholder);
-        querySchema.getParams().put(placeholder, "%" + val + "%");
-        return this;
+        return this.addCondition(geneField(field) + SqlLang.LIKE + this.bind(EruptJpaUtils.PERCENT + val + EruptJpaUtils.PERCENT));
     }
 
     public <E, R> EruptLambdaQuery<T> like(boolean condition, SFunction<E, R> field, Object val) {
@@ -256,10 +220,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public <E, R> EruptLambdaQuery<T> likeValue(SFunction<E, R> field, Object val) {
-        String placeholder = this.genePlaceholder();
-        querySchema.getWheres().add(geneField(field) + " like :" + placeholder);
-        querySchema.getParams().put(placeholder, val);
-        return this;
+        return this.addCondition(geneField(field) + SqlLang.LIKE + this.bind(val));
     }
 
     public <E, R> EruptLambdaQuery<T> likeValue(boolean condition, SFunction<E, R> field, Object val) {
@@ -268,10 +229,10 @@ public class EruptLambdaQuery<T> {
     }
 
     public EruptLambdaQuery<T> or(Consumer<EruptLambdaQuery<T>> consumer) {
-        EruptLambdaQuery<T> sub = new EruptLambdaQuery<>(entityManager, eruptClass, this.genePlaceholder() + "_");
+        EruptLambdaQuery<T> sub = new EruptLambdaQuery<>(entityManager, eruptClass, this.genePlaceholder() + NESTED);
         consumer.accept(sub);
         if (!sub.querySchema.getWheres().isEmpty()) {
-            querySchema.getWheres().add("(" + String.join(SqlLang.OR, sub.querySchema.getWheres()) + ")");
+            querySchema.getWheres().add(SqlLang.LEFT_BRACKET + String.join(SqlLang.OR, sub.querySchema.getWheres()) + SqlLang.RIGHT_BRACKET);
             querySchema.getParams().putAll(sub.querySchema.getParams());
         }
         return this;
@@ -311,8 +272,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public <E> EruptLambdaQuery<T> orderBy(SFunction<E, ?> field) {
-        querySchema.getOrders().add(geneField(field) + " asc");
-        return this;
+        return this.order(field, Direction.ASC);
     }
 
     public <E> EruptLambdaQuery<T> orderBy(boolean condition, SFunction<E, ?> field) {
@@ -330,8 +290,7 @@ public class EruptLambdaQuery<T> {
 
 
     public <E> EruptLambdaQuery<T> orderByDesc(SFunction<E, ?> field) {
-        querySchema.getOrders().add(geneField(field) + " desc");
-        return this;
+        return this.order(field, Direction.DESC);
     }
 
     public EruptLambdaQuery<T> orderByDesc(boolean condition, SFunction<T, ?> field) {
@@ -396,7 +355,7 @@ public class EruptLambdaQuery<T> {
     }
 
     public boolean exists() {
-        return !this.run(() -> this.geneQuery(false, "1").setMaxResults(1).getResultList()).isEmpty();
+        return !this.run(() -> this.geneQuery(false, SqlLang.ONE).setMaxResults(1).getResultList()).isEmpty();
     }
 
     public List<T> list() {
@@ -465,28 +424,29 @@ public class EruptLambdaQuery<T> {
     }
 
     public Long count() {
-        return this.aggregate("count(*)");
+        return this.aggregate(SqlLang.COUNT_ALL);
     }
 
     // after distinct() it counts the distinct values of the field
     public <E> Long count(SFunction<E, ?> field) {
-        return this.aggregate("count(" + (querySchema.distinct ? SqlLang.DISTINCT : "") + geneField(field) + ")");
+        String column = geneField(field);
+        return this.aggregate(SqlLang.call(SqlLang.COUNT, querySchema.distinct ? SqlLang.DISTINCT + column : column));
     }
 
     public <E> Object sum(SFunction<E, ?> field) {
-        return this.aggregate("sum(" + geneField(field) + ")");
+        return this.aggregate(SqlLang.call(SqlLang.SUM, geneField(field)));
     }
 
     public <E> Double avg(SFunction<E, ?> field) {
-        return this.aggregate("avg(" + geneField(field) + ")");
+        return this.aggregate(SqlLang.call(SqlLang.AVG, geneField(field)));
     }
 
     public <E, R> R min(SFunction<E, R> field) {
-        return this.aggregate("min(" + geneField(field) + ")");
+        return this.aggregate(SqlLang.call(SqlLang.MIN, geneField(field)));
     }
 
     public <E, R> R max(SFunction<E, R> field) {
-        return this.aggregate("max(" + geneField(field) + ")");
+        return this.aggregate(SqlLang.call(SqlLang.MAX, geneField(field)));
     }
 
     public int delete() {
@@ -528,6 +488,18 @@ public class EruptLambdaQuery<T> {
             Optional.ofNullable(querySchema.getOffset()).ifPresent(query::setFirstResult);
         }
         return query;
+    }
+
+    // binds the value under a placeholder of its own and answers the placeholder as the hql names it
+    private String bind(Object val) {
+        String placeholder = this.genePlaceholder();
+        querySchema.getParams().put(placeholder, val);
+        return SqlLang.NAMED_PARAM + placeholder;
+    }
+
+    private EruptLambdaQuery<T> order(SFunction<?, ?> field, Direction direction) {
+        querySchema.getOrders().add(geneField(field) + SqlLang.SPACE + direction.name());
+        return this;
     }
 
     private String genePlaceholder() {

@@ -14,6 +14,7 @@ import xyz.erupt.core.util.EruptUtil;
 import xyz.erupt.core.view.EruptFieldModel;
 import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.core.view.Page;
+import xyz.erupt.jpa.constant.SqlLang;
 import xyz.erupt.jpa.service.EntityManagerService;
 
 import java.util.ArrayList;
@@ -29,6 +30,9 @@ import java.util.stream.Collectors;
  */
 @Repository
 public class EruptJpaDao {
+
+    // prefix of the aliases of queryEruptAggregate, numbered in the order of its aggregates
+    private static final String AGGREGATE_ALIAS = "a";
 
     @Resource
     private EntityManagerService entityManagerService;
@@ -55,8 +59,8 @@ public class EruptJpaDao {
     }
 
     public Page queryEruptList(EruptModel eruptModel, Page page, EruptQuery eruptQuery) {
-        String hql = EruptJpaUtils.generateEruptJpaHql(eruptModel, "new map(" + String.join(",", EruptJpaUtils.getEruptColJpaKeys(eruptModel)) + ")", eruptQuery, false);
-        String countHql = EruptJpaUtils.generateEruptJpaHql(eruptModel, "count(*)", eruptQuery, true);
+        String hql = EruptJpaUtils.generateEruptJpaHql(eruptModel, EruptJpaUtils.newMap(EruptJpaUtils.getEruptColJpaKeys(eruptModel)), eruptQuery, false);
+        String countHql = EruptJpaUtils.generateEruptJpaHql(eruptModel, SqlLang.COUNT_ALL, eruptQuery, true);
         return entityManagerService.getEntityManager(eruptModel.getClazz(), entityManager -> {
             @SuppressWarnings("SqlSourceToSinkFlow")
             Query query = entityManager.createQuery(hql);
@@ -75,7 +79,7 @@ public class EruptJpaDao {
 
     // The count half of queryEruptList alone: same joins and where clause, no row fetch
     public long countErupt(EruptModel eruptModel, EruptQuery eruptQuery) {
-        String countHql = EruptJpaUtils.generateEruptJpaHql(eruptModel, "count(*)", eruptQuery, true);
+        String countHql = EruptJpaUtils.generateEruptJpaHql(eruptModel, SqlLang.COUNT_ALL, eruptQuery, true);
         return entityManagerService.getEntityManager(eruptModel.getClazz(), entityManager -> {
             @SuppressWarnings("SqlSourceToSinkFlow")
             Query countQuery = entityManager.createQuery(countHql);
@@ -103,38 +107,31 @@ public class EruptJpaDao {
             for (int i = 0; i < mapped.size(); i++) {
                 Aggregate aggregate = mapped.get(i);
                 String path = EruptJpaUtils.completeHqlPath(eruptModel.getEruptName(), EruptJpaUtils.legalPath(aggregate.getPath()));
-                cols.add(aggregateHql(aggregate.getStatistic(), path) + EruptJpaUtils.AS + "a" + i);
+                cols.add(aggregateHql(aggregate.getStatistic(), path) + EruptJpaUtils.AS + AGGREGATE_ALIAS + i);
             }
-            String hql = EruptJpaUtils.generateEruptJpaHql(eruptModel, "new map(" + String.join(", ", cols) + ")", eruptQuery, true);
+            String hql = EruptJpaUtils.generateEruptJpaHql(eruptModel, EruptJpaUtils.newMap(cols), eruptQuery, true);
             @SuppressWarnings("SqlSourceToSinkFlow")
             Query query = entityManager.createQuery(hql);
             bindConditions(eruptModel, eruptQuery, query);
             @SuppressWarnings("unchecked")
             Map<String, Object> row = (Map<String, Object>) query.getSingleResult();
             for (int i = 0; i < mapped.size(); i++) {
-                result.put(mapped.get(i).getKey(), row.get("a" + i));
+                result.put(mapped.get(i).getKey(), row.get(AGGREGATE_ALIAS + i));
             }
             return result;
         });
     }
 
     private static String aggregateHql(View.Statistic statistic, String path) {
-        switch (statistic) {
-            case COUNT:
-                return "count(" + path + ")";
-            case DISTINCT_COUNT:
-                return "count(distinct " + path + ")";
-            case SUM:
-                return "sum(" + path + ")";
-            case AVG:
-                return "avg(" + path + ")";
-            case MAX:
-                return "max(" + path + ")";
-            case MIN:
-                return "min(" + path + ")";
-            default:
-                throw new IllegalArgumentException("no aggregate for " + statistic);
-        }
+        return switch (statistic) {
+            case COUNT -> SqlLang.call(SqlLang.COUNT, path);
+            case DISTINCT_COUNT -> SqlLang.call(SqlLang.COUNT, SqlLang.DISTINCT + path);
+            case SUM -> SqlLang.call(SqlLang.SUM, path);
+            case AVG -> SqlLang.call(SqlLang.AVG, path);
+            case MAX -> SqlLang.call(SqlLang.MAX, path);
+            case MIN -> SqlLang.call(SqlLang.MIN, path);
+            default -> throw new IllegalArgumentException("no aggregate for " + statistic);
+        };
     }
 
     /**
