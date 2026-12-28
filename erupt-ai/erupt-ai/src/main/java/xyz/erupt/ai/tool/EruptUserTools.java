@@ -10,6 +10,8 @@ import xyz.erupt.core.config.GsonFactory;
 import xyz.erupt.core.context.MetaContext;
 import xyz.erupt.jpa.dao.EruptDao;
 import xyz.erupt.upms.model.EruptMenu;
+import xyz.erupt.upms.model.EruptOrg;
+import xyz.erupt.upms.model.EruptPost;
 import xyz.erupt.upms.model.EruptUser;
 import xyz.erupt.upms.model.EruptUserVo;
 import xyz.erupt.upms.service.EruptMenuService;
@@ -28,6 +30,11 @@ public class EruptUserTools {
     private record UserBrief(Long id, String name) {
     }
 
+    // Named fields only: the entity also carries the password salt, the MFA secret and its recovery codes
+    private record UserInfo(Long id, String account, String name, String phone, String email, Boolean isAdmin,
+                            String tenantId, String org, String post) {
+    }
+
     @Resource
     private EruptDao eruptDao;
 
@@ -37,9 +44,10 @@ public class EruptUserTools {
     @Tool("Ask the current system logged-in user")
     public String eruptUserInfo() {
         EruptUser eruptUser = eruptDao.find(EruptUser.class, MetaContext.getUser().getUid());
-        eruptUser.setRoles(null);
-        eruptUser.setPassword(null);
-        return GsonFactory.getGson().toJson(eruptUser);
+        return GsonFactory.getGson().toJson(new UserInfo(eruptUser.getId(), eruptUser.getAccount(), eruptUser.getName(),
+                eruptUser.getPhone(), eruptUser.getEmail(), eruptUser.getIsAdmin(), eruptUser.getTenantId(),
+                Optional.ofNullable(eruptUser.getEruptOrg()).map(EruptOrg::getName).orElse(null),
+                Optional.ofNullable(eruptUser.getEruptPost()).map(EruptPost::getName).orElse(null)));
     }
 
     @Tool("Get current user's roles and accessible menu permissions")

@@ -327,6 +327,14 @@ public class EruptUtil {
         }
     }
 
+    // a field a search condition may name: marked @Search, and of an edit type that can be searched
+    public static boolean searchable(EruptFieldModel eruptFieldModel) {
+        if (null == eruptFieldModel) return false;
+        Edit edit = eruptFieldModel.getEruptField().edit();
+        EditTypeSearch editTypeSearch = AnnotationProcess.getEditTypeSearch(edit.type());
+        return null != editTypeSearch && editTypeSearch.value() && edit.search().value();
+    }
+
     // Generate a valid searchCondition
     public static List<Condition> geneEruptSearchCondition(EruptModel eruptModel, List<Condition> searchCondition) {
         checkEruptSearchNotnull(eruptModel, searchCondition);
@@ -334,27 +342,24 @@ public class EruptUtil {
         if (null != searchCondition) {
             for (Condition condition : searchCondition) {
                 EruptFieldModel eruptFieldModel = eruptModel.getEruptFieldMap().get(condition.getKey());
-                if (null != eruptFieldModel) {
+                if (searchable(eruptFieldModel)) {
                     Edit edit = eruptFieldModel.getEruptField().edit();
-                    EditTypeSearch editTypeSearch = AnnotationProcess.getEditTypeSearch(edit.type());
-                    if (null != editTypeSearch && editTypeSearch.value() && edit.search().value()) {
-                        if (condition.getValue() instanceof Collection<?> collection) {
-                            if (collection.isEmpty()) {
-                                continue;
-                            }
+                    if (condition.getValue() instanceof Collection<?> collection) {
+                        if (collection.isEmpty()) {
+                            continue;
                         }
-                        // Resolve the effective operator when it is locked by @Search config, or when the request
-                        // carries none. lockOperator forces the configured operator and ignores any client-supplied
-                        // one, so a crafted request cannot bypass the frontend restriction. SearchProxy resolves AUTO
-                        // against ProxyContext (so point it at the owning field first); the AUTO check is a fallback.
-                        if (edit.search().lockOperator()
-                                || null == condition.getExpression() || QueryExpression.AUTO == condition.getExpression()) {
-                            ProxyContext.set(eruptFieldModel.getField(), false);
-                            QueryExpression defaultOperator = edit.search().operator();
-                            condition.setExpression(QueryExpression.AUTO == defaultOperator ? QueryExpression.EQ : defaultOperator);
-                        }
-                        legalConditions.add(condition);
                     }
+                    // Resolve the effective operator when it is locked by @Search config, or when the request
+                    // carries none. lockOperator forces the configured operator and ignores any client-supplied
+                    // one, so a crafted request cannot bypass the frontend restriction. SearchProxy resolves AUTO
+                    // against ProxyContext (so point it at the owning field first); the AUTO check is a fallback.
+                    if (edit.search().lockOperator()
+                            || null == condition.getExpression() || QueryExpression.AUTO == condition.getExpression()) {
+                        ProxyContext.set(eruptFieldModel.getField(), false);
+                        QueryExpression defaultOperator = edit.search().operator();
+                        condition.setExpression(QueryExpression.AUTO == defaultOperator ? QueryExpression.EQ : defaultOperator);
+                    }
+                    legalConditions.add(condition);
                 }
             }
         }

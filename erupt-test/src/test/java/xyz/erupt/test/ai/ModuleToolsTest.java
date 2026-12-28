@@ -295,6 +295,36 @@ class ModuleToolsTest extends EruptApplicationTests {
         assertThrows(EruptWebApiRuntimeException.class, () -> revisionTools.restoreDeletedRecord(ORDERS, RECORD));
     }
 
+    @Test
+    void aFilterTheQueryWouldDropIsRefusedWithTheToolsOwnMessage() {
+        this.login(true);
+        JsonObject args = new JsonObject();
+        args.addProperty("eruptName", ORDERS);
+        assertTrue(this.call("eruptDataQuery", args).getAsJsonObject().has("list"), "no filter: the page as before");
+        for (String field : List.of("remark", "noSuchField")) {
+            JsonObject condition = new JsonObject();
+            condition.addProperty("key", field);
+            condition.addProperty("expression", "EQ");
+            condition.addProperty("value", RECORD);
+            JsonArray conditions = new JsonArray();
+            conditions.add(condition);
+            args.add("conditions", conditions);
+            // thrown as the tool threw it, not inside a reflection wrapper whose message is null
+            EruptWebApiRuntimeException refused = assertThrows(EruptWebApiRuntimeException.class, () -> this.call("eruptDataQuery", args));
+            assertTrue(refused.getMessage().contains(field), refused.getMessage());
+        }
+    }
+
+    @Test
+    void theCurrentUserIsToldWithoutItsCredentials() {
+        this.login(true);
+        JsonObject user = this.call("eruptUserInfo", new JsonObject()).getAsJsonObject();
+        assertEquals(eruptUpmsProp.getDefaultAccount(), user.get("account").getAsString());
+        for (String secret : List.of("password", "salt", "encryptType", "mfaSecret", "mfaRecoveryCodes", "whiteIp")) {
+            assertFalse(user.has(secret), secret);
+        }
+    }
+
     // A session of the default user; granted, it holds the notice log with its add button, the atlas page and one model
     private void login(boolean granted) {
         MetaUserinfo user = new MetaUserinfo();

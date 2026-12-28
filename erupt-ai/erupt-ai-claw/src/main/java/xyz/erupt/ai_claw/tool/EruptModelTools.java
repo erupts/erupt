@@ -28,6 +28,7 @@ import xyz.erupt.core.module.MetaUserinfo;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.service.EruptModifyService;
 import xyz.erupt.core.service.EruptService;
+import xyz.erupt.core.util.EruptUtil;
 import xyz.erupt.core.util.Erupts;
 import xyz.erupt.core.view.EruptFieldModel;
 import xyz.erupt.core.view.EruptModel;
@@ -136,7 +137,18 @@ public class EruptModelTools {
                 ? DEFAULT_PAGE_SIZE : Math.min(pageSize, MAX_PAGE_SIZE));
         tableQuery.setCondition(null == conditions ? new ArrayList<>() : conditions);
         tableQuery.setSort(sort);
-        Page result = eruptService.getEruptData(EruptCoreService.getEruptWithRemote(eruptName), tableQuery, null);
+        EruptModel eruptModel = EruptCoreService.getEruptWithRemote(eruptName);
+        // the list query drops a condition it cannot apply, and the rows would read as filtered
+        // (a remote model is filtered by its own node, whose fields are not known here)
+        if (!eruptModel.isRemote()) {
+            List<String> ignored = tableQuery.getCondition().stream().map(Condition::getKey)
+                    .filter(key -> !EruptUtil.searchable(eruptModel.getEruptFieldMap().get(key))).toList();
+            if (!ignored.isEmpty()) {
+                throw new EruptWebApiRuntimeException("Cannot filter " + eruptName + " by " + ignored + ". Searchable fields: "
+                        + eruptModel.getEruptFieldModels().stream().filter(EruptUtil::searchable).map(EruptFieldModel::getFieldName).toList());
+            }
+        }
+        Page result = eruptService.getEruptData(eruptModel, tableQuery, null);
         return GsonFactory.getGson().toJson(result);
     }
 
