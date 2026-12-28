@@ -231,9 +231,22 @@ public class EruptJpaUtils {
         };
     }
 
+    // The table sorts a column of a reference by the alias it is selected as, "field_column", which is no path of the entity
+    private static String sortPath(EruptModel eruptModel, String sortField) {
+        if (null == sortField || eruptModel.getEruptFieldMap().containsKey(sortField)) return sortField;
+        for (EruptFieldModel field : eruptModel.getEruptFieldModels()) {
+            for (View view : field.getEruptField().views()) {
+                if (!view.column().isEmpty() && sortField.equals(field.getFieldName() + "_" + view.column().replace(EruptConst.DOT, "_"))) {
+                    return field.getFieldName() + EruptConst.DOT + view.column();
+                }
+            }
+        }
+        return sortField;
+    }
+
     public static String geneEruptHqlOrderBy(EruptModel eruptModel, List<Sort> sorts) {
         // a field hidden from the rows being read, or masked in them, would still give its values away through their order
-        if (null != sorts) sorts = sorts.stream().filter(sort -> !FieldPowerInvoke.veiled(eruptModel.getEruptName(),
+        if (null != sorts) sorts = sorts.stream().map(sort -> new Sort(sortPath(eruptModel, sort.getField()), sort.getDirection())).filter(sort -> !FieldPowerInvoke.veiled(eruptModel.getEruptName(),
                 StringUtils.substringBefore(sort.getField(), EruptConst.DOT), FieldPowerInvoke.reading())).toList();
         if (sorts != null && !sorts.isEmpty()) {
             String hql = sorts.stream()

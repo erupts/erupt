@@ -335,6 +335,21 @@ public class EruptUtil {
         return null != editTypeSearch && editTypeSearch.value() && edit.search().value();
     }
 
+    // what a list request may sort by: the primary key, or a @View marked sortable, named "field", "field.column",
+    // or by the key its column has in a row, "field_column"
+    public static boolean sortable(EruptModel eruptModel, String sortField) {
+        if (null == sortField) return false;
+        if (sortField.equals(eruptModel.getErupt().primaryKeyCol())) return true;
+        for (EruptFieldModel field : eruptModel.getEruptFieldModels()) {
+            String name = field.getFieldName();
+            for (View view : field.getEruptField().views()) {
+                if (view.sortable() && (sortField.equals(name) || (!view.column().isEmpty() && (sortField.equals(name + EruptConst.DOT + view.column())
+                        || sortField.equals(name + "_" + view.column().replace(EruptConst.DOT, "_")))))) return true;
+            }
+        }
+        return false;
+    }
+
     // Generate a valid searchCondition
     public static List<Condition> geneEruptSearchCondition(EruptModel eruptModel, List<Condition> searchCondition) {
         checkEruptSearchNotnull(eruptModel, searchCondition);

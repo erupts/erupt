@@ -41,6 +41,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 
 /**
@@ -138,7 +139,7 @@ public class EruptModelTools {
         tableQuery.setCondition(null == conditions ? new ArrayList<>() : conditions);
         tableQuery.setSort(sort);
         EruptModel eruptModel = EruptCoreService.getEruptWithRemote(eruptName);
-        // the list query drops a condition it cannot apply, and the rows would read as filtered
+        // the list query drops a condition or a sort it cannot apply, and the rows would read as filtered or ordered
         // (a remote model is filtered by its own node, whose fields are not known here)
         if (!eruptModel.isRemote()) {
             List<String> ignored = tableQuery.getCondition().stream().map(Condition::getKey)
@@ -146,6 +147,12 @@ public class EruptModelTools {
             if (!ignored.isEmpty()) {
                 throw new EruptWebApiRuntimeException("Cannot filter " + eruptName + " by " + ignored + ". Searchable fields: "
                         + eruptModel.getEruptFieldModels().stream().filter(EruptUtil::searchable).map(EruptFieldModel::getFieldName).toList());
+            }
+            List<String> unsorted = Optional.ofNullable(sort).orElse(List.of()).stream().map(Sort::getField)
+                    .filter(field -> !EruptUtil.sortable(eruptModel, field)).toList();
+            if (!unsorted.isEmpty()) {
+                throw new EruptWebApiRuntimeException("Cannot sort " + eruptName + " by " + unsorted + ". Sortable fields: "
+                        + eruptModel.getEruptFieldModels().stream().map(EruptFieldModel::getFieldName).filter(field -> EruptUtil.sortable(eruptModel, field)).toList());
             }
         }
         Page result = eruptService.getEruptData(eruptModel, tableQuery, null);
