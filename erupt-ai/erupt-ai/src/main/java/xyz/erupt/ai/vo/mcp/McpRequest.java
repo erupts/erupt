@@ -1,5 +1,6 @@
 package xyz.erupt.ai.vo.mcp;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -28,6 +29,10 @@ public class McpRequest {
 
         // initialize only: the version the client speaks
         private String protocolVersion;
+
+        // an Object: an older client's odd value is ignored, not a parse error
+        @SerializedName("_meta")
+        private Object meta;
     }
 
 }
