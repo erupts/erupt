@@ -136,15 +136,15 @@ public class EruptJpaDao {
 
     /**
      * Binds the typed search conditions of a query onto every JPA query built from the same
-     * hql; the parameter names are the condition keys with dots replaced, as the hql
-     * generator writes them.
+     * hql; the parameter names are the ones the hql generator writes ({@link EruptJpaUtils#param}).
      */
-    private static void bindConditions(EruptModel eruptModel, EruptQuery eruptQuery, Query... queries) {
+    public static void bindConditions(EruptModel eruptModel, EruptQuery eruptQuery, Query... queries) {
         if (null == eruptQuery.getConditions()) return;
         Map<String, EruptFieldModel> eruptFieldMap = eruptModel.getEruptFieldMap();
-        for (Condition condition : eruptQuery.getConditions()) {
+        for (int i = 0; i < eruptQuery.getConditions().size(); i++) {
+            Condition condition = eruptQuery.getConditions().get(i);
             EruptFieldModel eruptFieldModel = eruptFieldMap.get(condition.getKey());
-            condition.setKey(condition.getKey().replace(EruptConst.DOT, "_"));
+            String param = EruptJpaUtils.param(i);
             for (Query query : queries) {
                 switch (condition.getExpression()) {
                     case EQ:
@@ -153,16 +153,16 @@ public class EruptJpaDao {
                     case GTE:
                     case LT:
                     case LTE:
-                        query.setParameter(condition.getKey(), EruptUtil.convertObjectType(eruptFieldModel, condition.getValue()));
+                        query.setParameter(param, EruptUtil.convertObjectType(eruptFieldModel, condition.getValue()));
                         break;
                     case LIKE:
                     case NOT_LIKE:
-                        query.setParameter(condition.getKey(), EruptJpaUtils.PERCENT + condition.getValue() + EruptJpaUtils.PERCENT);
+                        query.setParameter(param, EruptJpaUtils.PERCENT + condition.getValue() + EruptJpaUtils.PERCENT);
                         break;
                     case RANGE:
                         List<?> list = (List<?>) condition.getValue();
-                        query.setParameter(EruptJpaUtils.L_VAL_KEY + condition.getKey(), EruptUtil.convertObjectType(eruptFieldModel, list.get(0)));
-                        query.setParameter(EruptJpaUtils.R_VAL_KEY + condition.getKey(), EruptUtil.convertObjectType(eruptFieldModel, list.get(1)));
+                        query.setParameter(EruptJpaUtils.L_VAL_KEY + param, EruptUtil.convertObjectType(eruptFieldModel, list.get(0)));
+                        query.setParameter(EruptJpaUtils.R_VAL_KEY + param, EruptUtil.convertObjectType(eruptFieldModel, list.get(1)));
                         break;
                     case IN:
                     case NOT_IN:
@@ -170,7 +170,7 @@ public class EruptJpaDao {
                         for (Object o : (List<?>) condition.getValue()) {
                             listIn.add(EruptUtil.convertObjectType(eruptFieldModel, o));
                         }
-                        query.setParameter(condition.getKey(), listIn);
+                        query.setParameter(param, listIn);
                         break;
                     case NULL:
                     case NOT_NULL:

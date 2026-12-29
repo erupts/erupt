@@ -13,13 +13,10 @@ import jakarta.persistence.criteria.Root;
 import jakarta.persistence.metamodel.PluralAttribute;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import xyz.erupt.annotation.query.Condition;
-import xyz.erupt.annotation.sub_erupt.Filter;
 import xyz.erupt.core.extend.ExtendColumn;
 import xyz.erupt.core.extend.ExtendColumnType;
 import xyz.erupt.core.extend.ExtendDataService;
@@ -31,9 +28,7 @@ import xyz.erupt.core.query.Aggregate;
 import xyz.erupt.core.query.Column;
 import xyz.erupt.core.query.EruptQuery;
 import xyz.erupt.core.service.IEruptDataService;
-import xyz.erupt.core.util.EruptUtil;
 import xyz.erupt.core.util.ReflectUtil;
-import xyz.erupt.core.view.EruptFieldModel;
 import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.core.view.Page;
 import xyz.erupt.jpa.constant.SqlLang;
@@ -52,9 +47,6 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class EruptDataServiceDbImpl implements IEruptDataService, ExtendDataService {
-
-    // prefix of the bound parameters of queryColumn, numbered in the order of its conditions
-    private static final String PARAM = "p";
 
     static {
         DataProcessorManager.register(EruptConst.DEFAULT_DATA_PROCESSOR, EruptDataServiceDbImpl.class);
@@ -275,23 +267,8 @@ public class EruptDataServiceDbImpl implements IEruptDataService, ExtendDataServ
                 }
             }
         });
-        hql.append(SqlLang.WHERE).append(SqlLang.ALWAYS_TRUE);
-        // client conditions reach the query as bound parameters; only the field path is written
-        // into the hql, and it is checked to be an identifier first
-        Map<String, Object> params = new LinkedHashMap<>();
-        List<Condition> conditions = Optional.ofNullable(query.getConditions()).orElseGet(Collections::emptyList);
-        for (Condition condition : conditions) {
-            String param = PARAM + params.size();
-            EruptFieldModel fieldModel = eruptModel.getEruptFieldMap().get(condition.getKey());
-            hql.append(SqlLang.AND).append(null != fieldModel && fieldModel.isExtend()
-                            ? EruptJpaUtils.extendColumn(eruptModel, fieldModel) : EruptJpaUtils.legalPath(condition.getKey()))
-                    .append(SqlLang.EQ).append(SqlLang.NAMED_PARAM).append(param);
-            params.put(param, null == fieldModel ? condition.getValue()
-                    : EruptUtil.convertObjectType(fieldModel, condition.getValue()));
-        }
-        Optional.ofNullable(query.getConditionStrings()).ifPresent(c -> c.forEach(it -> hql.append(SqlLang.AND).append(it)));
-        Arrays.stream(eruptModel.getErupt().filter()).map(Filter::value)
-                .filter(StringUtils::isNotBlank).forEach(it -> hql.append(SqlLang.AND).append(it));
+        // conditions are written and bound as the list query does it: a reference by its id, in and range as themselves
+        hql.append(EruptJpaUtils.geneEruptHqlCondition(eruptModel, query.getConditions(), query.getConditionStrings()));
         if (null != query.getSort() && !query.getSort().isEmpty()) {
             hql.append(SqlLang.ORDER_BY).append(query.getSort().stream()
                     .map(it -> EruptJpaUtils.legalPath(it.getField()) + SqlLang.SPACE + it.getDirection().name().toLowerCase())
@@ -299,7 +276,7 @@ public class EruptDataServiceDbImpl implements IEruptDataService, ExtendDataServ
         }
         return entityManagerService.getEntityManager(eruptModel.getClazz(), (em) -> {
             Query jpaQuery = em.createQuery(hql.toString());
-            params.forEach(jpaQuery::setParameter);
+            EruptJpaDao.bindConditions(eruptModel, query, jpaQuery);
             return jpaQuery.getResultList();
         });
     }

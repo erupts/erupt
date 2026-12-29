@@ -5,6 +5,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import xyz.erupt.annotation.constant.AnnotationConst;
 import xyz.erupt.annotation.expr.Expr;
+import xyz.erupt.annotation.query.Condition;
 import xyz.erupt.annotation.query.Sort;
 import xyz.erupt.annotation.sub_erupt.Filter;
 import xyz.erupt.core.extend.ExtendDataService;
@@ -15,6 +16,7 @@ import xyz.erupt.core.invoke.ExprInvoke;
 import xyz.erupt.core.i18n.I18nTranslate;
 import xyz.erupt.core.query.Column;
 import xyz.erupt.core.query.EruptQuery;
+import xyz.erupt.core.scope.EruptScopeService;
 import xyz.erupt.core.util.DataHandlerUtil;
 import xyz.erupt.core.util.EruptUtil;
 import xyz.erupt.core.util.ReflectUtil;
@@ -28,6 +30,9 @@ public class PreEruptDataService {
 
     @Resource
     private I18nTranslate i18nTranslate;
+
+    @Resource
+    private EruptScopeService eruptScopeService;
 
     // get by pk
     public Map<String, Object> getEruptData(EruptModel eruptModel, String id, boolean valueMapping) {
@@ -80,6 +85,11 @@ public class PreEruptDataService {
         if (!AnnotationConst.EMPTY_STR.equals(pid)) {
             columns.add(new Column(pid, AnnotationConst.PID));
         }
+        // a tree is picked from, so it stays inside the page's scope; createColumnQuery itself does not,
+        // as the level check has to see the parents of every scope
+        List<Condition> conditions = new ArrayList<>(Optional.ofNullable(query.getConditions()).orElseGet(List::of));
+        conditions.addAll(eruptScopeService.offered(eruptModel));
+        query.setConditions(conditions);
         Collection<Map<String, Object>> result = this.createColumnQuery(eruptModel, columns, query);
         String root = ExprInvoke.getExpr(rootId);
         List<TreeModel> treeModels = new ArrayList<>();

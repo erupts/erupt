@@ -12,20 +12,27 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import xyz.erupt.core.context.MetaContext;
 import xyz.erupt.core.context.MetaErupt;
 import xyz.erupt.core.context.MetaUser;
+import xyz.erupt.core.exception.EruptApiErrorTip;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
+import xyz.erupt.core.query.Column;
+import xyz.erupt.core.query.EruptQuery;
 import xyz.erupt.core.scope.EruptScopeService;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.service.EruptModifyService;
 import xyz.erupt.core.service.EruptService;
+import xyz.erupt.core.service.PreEruptDataService;
 import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.core.view.Page;
 import xyz.erupt.core.view.TableQuery;
+import xyz.erupt.core.view.TreeModel;
 import xyz.erupt.test.EruptApplicationTests;
 import xyz.erupt.test.model.edit.RefTargetModel;
+import xyz.erupt.test.scope.model.ScopedNode;
 import xyz.erupt.test.scope.model.TargetScopedTask;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -45,6 +52,9 @@ class EruptScopeReferenceTest extends EruptApplicationTests {
 
     @Resource
     private EruptModifyService eruptModifyService;
+
+    @Resource
+    private PreEruptDataService preEruptDataService;
 
     private RefTargetModel alpha, beta;
 
@@ -132,6 +142,40 @@ class EruptScopeReferenceTest extends EruptApplicationTests {
         edit.add("target", ref);
         eruptModifyService.updateEruptData(tasks(), edit);
         assertEquals(beta.getId(), this.task("b1").getTarget().getId());
+    }
+
+    // what a reference tree, a checkbox or a tab tree of another model offers of this one (issue #516)
+    @Test
+    void pickersStayInsideTheScope() {
+        this.request(beta);
+        // a checkbox asks for its options with the conditions the scope offers the page
+        assertEquals(List.of("b1"), preEruptDataService.createColumnQuery(tasks(), List.of(new Column("name", "name")),
+                        EruptQuery.builder().conditions(new ArrayList<>(scopeService.offered(tasks()))).build())
+                .stream().map(it -> String.valueOf(it.get("name"))).sorted().toList());
+        assertEquals(List.of("b1"), preEruptDataService.geneTree(tasks(), "id", "name", "", tasks().getErupt().tree().rootPid(), EruptQuery.builder().build())
+                .stream().map(TreeModel::getLabel).sorted().toList());
+    }
+
+    // the level limit counts the parents of every scope: hiding them would shorten the chain (issue #516)
+    @Test
+    void theLevelLimitSeesParentsOutsideTheScope() {
+        eruptDao.lambdaQuery(ScopedNode.class).delete();
+        Long deep = this.node("a2", this.node("a1", null));
+        this.request(beta);
+        MetaContext.register(new MetaErupt(ScopedNode.class.getSimpleName()));
+        JsonObject add = new JsonObject();
+        add.addProperty("name", "b3");
+        add.addProperty("parentId", deep);
+        assertThrows(EruptApiErrorTip.class, () -> eruptModifyService.insertEruptData(EruptCoreService.getErupt(ScopedNode.class.getSimpleName()), add));
+    }
+
+    private Long node(String name, Long parentId) {
+        ScopedNode node = new ScopedNode();
+        node.setName(name);
+        node.setTarget(alpha);
+        node.setParentId(parentId);
+        eruptDao.persist(node);
+        return node.getId();
     }
 
     @Test
