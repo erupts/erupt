@@ -327,6 +327,29 @@ public class EruptUtil {
         }
     }
 
+    // a field a search condition may name: marked @Search, and of an edit type that can be searched
+    public static boolean searchable(EruptFieldModel eruptFieldModel) {
+        if (null == eruptFieldModel) return false;
+        Edit edit = eruptFieldModel.getEruptField().edit();
+        EditTypeSearch editTypeSearch = AnnotationProcess.getEditTypeSearch(edit.type());
+        return null != editTypeSearch && editTypeSearch.value() && edit.search().value();
+    }
+
+    // what a list request may sort by: the primary key, or a @View marked sortable, named "field", "field.column",
+    // or by the key its column has in a row, "field_column"
+    public static boolean sortable(EruptModel eruptModel, String sortField) {
+        if (null == sortField) return false;
+        if (sortField.equals(eruptModel.getErupt().primaryKeyCol())) return true;
+        for (EruptFieldModel field : eruptModel.getEruptFieldModels()) {
+            String name = field.getFieldName();
+            for (View view : field.getEruptField().views()) {
+                if (view.sortable() && (sortField.equals(name) || (!view.column().isEmpty() && (sortField.equals(name + EruptConst.DOT + view.column())
+                        || sortField.equals(name + "_" + view.column().replace(EruptConst.DOT, "_")))))) return true;
+            }
+        }
+        return false;
+    }
+
     // Generate a valid searchCondition
     public static List<Condition> geneEruptSearchCondition(EruptModel eruptModel, List<Condition> searchCondition) {
         checkEruptSearchNotnull(eruptModel, searchCondition);
@@ -334,27 +357,24 @@ public class EruptUtil {
         if (null != searchCondition) {
             for (Condition condition : searchCondition) {
                 EruptFieldModel eruptFieldModel = eruptModel.getEruptFieldMap().get(condition.getKey());
-                if (null != eruptFieldModel) {
+                if (searchable(eruptFieldModel)) {
                     Edit edit = eruptFieldModel.getEruptField().edit();
-                    EditTypeSearch editTypeSearch = AnnotationProcess.getEditTypeSearch(edit.type());
-                    if (null != editTypeSearch && editTypeSearch.value() && edit.search().value()) {
-                        if (condition.getValue() instanceof Collection<?> collection) {
-                            if (collection.isEmpty()) {
-                                continue;
-                            }
+                    if (condition.getValue() instanceof Collection<?> collection) {
+                        if (collection.isEmpty()) {
+                            continue;
                         }
-                        // Resolve the effective operator when it is locked by @Search config, or when the request
-                        // carries none. lockOperator forces the configured operator and ignores any client-supplied
-                        // one, so a crafted request cannot bypass the frontend restriction. SearchProxy resolves AUTO
-                        // against ProxyContext (so point it at the owning field first); the AUTO check is a fallback.
-                        if (edit.search().lockOperator()
-                                || null == condition.getExpression() || QueryExpression.AUTO == condition.getExpression()) {
-                            ProxyContext.set(eruptFieldModel.getField(), false);
-                            QueryExpression defaultOperator = edit.search().operator();
-                            condition.setExpression(QueryExpression.AUTO == defaultOperator ? QueryExpression.EQ : defaultOperator);
-                        }
-                        legalConditions.add(condition);
                     }
+                    // Resolve the effective operator when it is locked by @Search config, or when the request
+                    // carries none. lockOperator forces the configured operator and ignores any client-supplied
+                    // one, so a crafted request cannot bypass the frontend restriction. SearchProxy resolves AUTO
+                    // against ProxyContext (so point it at the owning field first); the AUTO check is a fallback.
+                    if (edit.search().lockOperator()
+                            || null == condition.getExpression() || QueryExpression.AUTO == condition.getExpression()) {
+                        ProxyContext.set(eruptFieldModel.getField(), false);
+                        QueryExpression defaultOperator = edit.search().operator();
+                        condition.setExpression(QueryExpression.AUTO == defaultOperator ? QueryExpression.EQ : defaultOperator);
+                    }
+                    legalConditions.add(condition);
                 }
             }
         }

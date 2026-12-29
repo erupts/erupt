@@ -33,9 +33,11 @@ import xyz.erupt.core.view.EruptFieldModel;
 import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.core.view.Page;
 import xyz.erupt.core.view.TableQuery;
+import xyz.erupt.jpa.dao.EruptJpaUtils;
 import xyz.erupt.linq.lambda.LambdaSee;
 import xyz.erupt.test.EruptApplicationTests;
 import xyz.erupt.test.model.erupt.FieldPowerModel;
+import xyz.erupt.test.util.model.PasswordViews;
 import xyz.erupt.upms.constant.EruptReqHeaderConst;
 import xyz.erupt.upms.handler.UpmsFieldPowerHandler;
 import xyz.erupt.upms.model.EruptMenu;
@@ -134,6 +136,20 @@ class FieldPowerTest extends EruptApplicationTests {
         assertEquals(0, view.getEruptFieldMap().get(COST).getEruptFieldJson().getAsJsonArray(LambdaSee.method(EruptField::views)).size());
         this.as(null);
         assertEquals(1, this.model().getEruptFieldMap().get(COST).getEruptField().views().length, "another user still sees it");
+    }
+
+    @Test
+    void aSortTheListDoesNotOfferIsDropped() {
+        this.as(null);
+        TableQuery query = this.query();
+        query.setSort(List.of(new Sort(COST, Direction.DESC)));
+        assertEquals(List.of("dear", "cheap"), this.names(eruptService.getEruptData(this.model(), query, null)), "a sortable column sorts");
+        query.setSort(List.of(new Sort("nope", Direction.DESC)));
+        assertEquals(2, this.names(eruptService.getEruptData(this.model(), query, null)).size(), "a name that is no field never reaches the query");
+        assertFalse(EruptUtil.sortable(this.model(), COST + ".nope"), "nor a path into a column the view does not show");
+        String owner = LambdaSee.field(PasswordViews::getOwner), name = LambdaSee.field(EruptUser::getName);
+        assertTrue(EruptJpaUtils.geneEruptHqlOrderBy(EruptCoreService.getErupt(PasswordViews.class.getSimpleName()), List.of(new Sort(owner + "_" + name, Direction.ASC)))
+                .endsWith(owner + "." + name + " ASC"), "the table names a reference's column by its alias, the query by its path");
     }
 
     @Test

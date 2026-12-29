@@ -142,7 +142,8 @@ public class McpController {
                             null == request.getParams() ? null : request.getParams().getArguments())));
                 } catch (Exception e) {
                     log.error("MCP call error [" + name + "]", e);
-                    content.setText(e.getMessage());
+                    // never null: a client rejects the whole result as malformed
+                    content.setText(StringUtils.defaultIfBlank(e.getMessage(), e.getClass().getSimpleName()));
                     mcpCallResult.setError(true);
                 } finally {
                     if (null != session) eruptTokenService.logoutToken(user.getAccount(), session);

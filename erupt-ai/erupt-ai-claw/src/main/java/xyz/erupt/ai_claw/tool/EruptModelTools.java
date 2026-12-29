@@ -28,6 +28,7 @@ import xyz.erupt.core.module.MetaUserinfo;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.service.EruptModifyService;
 import xyz.erupt.core.service.EruptService;
+import xyz.erupt.core.util.EruptUtil;
 import xyz.erupt.core.util.Erupts;
 import xyz.erupt.core.view.EruptFieldModel;
 import xyz.erupt.core.view.EruptModel;
@@ -40,6 +41,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 
 /**
@@ -136,7 +138,24 @@ public class EruptModelTools {
                 ? DEFAULT_PAGE_SIZE : Math.min(pageSize, MAX_PAGE_SIZE));
         tableQuery.setCondition(null == conditions ? new ArrayList<>() : conditions);
         tableQuery.setSort(sort);
-        Page result = eruptService.getEruptData(EruptCoreService.getEruptWithRemote(eruptName), tableQuery, null);
+        EruptModel eruptModel = EruptCoreService.getEruptWithRemote(eruptName);
+        // the list query drops a condition or a sort it cannot apply, and the rows would read as filtered or ordered
+        // (a remote model is filtered by its own node, whose fields are not known here)
+        if (!eruptModel.isRemote()) {
+            List<String> ignored = tableQuery.getCondition().stream().map(Condition::getKey)
+                    .filter(key -> !EruptUtil.searchable(eruptModel.getEruptFieldMap().get(key))).toList();
+            if (!ignored.isEmpty()) {
+                throw new EruptWebApiRuntimeException("Cannot filter " + eruptName + " by " + ignored + ". Searchable fields: "
+                        + eruptModel.getEruptFieldModels().stream().filter(EruptUtil::searchable).map(EruptFieldModel::getFieldName).toList());
+            }
+            List<String> unsorted = Optional.ofNullable(sort).orElse(List.of()).stream().map(Sort::getField)
+                    .filter(field -> !EruptUtil.sortable(eruptModel, field)).toList();
+            if (!unsorted.isEmpty()) {
+                throw new EruptWebApiRuntimeException("Cannot sort " + eruptName + " by " + unsorted + ". Sortable fields: "
+                        + eruptModel.getEruptFieldModels().stream().map(EruptFieldModel::getFieldName).filter(field -> EruptUtil.sortable(eruptModel, field)).toList());
+            }
+        }
+        Page result = eruptService.getEruptData(eruptModel, tableQuery, null);
         return GsonFactory.getGson().toJson(result);
     }
 

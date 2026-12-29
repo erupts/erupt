@@ -219,6 +219,12 @@ public class EruptService {
     private EruptQuery assembleQuery(EruptModel eruptModel, TableQuery tableQuery, List<Condition> serverCondition, String... customCondition) {
         List<Condition> legalConditions = EruptUtil.geneEruptSearchCondition(eruptModel, tableQuery.getCondition());
         List<String> conditionStrings = new ArrayList<>();
+        // like a condition the model does not offer, a sort it does not offer is dropped: a name that is no field would
+        // fail in the query and answer with its text, and one that is no sortable column would order rows by a value not shown
+        if (null != tableQuery.getSort()) {
+            tableQuery.setSort(tableQuery.getSort().stream().filter(sort -> null != sort && EruptUtil.sortable(eruptModel, sort.getField()))
+                    .collect(Collectors.toCollection(ArrayList::new)));
+        }
         //DependTree logic
         LinkTree dependTree = eruptModel.getErupt().linkTree();
         if (StringUtils.isNotBlank(dependTree.field())) {

@@ -23,6 +23,7 @@ import xyz.erupt.annotation.fun.ChoiceFetchHandler;
 import xyz.erupt.annotation.fun.VLModel;
 import xyz.erupt.core.config.GsonFactory;
 
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.*;
 
@@ -106,7 +107,12 @@ public class AiToolboxManager implements ApplicationRunner, ChoiceFetchHandler<V
                     }
                 }
             }
-            return method.invoke(aiMethodBeanMap.get(request.name()), args);
+            try {
+                return method.invoke(aiMethodBeanMap.get(request.name()), args);
+            } catch (InvocationTargetException e) {
+                // the tool's own exception: the reflection wrapper has no message, and that is what the model is told
+                throw e.getTargetException();
+            }
         }
         return null;
     }
