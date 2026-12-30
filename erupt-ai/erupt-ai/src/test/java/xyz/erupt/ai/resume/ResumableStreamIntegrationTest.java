@@ -42,11 +42,13 @@ import xyz.erupt.ai.model.AiChatMessage;
 import xyz.erupt.ai.model.LLM;
 import xyz.erupt.ai.service.ChatTitleService;
 import xyz.erupt.ai.service.LLMService;
+import xyz.erupt.core.controller.advice.EruptExceptionAdvice;
 import xyz.erupt.core.constant.EruptRestPath;
 import xyz.erupt.core.context.MetaContext;
 import xyz.erupt.core.i18n.I18nTranslate;
 import xyz.erupt.core.prop.EruptProp;
 import xyz.erupt.core.service.EruptFileService;
+import xyz.erupt.core.service.EruptUploadCeiling;
 import xyz.erupt.core.util.EruptSpringUtil;
 import xyz.erupt.jpa.dao.EruptDao;
 import xyz.erupt.jpa.dao.EruptLambdaQuery;
@@ -66,9 +68,11 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
@@ -114,6 +118,13 @@ public class ResumableStreamIntegrationTest {
     @Autowired
     private AtomicLong currentUid;
 
+    @Autowired
+    private ResumableChatService resumableChatService;
+
+    @Autowired
+    @org.springframework.beans.factory.annotation.Qualifier("aiStreamGenerationExecutor")
+    private Executor normalExecutor;
+
     private FakeLlmCore fakeModel;
 
     private long chatId;
@@ -127,10 +138,20 @@ public class ResumableStreamIntegrationTest {
         aiProp.setMessageChunkSize(100);
         aiProp.setMessageDelay(0);
         aiProp.setMaxConcurrentGenerationsPerUser(3);
+        aiProp.setMaxConcurrentGenerationsTotal(64);
         aiProp.setMaxGenerationDuration(Duration.ofMinutes(10));
         aiProp.setEventCacheTtl(Duration.ofMinutes(30));
+        aiProp.setMaxEventsPerGeneration(4096);
+        aiProp.setMaxEventBytesPerGeneration(4L * 1024 * 1024);
+        aiProp.setMaxCachedGenerations(256);
+        aiProp.setMaxCachedEvents(100_000);
+        aiProp.setMaxCachedBytes(64L * 1024 * 1024);
+        aiProp.setMaxBufferedEventsPerSubscriber(1024);
         aiProp.setSseTimeout(60_000L);
-        clock.reset();
+        // Move the shared test clock forward beyond TTL so prior tests' cached generations
+        // are purged and global cap tests stay isolated.
+        clock.advanceMillis(Duration.ofHours(1).toMillis());
+        eventStore.purgeExpired();
         currentUid.set(OWNER_UID);
         fakeDao.clear();
         fakeSession.clear();
@@ -360,7 +381,219 @@ public class ResumableStreamIntegrationTest {
         assertEquals(Boolean.TRUE, fakeDao.lastModelMessage(chatId).getInterrupted());
     }
 
+    // --- 10. Ownership on every chatId entry point (404, no existence leak) ---
+
+    @Test
+    public void ownershipCheckCoversEveryChatEntryPointWithNotFound() throws Exception {
+        fakeModel = FakeLlmCore.create(FAKE_CODE, 12, 25);
+        String generationId;
+        try (SseConnection first = send(chatId, "owned")) {
+            generationId = first.readUntil(2, 5000).get(0).generationId();
+        }
+        currentUid.set(2L);
+        // Cross-user: none of the endpoints may reveal that chatId or generationId exists
+        assertEquals(404, sendStatus(chatId, "intrusion"));
+        assertEquals(404, resumeStatus(chatId, generationId, null, "0"));
+        assertEquals(404, requestStatus("/ai/chat/stop?chatId=" + chatId, "GET"));
+        assertEquals(404, requestStatus("/ai/chat/delete-chat?chatId=" + chatId, "GET"));
+        assertEquals(404, requestStatus("/ai/chat/rename-chat?chatId=" + chatId + "&title=hijack", "POST"));
+        assertEquals(404, requestStatus("/ai/chat/messages?chatId=" + chatId + "&size=10&index=1", "GET"));
+
+        currentUid.set(OWNER_UID);
+        // Cross-chat for the same user
+        assertEquals(404, resumeStatus(otherUserChatId, generationId, null, "0"));
+        assertEquals(404, requestStatus("/ai/chat/stop?chatId=" + otherUserChatId, "GET"));
+        assertEquals(404, requestStatus("/ai/chat/delete-chat?chatId=" + otherUserChatId, "GET"));
+        assertEquals(404, requestStatus("/ai/chat/rename-chat?chatId=" + otherUserChatId + "&title=hijack", "POST"));
+        assertEquals(404, requestStatus("/ai/chat/messages?chatId=" + otherUserChatId + "&size=10&index=1", "GET"));
+
+        // A stop on another chat owned by the same user must not terminate this generation
+        long siblingChatId = CHAT_SEQ.incrementAndGet();
+        fakeDao.chats.put(siblingChatId, chat(siblingChatId, OWNER_UID));
+        assertEquals(200, requestStatus("/ai/chat/stop?chatId=" + siblingChatId, "GET"));
+        try (SseConnection resumed = resume(chatId, generationId, null, "0")) {
+            List<SseRecord> all = resumed.readUntilDone(10_000);
+            assertEquals(SseEvent.DONE, all.get(all.size() - 1).event());
+            assertEquals(12, all.stream().filter(r -> r.event() == SseEvent.TOKEN).count());
+        }
+        assertNotEquals(Boolean.TRUE, fakeDao.lastModelMessage(chatId).getInterrupted(),
+                "unrelated stop must not interrupt this chat's generation");
+    }
+
+    // --- 11. Last-Event-ID cursor validation (400 for invalid / ahead / foreign) ---
+
+    @Test
+    public void invalidAheadAndForeignCursorAreRejectedWithBadRequest() throws Exception {
+        fakeModel = FakeLlmCore.create(FAKE_CODE, 8, 20);
+        String generationId;
+        try (SseConnection first = send(chatId, "cursor")) {
+            generationId = first.readUntil(2, 5000).get(0).generationId();
+        }
+        long currentSeq = eventStore.currentSeq(generationId);
+        assertTrue(currentSeq >= 2);
+        long start = System.currentTimeMillis();
+        assertEquals(400, resumeStatus(chatId, generationId, null, "abc"));
+        assertEquals(400, resumeStatus(chatId, generationId, null, "-1"));
+        assertEquals(400, resumeStatus(chatId, generationId, null, "other-gen:1"));
+        assertEquals(400, resumeStatus(chatId, generationId, null, String.valueOf(currentSeq + 1)));
+        assertEquals(400, resumeStatus(chatId, generationId, currentSeq + 100, null));
+        assertTrue(System.currentTimeMillis() - start < 3000, "ahead cursor must fail promptly, not hang");
+
+        try (SseConnection resumed = resume(chatId, generationId, null, generationId + ":1")) {
+            List<SseRecord> all = resumed.readUntilDone(10_000);
+            assertEquals(2L, all.get(0).seq(), "composite Last-Event-ID with matching generationId is accepted");
+            assertEquals(SseEvent.DONE, all.get(all.size() - 1).event());
+            for (int i = 0; i < all.size(); i++) {
+                assertEquals(i + 2L, all.get(i).seq(), "seq must be continuous after cursor");
+            }
+        }
+    }
+
+    // --- 12. Memory hard cap: explicit error terminal, no silent gap ---
+
+    @Test
+    public void perGenerationEventCapTerminatesWithExplicitErrorAndNoSilentGap() throws Exception {
+        aiProp.setMaxEventsPerGeneration(6);
+        fakeModel = FakeLlmCore.create(FAKE_CODE, 30, 5);
+        String generationId;
+        try (SseConnection first = send(chatId, "cap")) {
+            generationId = first.readUntil(2, 5000).get(0).generationId();
+        }
+        try (SseConnection resumed = resume(chatId, generationId, null, "0")) {
+            List<SseRecord> all = resumed.readUntilDone(5000);
+            assertEquals(SseEvent.DONE, all.get(all.size() - 1).event(), "over-cap generation must terminate");
+            assertTrue(all.stream().anyMatch(r -> r.event() == SseEvent.TOKEN
+                    && r.data() != null && r.data().contains("maxEventsPerGeneration")),
+                    "client must receive an explicit error, not a silent truncated stream");
+            long startSeq = 1L;
+            for (int i = 0; i < all.size(); i++) {
+                assertEquals(startSeq + i, all.get(i).seq(), "seq must be gapless");
+            }
+            assertEquals(1L, all.stream().filter(r -> r.event() == SseEvent.DONE).count());
+        }
+        assertTrue(eventStore.find(generationId).isTruncated());
+        assertEquals(Boolean.TRUE, fakeDao.lastModelMessage(chatId).getInterrupted());
+        assertTrue(fakeModel.produced.get() < 30, "worker must stop after cap is hit");
+    }
+
+    // --- 13. Global active generation cap + executor rejection quota release ---
+
+    @Test
+    public void globalActiveGenerationCapRejects429AndReleasesQuota() throws Exception {
+        aiProp.setMaxConcurrentGenerationsTotal(1);
+        fakeModel = FakeLlmCore.create(FAKE_CODE, 200, 30);
+        long otherChat = CHAT_SEQ.incrementAndGet();
+        fakeDao.chats.put(otherChat, chat(otherChat, 2L));
+
+        currentUid.set(2L);
+        String generationId;
+        try (SseConnection first = send(otherChat, "global")) {
+            generationId = first.readUntil(2, 5000).get(0).generationId();
+        }
+        currentUid.set(OWNER_UID);
+        assertEquals(429, sendStatus(chatId, "blocked by global cap"));
+        // Stop the other user's generation so the global slot is released
+        currentUid.set(2L);
+        assertEquals(200, requestStatus("/ai/chat/stop?chatId=" + otherChat, "GET"));
+        try (SseConnection done = resume(otherChat, generationId, null, "0")) {
+            List<SseRecord> events = done.readUntilDone(5000);
+            assertFalse(events.isEmpty());
+            assertEquals(SseEvent.DONE, events.get(events.size() - 1).event(), "terminal cached after stop");
+        }
+        currentUid.set(OWNER_UID);
+        fakeModel = FakeLlmCore.create(FAKE_CODE, 4, 5);
+        try (SseConnection allowed = send(chatId, "after release")) {
+            assertEquals(200, allowed.status());
+            List<SseRecord> events = allowed.readUntilDone(10_000);
+            assertFalse(events.isEmpty());
+            assertEquals(SseEvent.DONE, events.get(events.size() - 1).event(), "new generation completes");
+        }
+    }
+
+    @Test
+    public void executorRejectionReleasesQuotaAndCachesErrorTerminal() throws Exception {
+        AtomicInteger submissions = new AtomicInteger();
+        Executor rejecting = task -> {
+            if (submissions.incrementAndGet() == 1) {
+                throw new RejectedExecutionException("test rejection");
+            }
+            normalExecutor.execute(task);
+        };
+        ReflectionTestUtils.setField(resumableChatService, "executor", rejecting);
+        try (SseConnection first = send(chatId, "reject me")) {
+            List<SseRecord> events = first.readUntilDone(5000);
+            assertEquals(SseEvent.DONE, events.get(events.size() - 1).event());
+            assertTrue(events.stream().anyMatch(r -> r.data() != null && r.data().contains("queue is full")),
+                    "rejection must surface an explicit error terminal");
+        }
+        ReflectionTestUtils.setField(resumableChatService, "executor", normalExecutor);
+        fakeModel = FakeLlmCore.create(FAKE_CODE, 4, 5);
+        try (SseConnection after = send(chatId, "after rejection")) {
+            assertEquals(200, after.status());
+            List<SseRecord> events = after.readUntilDone(10_000);
+            assertFalse(events.isEmpty());
+            assertEquals(SseEvent.DONE, events.get(events.size() - 1).event(), "quota was released after rejection");
+        }
+    }
+
+    // --- 14. Concurrent stop / complete / timeout: exactly one terminal ---
+
+    @Test
+    public void concurrentStopCompleteAndTimeoutProduceExactlyOneTerminal() throws Exception {
+        aiProp.setMaxGenerationDuration(Duration.ofMillis(100));
+        fakeModel = FakeLlmCore.create(FAKE_CODE, 100, 10);
+        String generationId;
+        try (SseConnection first = send(chatId, "race terminal")) {
+            generationId = first.readUntil(2, 5000).get(0).generationId();
+        }
+        clock.advanceMillis(200);
+        CountDownLatch go = new CountDownLatch(1);
+        Thread stopper = new Thread(() -> {
+            try {
+                go.await();
+                requestStatus("/ai/chat/stop?chatId=" + chatId, "GET");
+            } catch (Exception ignored) {
+            }
+        });
+        Thread watchdog = new Thread(() -> {
+            try {
+                go.await();
+                resumableChatService.checkTimeouts();
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        stopper.start();
+        watchdog.start();
+        go.countDown();
+        stopper.join(5000);
+        watchdog.join(5000);
+
+        try (SseConnection resumed = resume(chatId, generationId, null, "0")) {
+            List<SseRecord> all = resumed.readUntilDone(5000);
+            assertEquals(1L, all.stream().filter(r -> r.event() == SseEvent.DONE).count(),
+                    "exactly one terminal event must be cached");
+            assertEquals(SseEvent.DONE, all.get(all.size() - 1).event(), "no events after terminal");
+            for (int i = 0; i < all.size(); i++) {
+                assertEquals(i + 1L, all.get(i).seq(), "seq must be gapless");
+            }
+        }
+        long interruptedMessages = fakeDao.persisted.stream()
+                .filter(o -> o instanceof AiChatMessage m && Long.valueOf(chatId).equals(m.getChatId())
+                        && m.getSenderType() == xyz.erupt.ai.constants.ChatSenderType.MODEL
+                        && Boolean.TRUE.equals(m.getInterrupted()))
+                .count();
+        assertEquals(1L, interruptedMessages, "only one finisher may persist an interrupted message");
+    }
+
     // --- HTTP helpers ---
+
+    private int requestStatus(String path, String method) throws Exception {
+        HttpURLConnection conn = open(path, method);
+        int status = conn.getResponseCode();
+        conn.disconnect();
+        return status;
+    }
 
     private String base() {
         return "http://127.0.0.1:" + port + EruptRestPath.ERUPT_API;
@@ -672,6 +905,15 @@ public class ResumableStreamIntegrationTest {
             };
         }
 
+        // Production-grade advice: without a controller-local ResponseStatusException
+        // handler it would turn every 400/404/429 from ChatController into a 500.
+        @Bean
+        EruptExceptionAdvice eruptExceptionAdvice() {
+            EruptExceptionAdvice advice = new EruptExceptionAdvice();
+            ReflectionTestUtils.setField(advice, "uploadCeiling", mock(EruptUploadCeiling.class));
+            return advice;
+        }
+
         @Bean
         EntityManagerFactory entityManagerFactory() {
             return mock(EntityManagerFactory.class);
@@ -813,7 +1055,12 @@ public class ResumableStreamIntegrationTest {
             lenient().when(query.one()).thenAnswer(inv -> {
                 Long chatId = eqValues.stream().filter(Long.class::isInstance)
                         .map(Long.class::cast).findFirst().orElse(null);
-                return (T) chats.get(chatId);
+                AiChat chat = chats.get(chatId);
+                if (eruptClass == AiChat.class && eqValues.size() >= 2 && null != chat) {
+                    Long ownerId = eqValues.get(1) instanceof Long uid ? uid : null;
+                    if (null == ownerId || !ownerId.equals(chat.getEruptUser().getId())) return null;
+                }
+                return (T) chat;
             });
             lenient().when(query.first()).thenAnswer(inv -> {
                 if (eruptClass == LLM.class) return (T) fakeLlm();

@@ -14,8 +14,18 @@ public interface StreamEventStore {
     /** Returns {@code null} when the generation is unknown or expired. */
     GenerationRecord find(String generationId);
 
-    /** Appends one event and assigns a strictly increasing seq; {@code null} if expired. */
+    /** Appends one event and assigns a strictly increasing seq; {@code null} if expired.
+     * Throws {@link StreamLimitExceededException} instead of dropping an event when a hard cap is hit. */
     StreamEvent append(String generationId, SseEvent event, String data);
+
+    /**
+     * Publishes a bounded error text followed by a single DONE terminal, bypassing caps
+     * so a generation terminated by a limit still has an explicit cached terminal.
+     */
+    void appendTerminal(String generationId, String errorText);
+
+    /** Highest cached seq for a generation, or {@code -1} when unknown/expired. */
+    long currentSeq(String generationId);
 
     /**
      * Atomically snapshots cached events with {@code seq > lastSeq} and registers a live

@@ -1,6 +1,7 @@
 package xyz.erupt.ai.controller;
 
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -37,6 +38,7 @@ import xyz.erupt.upms.annotation.EruptMenuAuth;
 import xyz.erupt.upms.model.EruptUserVo;
 import xyz.erupt.upms.service.EruptUserService;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
@@ -74,6 +76,13 @@ public class ChatController {
     private ResumableChatService resumableChatService;
 
     private static final Set<String> IMAGE_EXTENSIONS = Set.of("jpg", "jpeg", "png", "gif", "webp", "bmp");
+
+    // EruptExceptionAdvice maps any unhandled exception to 500; keep this controller's
+    // explicit 400/404/429 status codes intact in production.
+    @ExceptionHandler(ResponseStatusException.class)
+    public void handleResponseStatus(ResponseStatusException e, HttpServletResponse response) throws IOException {
+        if (!response.isCommitted()) response.sendError(e.getStatusCode().value());
+    }
 
     @EruptMenuAuth(AiConst.AI_CHAT)
     @GetMapping(value = "/send", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
@@ -151,7 +160,7 @@ public class ChatController {
                 .eq(AiChat::getId, chatId)
                 .with(AiChat::getEruptUser).eq(EruptUserVo::getId, eruptUserService.getCurrentUid()).with()
                 .one();
-        if (null == chat) throw new EruptWebApiRuntimeException(I18nTranslate.$translate("Chat not found"));
+        if (null == chat) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Chat not found");
         return chat;
     }
 
@@ -224,13 +233,31 @@ public class ChatController {
                 || !Objects.equals(record.getChatId(), chatId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Generation expired or not found");
         }
-        return resumableChatService.subscribe(record, parseLastSeq(lastEventId, lastSeq));
+        long cursor = parseLastSeq(lastEventId, lastSeq, generationId);
+        long currentSeq = resumableChatService.currentSeq(generationId);
+        if (currentSeq < 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Generation expired or not found");
+        }
+        // A cursor ahead of the cached stream means the client missed events it claims to
+        // have received; refuse it explicitly instead of silently skipping them.
+        if (cursor > currentSeq) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Last-Event-ID " + cursor + " is ahead of current seq " + currentSeq);
+        }
+        return resumableChatService.subscribe(record, cursor);
     }
 
-    private long parseLastSeq(String lastEventId, Long lastSeq) {
+    private long parseLastSeq(String lastEventId, Long lastSeq, String generationId) {
         String raw = StringUtils.isNotBlank(lastEventId) ? lastEventId : (null == lastSeq ? null : lastSeq.toString());
         if (null == raw) return 0;
-        String seqPart = raw.contains(":") ? StringUtils.substringAfterLast(raw, ":") : raw;
+        String seqPart = raw;
+        if (StringUtils.isNotBlank(lastEventId) && raw.contains(":")) {
+            String prefix = StringUtils.substringBeforeLast(raw, ":");
+            seqPart = StringUtils.substringAfterLast(raw, ":");
+            if (!generationId.equals(prefix)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid Last-Event-ID: " + raw);
+            }
+        }
         try {
             long value = Long.parseLong(seqPart.trim());
             if (value < 0) throw new NumberFormatException("negative seq");

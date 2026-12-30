@@ -37,6 +37,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
@@ -92,21 +93,54 @@ public class ResumableChatService {
                         String contextPrompt, CompletableFuture<String> title, Long userId) {
         synchronized (active) {
             long running = active.values().stream()
+                    .filter(g -> !g.terminalSent.get())
+                    .count();
+            int globalMax = aiProp.getMaxConcurrentGenerationsTotal();
+            if (globalMax > 0 && running >= globalMax) {
+                throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                        "Too many active generations (limit " + globalMax + ")");
+            }
+            int max = aiProp.getMaxConcurrentGenerationsPerUser();
+            long userRunning = active.values().stream()
                     .filter(g -> userId.equals(g.userId) && !g.terminalSent.get())
                     .count();
-            int max = aiProp.getMaxConcurrentGenerationsPerUser();
-            if (max > 0 && running >= max) {
+            if (max > 0 && userRunning >= max) {
                 throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                         "Too many concurrent generations for this user (limit " + max + ")");
             }
             String generationId = UUID.randomUUID().toString();
             Generation generation = new Generation(generationId, metaContext, autoToolCall, llmAgent,
                     llm, llmModel, chatMessage, userMessage, chatContext, contextPrompt, title, userId);
-            eventStore.register(new GenerationRecord(generationId, chatMessage.getChatId(), userId, clock.millis()));
+            try {
+                eventStore.register(new GenerationRecord(generationId, chatMessage.getChatId(), userId, clock.millis()));
+            } catch (StreamLimitExceededException e) {
+                throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                        "Generation event cache is full; retry later");
+            }
             active.put(generationId, generation);
-            afterCommit(() -> executor.execute(() -> run(generation)));
+            submitGeneration(generation);
             return generationId;
         }
+    }
+
+    /**
+     * Submits the worker after transaction commit. A rejected submission must still release
+     * the quota slot and cache a terminal error so an already-attached SSE subscriber cannot hang.
+     */
+    private void submitGeneration(Generation generation) {
+        afterCommit(() -> {
+            try {
+                executor.execute(() -> run(generation));
+            } catch (RejectedExecutionException e) {
+                log.warn("Generation executor rejected generation {}: {}", generation.generationId, e.getMessage());
+                finishWithError(generation, "Generation queue is full; please retry");
+                active.remove(generation.generationId);
+            }
+        });
+    }
+
+    public long currentSeq(String generationId) {
+        return eventStore.currentSeq(generationId);
     }
 
     private void afterCommit(Runnable action) {
@@ -140,7 +174,12 @@ public class ResumableChatService {
         emitter.onTimeout(subscription::close);
         emitter.onError(t -> subscription.close());
         emitter.onCompletion(subscription::close);
-        executor.execute(() -> streamEvents(record.getGenerationId(), lastSeq, subscription, emitter));
+        try {
+            executor.execute(() -> streamEvents(record.getGenerationId(), lastSeq, subscription, emitter));
+        } catch (RejectedExecutionException e) {
+            subscription.close();
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Stream subscriber queue is full");
+        }
         return emitter;
     }
 
@@ -216,14 +255,18 @@ public class ResumableChatService {
             generation.stopReason = "stopped";
             Thread worker = generation.worker;
             if (null != worker) worker.interrupt();
-            executor.execute(() -> {
-                try {
-                    Thread.sleep(STOP_FALLBACK_MS);
-                } catch (InterruptedException ignored) {
-                    Thread.currentThread().interrupt();
-                }
-                if (!generation.terminalSent.get()) finishStopped(generation, "stopped", false);
-            });
+            try {
+                executor.execute(() -> {
+                    try {
+                        Thread.sleep(STOP_FALLBACK_MS);
+                    } catch (InterruptedException ignored) {
+                        Thread.currentThread().interrupt();
+                    }
+                    if (!generation.terminalSent.get()) finishStopped(generation, "stopped", false);
+                });
+            } catch (RejectedExecutionException e) {
+                finishStopped(generation, "stopped", false);
+            }
         }
     }
 
@@ -325,16 +368,12 @@ public class ResumableChatService {
     }
 
     private void appendChunkedToken(Generation g, String text) {
-        appendChunkedToken(g, text, false);
-    }
-
-    private void appendChunkedToken(Generation g, String text, boolean force) {
         if (null == text) return;
         int chunkSize = Math.max(1, aiProp.getMessageChunkSize());
         if (text.length() > chunkSize) {
             append(g, SseEvent.CALL, null);
             for (int i = 0; i < text.length(); i += chunkSize) {
-                if (!force && (g.stopped.get() || g.terminalSent.get())) return;
+                if (g.stopped.get() || g.terminalSent.get()) return;
                 int end = Math.min(i + chunkSize, text.length());
                 append(g, SseEvent.TOKEN, text.substring(i, end));
                 if (aiProp.getMessageDelay() > 0) {
@@ -381,17 +420,22 @@ public class ResumableChatService {
         if (!g.terminalSent.compareAndSet(false, true)) return;
         g.stopped.set(true);
         g.stopReason = "error";
+        String safeReason = null == reason ? "error" : (reason.length() > 200 ? reason.substring(0, 200) : reason);
         llmService.stopChat(g.chatId);
-        String content = g.partialText + (g.partialText.isEmpty() ? reason : "\n\n" + reason);
+        String content = g.partialText + (g.partialText.isEmpty() ? safeReason : "\n\n" + safeReason);
         String toolCalls = g.toolCallList.isEmpty() ? null : GsonFactory.getGson().toJson(g.toolCallList);
         AiChatMessage error = AiChatMessage.create(g.chatId, g.llmModel.getLlm(), g.llmModel.getModel(),
                 ChatSenderType.MODEL, content,
                 g.partialThinking.isEmpty() ? null : g.partialThinking.toString(), toolCalls, 0);
         error.setInterrupted(true);
-        eruptDao.persistAndFlush(error);
-        appendChunkedToken(g, reason, true);
-        append(g, SseEvent.DONE, null);
-        interruptWorker(g);
+        try {
+            eruptDao.persistAndFlush(error);
+        } catch (Exception e) {
+            log.error("Failed to persist failed generation [{}]: {}", g.generationId, e.getMessage(), e);
+        } finally {
+            eventStore.appendTerminal(g.generationId, safeReason);
+            interruptWorker(g);
+        }
     }
 
     private void finishStopped(Generation g, String reason, boolean raiseStopSignal) {
@@ -406,9 +450,14 @@ public class ResumableChatService {
                 ChatSenderType.MODEL, g.partialText.isEmpty() ? null : g.partialText.toString(),
                 g.partialThinking.isEmpty() ? null : g.partialThinking.toString(), toolCalls, 0);
         stopped.setInterrupted(true);
-        eruptDao.persistAndFlush(stopped);
-        append(g, SseEvent.DONE, null);
-        interruptWorker(g);
+        try {
+            eruptDao.persistAndFlush(stopped);
+        } catch (Exception e) {
+            log.error("Failed to persist stopped generation [{}]: {}", g.generationId, e.getMessage(), e);
+        } finally {
+            append(g, SseEvent.DONE, null);
+            interruptWorker(g);
+        }
     }
 
     private void interruptWorker(Generation g) {
@@ -417,7 +466,13 @@ public class ResumableChatService {
     }
 
     private StreamEvent append(Generation g, SseEvent event, String data) {
-        return eventStore.append(g.generationId, event, data);
+        try {
+            return eventStore.append(g.generationId, event, data);
+        } catch (StreamLimitExceededException e) {
+            log.warn("Generation {} hit event cache limit: {}", g.generationId, e.getMessage());
+            finishWithError(g, "Generation terminated: " + e.getMessage());
+            return null;
+        }
     }
 
     private final class Generation {
