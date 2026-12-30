@@ -9,27 +9,35 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import xyz.erupt.annotation.config.QueryExpression;
+import xyz.erupt.annotation.query.Condition;
 import xyz.erupt.core.context.MetaContext;
 import xyz.erupt.core.context.MetaErupt;
 import xyz.erupt.core.context.MetaUser;
 import xyz.erupt.core.controller.EruptBuildController;
+import xyz.erupt.core.controller.EruptDataController;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
+import xyz.erupt.core.query.EruptQuery;
 import xyz.erupt.core.scope.EruptScopeService;
 import xyz.erupt.core.scope.EruptScopes;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.service.EruptModifyService;
 import xyz.erupt.core.service.EruptService;
+import xyz.erupt.core.service.PreEruptDataService;
 import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.core.view.Page;
 import xyz.erupt.core.view.TableQuery;
+import xyz.erupt.core.view.TreeModel;
 import xyz.erupt.test.EruptApplicationTests;
 import xyz.erupt.test.model.edit.RefTargetModel;
 import xyz.erupt.test.scope.model.ProjectScope;
 import xyz.erupt.test.scope.model.ScopedTask;
+import xyz.erupt.test.scope.model.TargetScopedTask;
 import xyz.erupt.upms.controller.EruptScopeController;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -50,7 +58,13 @@ class EruptScopeTest extends EruptApplicationTests {
     private EruptModifyService eruptModifyService;
 
     @Resource
+    private PreEruptDataService preEruptDataService;
+
+    @Resource
     private EruptBuildController buildController;
+
+    @Resource
+    private EruptDataController dataController;
 
     @Resource
     private EruptScopeController scopeController;
@@ -94,8 +108,9 @@ class EruptScopeTest extends EruptApplicationTests {
         return URLEncoder.encode("{\"ProjectScope\":{\"project\":\"" + project + "\"}}", StandardCharsets.UTF_8);
     }
 
-    private List<String> names() {
+    private List<String> names(Condition... search) {
         TableQuery query = new TableQuery();
+        query.setCondition(new ArrayList<>(List.of(search)));
         query.setPageIndex(1);
         query.setPageSize(50);
         Page page = eruptService.getEruptData(tasks(), query, null);
@@ -117,6 +132,43 @@ class EruptScopeTest extends EruptApplicationTests {
         this.request(pick("beta"), 1L);
         assertEquals("beta", EruptScopes.get(ProjectScope.class).getProject());
         assertEquals(List.of("b1", "b2"), this.names());
+    }
+
+    // The names a tree or a checkbox of another page offers of the tasks, under the conditions that page adds
+    private List<String> offered(Condition... conditions) {
+        EruptQuery query = EruptQuery.builder().conditions(new ArrayList<>(List.of(conditions))).build();
+        return preEruptDataService.geneTree(tasks(), "id", "name", "", tasks().getErupt().tree().rootPid(), query)
+                .stream().map(TreeModel::getLabel).sorted().toList();
+    }
+
+    // the model's own tree is scoped even when the request names the scope form as its page (issue #516)
+    @Test
+    void theOwnTreeIgnoresThePageTheRequestClaims() {
+        this.request(pick("beta"), 1L);
+        assertEquals(List.of("b1", "b2"), dataController.getEruptTreeData(tasks().getEruptName()).stream().map(TreeModel::getLabel).sorted().toList());
+        MetaContext.register(new MetaErupt(ProjectScope.class.getSimpleName()));
+        assertThrows(EruptWebApiRuntimeException.class, () -> dataController.getEruptTreeData(tasks().getEruptName()));
+    }
+
+    // a search or a depend on the very field the scope binds narrows the scope, it does not replace it (issue #516)
+    @Test
+    void aConditionOnTheScopedFieldNarrowsTheScope() {
+        this.request(pick("beta"), 1L);
+        Condition alpha = new Condition("project", "alpha", QueryExpression.EQ);
+        assertEquals(List.of(), this.offered(alpha));
+        assertEquals(List.of(), this.names(alpha));
+        assertEquals(List.of("b1"), this.offered(new Condition("name", List.of("a1", "b1"), QueryExpression.IN), new Condition("name", "b1", QueryExpression.EQ)),
+                "two conditions on one field keep a value each");
+    }
+
+    // a page in another scope, or in none, has nowhere to pick this one: its pickers offer every row, as before #516
+    @Test
+    void aPageOutsideTheScopeIsOfferedEveryRow() {
+        this.request(pick("beta"), 1L);
+        MetaContext.register(new MetaErupt(TargetScopedTask.class.getSimpleName()));
+        assertEquals(List.of("a1", "a2", "b1", "b2"), this.offered());
+        MetaContext.register(new MetaErupt(RefTargetModel.class.getSimpleName()));
+        assertEquals(List.of("a1", "a2", "b1", "b2"), this.offered());
     }
 
     @Test

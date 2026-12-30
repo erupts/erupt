@@ -119,6 +119,7 @@ public class EruptDataController {
         EruptModel eruptModel = EruptCoreService.getErupt(eruptName);
         Erupts.powerLegal(eruptModel, PowerObject::isQuery);
         Tree tree = eruptModel.getErupt().tree();
+        // its own page: scoped whatever page the request claims to come from
         return preEruptDataService.geneTree(eruptModel, tree.id(), tree.label(), tree.pid(), tree.rootPid(),
                 EruptQuery.builder().conditions(eruptScopeService.conditions(eruptModel)).build());
     }
@@ -337,7 +338,7 @@ public class EruptDataController {
         if (!AnnotationConst.EMPTY_STR.equals(remark)) {
             columns.add(new Column(remark, AnnotationConst.REMARK));
         }
-        EruptQuery eruptQuery = EruptQuery.builder().conditionStrings(
+        EruptQuery eruptQuery = EruptQuery.builder().conditions(new ArrayList<>(eruptScopeService.offered(tabEruptModel))).conditionStrings(
                 Arrays.stream(eruptFieldModel.getEruptField().edit().filter()).map(Filter::value).collect(Collectors.toList())
         ).build();
         Collection<Map<String, Object>> collection = preEruptDataService.createColumnQuery(tabEruptModel, columns, eruptQuery);

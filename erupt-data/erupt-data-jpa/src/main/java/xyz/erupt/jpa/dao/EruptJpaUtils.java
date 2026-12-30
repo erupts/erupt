@@ -32,6 +32,8 @@ import java.util.stream.Collectors;
  */
 public class EruptJpaUtils {
 
+    private static final String PARAM = "p";
+
     public static final String L_VAL_KEY = "l_";
 
     public static final String R_VAL_KEY = "r_";
@@ -174,7 +176,8 @@ public class EruptJpaUtils {
         StringBuilder hql = new StringBuilder(SqlLang.WHERE).append(SqlLang.ALWAYS_TRUE);
         // condition
         if (null != conditions) {
-            for (Condition condition : conditions) {
+            for (int i = 0; i < conditions.size(); i++) {
+                Condition condition = conditions.get(i);
                 EruptFieldModel eruptFieldModel = eruptModel.getEruptFieldMap().get(condition.getKey());
                 if (null != eruptFieldModel) {
                     Edit edit = eruptFieldModel.getEruptField().edit();
@@ -193,20 +196,26 @@ public class EruptJpaUtils {
                     QueryExpression expression = condition.getExpression();
                     if (isReference && !REFERENCE_EXPRESSIONS.contains(expression)) continue;
                     boolean whole = isReference && (expression == QueryExpression.NULL || expression == QueryExpression.NOT_NULL);
-                    String predicate = predicate(expression, whole ? condition.getKey() : _key, condition.getKey());
+                    String predicate = predicate(expression, whole ? condition.getKey() : _key, param(i));
                     if (null != predicate) hql.append(AND).append(predicate);
                 } else {
-                    hql.append(AND).append(predicate(QueryExpression.EQ, legalPath(condition.getKey()), condition.getKey().replace(EruptConst.DOT, "_")));
+                    hql.append(AND).append(predicate(QueryExpression.EQ, legalPath(condition.getKey()), param(i)));
                 }
             }
         }
         for (Filter filter : eruptModel.getErupt().filter()) {
-            Optional.ofNullable(filter.value()).ifPresent(it -> hql.append(AND).append(it));
+            if (StringUtils.isNotBlank(filter.value())) hql.append(AND).append(filter.value());
         }
         Optional.ofNullable(customCondition).ifPresent(it -> it.forEach(str -> {
             if (StringUtils.isNotBlank(str)) hql.append(EruptJpaUtils.AND).append(str);
         }));
         return hql.toString();
+    }
+
+    // The parameter the value of a condition is bound under: its place in the list, since a search,
+    // a depend and a scope may each put a condition on the same field
+    public static String param(int index) {
+        return PARAM + index;
     }
 
     // The hql of one condition on a path, its value bound under the parameter name; null for an expression that restricts nothing

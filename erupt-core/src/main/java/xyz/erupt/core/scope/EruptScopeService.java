@@ -307,6 +307,17 @@ public class EruptScopeService {
     }
 
     /**
+     * Conditions on a model's rows offered to pick from on a page: a reference tree, a checkbox, a
+     * tab tree. They follow the scope the page is in; a page that declares none, or another one, has
+     * nowhere to pick this model's, so it is offered every row.
+     */
+    public List<Condition> offered(EruptModel eruptModel) {
+        EruptScope scope = scopeOf(eruptModel);
+        EruptScope page = Optional.ofNullable(eruptName()).map(EruptCoreService::getErupt).map(EruptScopeService::scopeOf).orElse(null);
+        return null != scope && null != page && scope.value() == page.value() ? this.conditions(eruptModel) : Collections.emptyList();
+    }
+
+    /**
      * Writes the current scope into a submitted add or edit, over whatever the client sent. A multi
      * pick has no single value to write: the submitted value must then be one of the picked ones.
      */
