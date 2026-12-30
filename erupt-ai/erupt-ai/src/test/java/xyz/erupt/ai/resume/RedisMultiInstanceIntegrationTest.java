@@ -340,6 +340,46 @@ public class RedisMultiInstanceIntegrationTest {
         assertEquals(200, status, "quota lease must be released across nodes after stop");
     }
 
+    // --- 5. MAXLEN/XTRIM gap on /resume returns 404 rather than silently skipping seqs ---
+
+    @Test
+    public void trimmedStreamRejectsOutdatedCursorWith404InsteadOfSkipping() throws Exception {
+        fakeModel.totalTokens = 6;
+        fakeModel.delayMs = 5;
+        long chatId = newChat();
+        String generationId;
+        List<SseRecord> original;
+        try (SseConnection first = send(portA, chatId, "trim")) {
+            original = first.readUntilDone(5000);
+            assertEquals(SseEvent.DONE, original.get(original.size() - 1).event());
+            generationId = original.get(0).generationId();
+            assertNotNull(generationId);
+        }
+        assertTrue(original.size() > 4);
+        long retainedFirst = original.get(original.size() - 3).seq();
+        String streamKey = ((RedisStreamEventStore) nodeA.getBean(StreamEventStore.class)).keyPrefix()
+                + "stream:" + generationId;
+        assertEquals(original.size() - 3, sharedTemplate.opsForStream().trim(streamKey, 3));
+
+        // Cursor behind the trimmed tail must get 404 (same as expired generation),
+        // so the client resets instead of silently skipping the trimmed range.
+        HttpURLConnection stale = open(portB, "/ai/chat/resume?chatId=" + chatId
+                + "&generationId=" + generationId + "&lastSeq=" + (retainedFirst - 2), "GET");
+        assertEquals(404, stale.getResponseCode());
+        stale.disconnect();
+
+        // Cursor immediately before the retained head still replays every remaining event.
+        try (SseConnection ok = resume(portB, chatId, generationId, String.valueOf(retainedFirst - 1))) {
+            List<SseRecord> records = ok.readUntilDone(5000);
+            assertFalse(records.isEmpty());
+            long expected = retainedFirst;
+            for (SseRecord r : records) {
+                assertEquals(expected++, r.seq(), "replayed seq must be gapless");
+            }
+            assertEquals(SseEvent.DONE, records.get(records.size() - 1).event());
+        }
+    }
+
     // --- HTTP helpers ---
 
     private static String base(int port) {

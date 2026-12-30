@@ -56,9 +56,13 @@ public class RedisStreamEventStoreTest {
 
     @AfterEach
     public void tearDown() {
-        Set<String> keys = template.keys(prefix + ":*");
+        Set<String> keys = template.keys(store.keyPrefix() + "*");
         if (null != keys && !keys.isEmpty()) template.delete(keys);
         template.getConnectionFactory().getConnection().close();
+    }
+
+    private String key(String suffix) {
+        return store.keyPrefix() + suffix;
     }
 
     @Test
@@ -161,8 +165,8 @@ public class RedisStreamEventStoreTest {
         assertNull(store.subscribe("g-ttl", 0));
         assertNull(store.append("g-ttl", SseEvent.TOKEN, "late"));
         store.purgeExpired();
-        assertFalse(template.hasKey(prefix + ":stream:g-ttl"));
-        assertFalse(template.hasKey(prefix + ":meta:g-ttl"));
+        assertFalse(template.hasKey(key("stream:g-ttl")));
+        assertFalse(template.hasKey(key("meta:g-ttl")));
     }
 
     @Test
@@ -217,7 +221,7 @@ public class RedisStreamEventStoreTest {
                 // expected once the generation cap is reached
             }
         }
-        Long length = template.opsForStream().size(prefix + ":stream:g-maxlen");
+        Long length = template.opsForStream().size(key("stream:g-maxlen"));
         assertNotNull(length);
         assertTrue(length <= 6, "MAXLEN must bound the underlying Redis stream");
         assertEquals(4L, store.currentSeq("g-maxlen"));
@@ -297,6 +301,102 @@ public class RedisStreamEventStoreTest {
         AiProp invalid = new AiProp();
         invalid.setStreamStore("memcached");
         assertThrows(IllegalArgumentException.class, invalid::validateStreamStore);
+    }
+
+    @Test
+    public void allKeysShareOneClusterHashTagIncludingGlobalAndStopKeys() throws Exception {
+        // Every key constructor must yield the same Cluster hash tag, including eviction
+        // candidates that REGISTER_LUA passes alongside index/stats/meta/stream/stop.
+        List<String> constructed = new ArrayList<>();
+        for (String method : List.of("metaKey", "streamKey")) {
+            java.lang.reflect.Method m = RedisStreamEventStore.class.getDeclaredMethod(method, String.class);
+            m.setAccessible(true);
+            constructed.add((String) m.invoke(store, "g-hash"));
+        }
+        for (String method : List.of("stopKey")) {
+            java.lang.reflect.Method m = RedisStreamEventStore.class.getDeclaredMethod(method, Long.class);
+            m.setAccessible(true);
+            constructed.add((String) m.invoke(store, 42L));
+        }
+        for (String method : List.of("indexKey", "statsKey", "activeKey", "activeOwnerKey")) {
+            java.lang.reflect.Method m = RedisStreamEventStore.class.getDeclaredMethod(method);
+            m.setAccessible(true);
+            constructed.add((String) m.invoke(store));
+        }
+        assertEquals(7, constructed.size());
+        for (String k : constructed) {
+            assertEquals(RedisStreamEventStore.HASH_TAG, RedisStreamEventStore.hashTag(k), "no hash tag: " + k);
+        }
+
+        // Exercise every operation that writes keys, then assert no stray key exists in Redis.
+        store.register(new GenerationRecord("g-hash", 42L, 7L, System.currentTimeMillis()));
+        store.append("g-hash", SseEvent.TOKEN, "a");
+        store.append("g-hash", SseEvent.DONE, null);
+        store.subscribe("g-hash", 0).close();
+        aiProp.setMaxConcurrentGenerationsPerUser(1);
+        assertTrue(store.tryAcquireActive("g-hash", 7L, System.currentTimeMillis()));
+        store.requestStop(42L);
+        assertTrue(store.isStopRequested(42L));
+        store.purgeExpired();
+        Set<String> keys = template.keys(store.keyPrefix() + "*");
+        assertNotNull(keys);
+        assertFalse(keys.isEmpty());
+        assertTrue(keys.stream().anyMatch(k -> k.endsWith(":stop:42")), "stop key must be tagged");
+        assertTrue(keys.stream().anyMatch(k -> k.endsWith(":active")), "active key must be tagged");
+        assertTrue(keys.stream().anyMatch(k -> k.endsWith(":active:owners")), "active owners key must be tagged");
+        for (String k : keys) {
+            assertEquals(RedisStreamEventStore.HASH_TAG, RedisStreamEventStore.hashTag(k), "untagged key: " + k);
+        }
+        store.releaseActive("g-hash");
+        store.delete("g-hash");
+    }
+
+    @Test
+    public void configuredPrefixWithBracesIsSanitizedToSingleHashTag() {
+        AiProp braceProp = new AiProp();
+        braceProp.setRedisKeyPrefix("erupt:{foreign}:ai}");
+        braceProp.setStreamStore("redis");
+        RedisStreamEventStore braceStore = new RedisStreamEventStore(template, braceProp, null);
+        try {
+            String k = braceStore.keyPrefix() + "meta:g1";
+            assertEquals(RedisStreamEventStore.HASH_TAG, RedisStreamEventStore.hashTag(k));
+            assertFalse(k.contains("{foreign}"), "user prefix braces must not create a second hash tag");
+            braceStore.register(new GenerationRecord("g1", 1L, 1L, System.currentTimeMillis()));
+            assertEquals("g1", braceStore.find("g1").getGenerationId());
+            Set<String> keys = template.keys(braceStore.keyPrefix() + "*");
+            assertNotNull(keys);
+            for (String key : keys) {
+                assertEquals(RedisStreamEventStore.HASH_TAG, RedisStreamEventStore.hashTag(key));
+            }
+        } finally {
+            Set<String> keys = template.keys(braceStore.keyPrefix() + "*");
+            if (null != keys && !keys.isEmpty()) template.delete(keys);
+        }
+    }
+
+    @Test
+    public void trimmedMiddleOrAllSeqsReturnNullInsteadOfSilentlySkipping() {
+        store.register(new GenerationRecord("g-trim", 10L, 1L, System.currentTimeMillis()));
+        for (int i = 1; i <= 6; i++) {
+            store.append("g-trim", SseEvent.TOKEN, "t" + i);
+        }
+        // Simulate MAXLEN/XTRIM trimming seq 1..3 while the client cursor is still at 1.
+        assertEquals(3L, template.opsForStream().trim(key("stream:g-trim"), 3));
+        assertNull(store.subscribe("g-trim", 1), "gap after trim must reject outdated cursor");
+        assertNull(store.subscribe("g-trim", 2), "gap after trim must reject outdated cursor");
+        StreamSubscription subscription = store.subscribe("g-trim", 3);
+        assertEquals(List.of(4L, 5L, 6L), subscription.replay().stream().map(StreamEvent::getSeq).toList());
+        subscription.close();
+        StreamSubscription tail = store.subscribe("g-trim", 6);
+        assertTrue(tail.replay().isEmpty(), "cursor already at tail is not a gap");
+        tail.close();
+
+        // Trim everything: cursor behind snapshotSeq must fail, cursor at snapshotSeq is fine.
+        template.opsForStream().trim(key("stream:g-trim"), 0);
+        assertNull(store.subscribe("g-trim", 5), "fully trimmed stream must not silently wait for live");
+        StreamSubscription empty = store.subscribe("g-trim", 6);
+        assertTrue(empty.replay().isEmpty());
+        empty.close();
     }
 
 }

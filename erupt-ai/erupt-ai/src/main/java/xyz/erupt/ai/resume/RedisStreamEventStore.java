@@ -40,10 +40,19 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * <p>Only buffered error/DONE terminals bypass caps, preserving the explicit terminal
  * semantics of PR1. Applications must opt in with {@code erupt.ai.stream-store=redis}
  * and provide a reachable Redis; startup fails fast if Redis is unavailable.
+ *
+ * <p><b>Redis Cluster</b>: every key carries the same {@code {resume}} hash tag so all
+ * Lua scripts (including eviction candidate pairs and global index/stats/active keys)
+ * stay within one hash slot. Global keys therefore form a single-slot hotspot; this
+ * backend is intended for a single Redis shard / bounded multi-instance deployments,
+ * not for horizontal scaling of the cache across many Cluster shards.
  */
 public class RedisStreamEventStore implements StreamEventStore {
 
     private static final Logger log = LoggerFactory.getLogger(RedisStreamEventStore.class);
+
+    /** Shared hash tag for every key so multi-key Lua scripts are Cluster-safe (single slot). */
+    static final String HASH_TAG = "resume";
 
     // Fixed per-event overhead for seq, event name, timestamp and JSON framing
     private static final long EVENT_OVERHEAD_BYTES = 128L;
@@ -165,12 +174,34 @@ public class RedisStreamEventStore implements StreamEventStore {
 
     private static final String SNAPSHOT_LUA = """
             -- KEYS[1]=meta, KEYS[2]=stream; ARGV[1]=lastSeq
+            -- Returns {'EXPIRED'} when meta is gone, {'GAP'} when MAXLEN/XTRIM trimmed
+            -- events that the client has not consumed, or {'OK', seq, items}.
+            -- Both EXPIRED and GAP map to subscribe()==null -> /resume 404 so the client
+            -- resets its cursor instead of silently skipping a trimmed range.
             if redis.call('EXISTS', KEYS[1]) == 0 then
               return {'EXPIRED'}
             end
-            local seq = redis.call('HGET', KEYS[1], 'seq') or '0'
+            local seq = tonumber(redis.call('HGET', KEYS[1], 'seq') or '0')
+            local lastSeq = tonumber(ARGV[1])
             local items = redis.call('XRANGE', KEYS[2], '(' .. ARGV[1] .. '-0', '+', 'COUNT', '100000')
-            return {'OK', seq, items}
+            if #items > 0 then
+              local firstFields = items[1][2]
+              local firstSeq = nil
+              for i = 1, #firstFields, 2 do
+                if firstFields[i] == 'seq' then
+                  firstSeq = tonumber(firstFields[i + 1])
+                  break
+                end
+              end
+              if firstSeq == nil or firstSeq > lastSeq + 1 then
+                return {'GAP'}
+              end
+            elseif seq > lastSeq then
+              -- All remaining entries (possibly including DONE) were trimmed; live XREAD
+              -- can only deliver seq > seq, so waiting for live would silently skip them.
+              return {'GAP'}
+            end
+            return {'OK', tostring(seq), items}
             """;
 
     private static final String DELETE_LUA = """
@@ -258,9 +289,31 @@ public class RedisStreamEventStore implements StreamEventStore {
         this.aiProp = aiProp;
         this.clock = null == clock ? Clock.systemUTC() : clock;
         String configuredPrefix = aiProp.getRedisKeyPrefix();
-        this.prefix = (null == configuredPrefix || configuredPrefix.isBlank())
+        String base = (null == configuredPrefix || configuredPrefix.isBlank())
                 ? "erupt:ai:resume" : configuredPrefix.trim();
+        // Redis Cluster hashes the first {...} in a key. Strip any braces from the user
+        // prefix so the shared {resume} tag is the only hash tag across all keys.
+        this.prefix = sanitizeKeyPrefix(base) + ":{" + HASH_TAG + "}:";
         verifyRedisAvailable();
+    }
+
+    private static String sanitizeKeyPrefix(String prefix) {
+        String cleaned = prefix.replace("{", "").replace("}", "").trim();
+        return cleaned.isEmpty() ? "erupt:ai:resume" : cleaned;
+    }
+
+    /** Package-private for tests: the prefix shared by every key in this store. */
+    String keyPrefix() {
+        return prefix;
+    }
+
+    /** Redis Cluster hash-tag rule: substring between the first '{' and the next '}'. */
+    static String hashTag(String key) {
+        int start = key.indexOf('{');
+        if (start < 0) return null;
+        int end = key.indexOf('}', start + 1);
+        if (end < 0 || end == start + 1) return null;
+        return key.substring(start + 1, end);
     }
 
     /** Fail fast instead of silently falling back to a single-node cache. */
@@ -362,11 +415,19 @@ public class RedisStreamEventStore implements StreamEventStore {
                 event, data, clock.millis());
     }
 
+    /**
+     * Returns {@code null} both when the generation expired and when MAXLEN/XTRIM trimmed
+     * events that {@code lastSeq} has not consumed (GAP). {@link ResumableChatService}
+     * maps {@code null} to HTTP 404, so clients reset their cursor rather than silently
+     * skipping a trimmed middle/all range.
+     */
     @Override
     public StreamSubscription subscribe(String generationId, long lastSeq) {
         List<?> response = redisTemplate.execute(SNAPSHOT_SCRIPT,
                 List.of(metaKey(generationId), streamKey(generationId)), String.valueOf(lastSeq));
-        if (null == response || response.isEmpty() || "EXPIRED".equals(String.valueOf(response.get(0)))) {
+        if (null == response || response.isEmpty()
+                || "EXPIRED".equals(String.valueOf(response.get(0)))
+                || "GAP".equals(String.valueOf(response.get(0)))) {
             return null;
         }
         long snapshotSeq = Long.parseLong(String.valueOf(response.get(1)));
@@ -453,32 +514,33 @@ public class RedisStreamEventStore implements StreamEventStore {
         return EVENT_OVERHEAD_BYTES + (null == data ? 0L : data.getBytes(StandardCharsets.UTF_8).length);
     }
 
+    // prefix ends with ":{resume}:" so every key below hashes to the same Cluster slot.
     private String metaKey(String id) {
-        return prefix + ":meta:" + id;
+        return prefix + "meta:" + id;
     }
 
     private String streamKey(String id) {
-        return prefix + ":stream:" + id;
+        return prefix + "stream:" + id;
     }
 
     private String stopKey(Long chatId) {
-        return prefix + ":stop:" + chatId;
+        return prefix + "stop:" + chatId;
     }
 
     private String indexKey() {
-        return prefix + ":index";
+        return prefix + "index";
     }
 
     private String statsKey() {
-        return prefix + ":stats";
+        return prefix + "stats";
     }
 
     private String activeKey() {
-        return prefix + ":active";
+        return prefix + "active";
     }
 
     private String activeOwnerKey() {
-        return prefix + ":active:owners";
+        return prefix + "active:owners";
     }
 
     @SuppressWarnings("unchecked")
@@ -567,6 +629,12 @@ public class RedisStreamEventStore implements StreamEventStore {
                         String event = value.get("event");
                         if (null == seq || null == event) continue;
                         long parsedSeq = Long.parseLong(seq);
+                        if (parsedSeq > cursor + 1) {
+                            log.warn("Redis SSE reader detected a seq gap for generation {} ({} -> {}); forcing reconnect",
+                                    generationId, cursor, parsedSeq);
+                            close();
+                            return;
+                        }
                         cursor = Math.max(cursor, parsedSeq);
                         StreamEvent streamEvent = new StreamEvent(generationId, parsedSeq,
                                 SseEvent.valueOf(event), "1".equals(value.get("hasData")) ? value.get("data") : null,
