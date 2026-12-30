@@ -48,6 +48,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.IsoFields;
 import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -309,7 +310,7 @@ public class EruptUtil {
                 if (isDateField(eruptFieldModel.getFieldReturnName())) {
                     return DateUtil.getDate(eruptFieldModel.getField().getType(), str);
                 } else {
-                    return str;
+                    return textDate(edit.dateType().type(), str);
                 }
             case REFERENCE_TREE:
             case REFERENCE_TABLE:
@@ -325,6 +326,22 @@ public class EruptUtil {
             default:
                 return TypeUtil.typeStrConvertObject(str, eruptFieldModel.getField().getType());
         }
+    }
+
+    // A date kept as text is compared as text, so a bound (a full date and time) takes the form the column holds
+    private static String textDate(DateType.Type type, String str) {
+        if (str.length() < DateUtil.DATE.length()) return str;
+        return switch (type) {
+            // the end of a day stays as it is: what was written by others may hold a time as well
+            case DATE -> StringUtils.removeEnd(str, "T00:00:00.000");
+            case MONTH -> str.substring(0, 7);
+            case YEAR -> str.substring(0, 4);
+            case WEEK -> {
+                LocalDate day = DateUtil.parseLocalDate(str);
+                yield String.format("%d-%02d", day.get(IsoFields.WEEK_BASED_YEAR), day.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR));
+            }
+            default -> str;
+        };
     }
 
     // a field a search condition may name: marked @Search, and of an edit type that can be searched
