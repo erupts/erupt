@@ -43,4 +43,20 @@ public class AiProp {
     // guarding against runaway tool-call loops
     private int maxSequentialToolsInvocations = 30;
 
+    // Decouple generation from the browser SSE connection so a dropped connection can resume
+    // from the last received event. Off by default: existing deployments keep the exact
+    // previous SSE behavior and interrupted semantics.
+    private boolean resumableStream = false;
+
+    // Limits applied only when resumableStream is enabled
+    // Max simultaneous background generations per logged-in user
+    private int maxConcurrentGenerationsPerUser = 3;
+
+    // Max wall-clock duration of a single background generation; exceeded generations are
+    // terminated and persisted as interrupted
+    private Duration maxGenerationDuration = Duration.ofMinutes(10);
+
+    // How long a generation's cached SSE events stay replayable for reconnects
+    private Duration eventCacheTtl = Duration.ofMinutes(30);
+
 }

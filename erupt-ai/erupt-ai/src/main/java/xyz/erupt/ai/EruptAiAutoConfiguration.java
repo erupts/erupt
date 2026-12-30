@@ -4,10 +4,12 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import xyz.erupt.ai.constants.AiConst;
 import xyz.erupt.ai.model.*;
 import xyz.erupt.core.annotation.EruptScan;
@@ -21,6 +23,7 @@ import xyz.erupt.upms.prop.EruptAppProp;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executor;
 
 /**
  * @author YuePeng
@@ -37,6 +40,19 @@ public class EruptAiAutoConfiguration implements EruptModule {
 
     @Resource
     private EruptAppProp eruptAppProp;
+
+    // Dedicated executor for background chat generations when resumableStream is enabled;
+    // named separately so it never replaces Spring's default @Async executor
+    @Bean(name = "aiStreamGenerationExecutor")
+    public Executor aiStreamGenerationExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(8);
+        executor.setMaxPoolSize(32);
+        executor.setQueueCapacity(128);
+        executor.setThreadNamePrefix("erupt-ai-stream-");
+        executor.initialize();
+        return executor;
+    }
 
     static {
         EruptModuleInvoke.addEruptModule(EruptAiAutoConfiguration.class);
