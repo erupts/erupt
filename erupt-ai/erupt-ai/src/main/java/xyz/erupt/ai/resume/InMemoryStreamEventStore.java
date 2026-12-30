@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.lang.Nullable;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
 import xyz.erupt.ai.config.AiProp;
 import xyz.erupt.ai.constants.SseEvent;
 
@@ -33,7 +32,6 @@ import java.util.concurrent.TimeUnit;
  * caller terminates it with an explicit error terminal event. Global caps evict whole
  * completed generations (never partial history), then reject a new registration.
  */
-@Component
 public class InMemoryStreamEventStore implements StreamEventStore {
 
     private static final Logger log = LoggerFactory.getLogger(InMemoryStreamEventStore.class);

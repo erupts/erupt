@@ -111,9 +111,14 @@ public class ResumableChatService {
             String generationId = UUID.randomUUID().toString();
             Generation generation = new Generation(generationId, metaContext, autoToolCall, llmAgent,
                     llm, llmModel, chatMessage, userMessage, chatContext, contextPrompt, title, userId);
+            if (!eventStore.tryAcquireActive(generationId, userId, clock.millis())) {
+                throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                        "Too many active generations across instances");
+            }
             try {
                 eventStore.register(new GenerationRecord(generationId, chatMessage.getChatId(), userId, clock.millis()));
             } catch (StreamLimitExceededException e) {
+                eventStore.releaseActive(generationId);
                 throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                         "Generation event cache is full; retry later");
             }
@@ -135,6 +140,7 @@ public class ResumableChatService {
                 log.warn("Generation executor rejected generation {}: {}", generation.generationId, e.getMessage());
                 finishWithError(generation, "Generation queue is full; please retry");
                 active.remove(generation.generationId);
+                eventStore.releaseActive(generation.generationId);
             }
         });
     }
@@ -246,6 +252,9 @@ public class ResumableChatService {
     /** Stops all active generations of a chat and caches their terminal event. */
     public void stopByChatId(Long chatId) {
         llmService.stopChat(chatId);
+        // Redis backend raises a cluster-wide stop signal so the owning instance's worker
+        // observes the stop even when /stop lands on another node.
+        eventStore.requestStop(chatId);
         List<Generation> targets;
         synchronized (active) {
             targets = active.values().stream().filter(g -> chatId.equals(g.chatId)).toList();
@@ -319,6 +328,7 @@ public class ResumableChatService {
                 finishStopped(g, null == g.stopReason ? "stopped" : g.stopReason, false);
             }
             active.remove(g.generationId);
+            eventStore.releaseActive(g.generationId);
             MetaContext.remove();
         }
     }
@@ -344,7 +354,8 @@ public class ResumableChatService {
                 finishStopped(g, "timeout", true);
                 return;
             }
-            if (llmService.isChatStopped(g.chatId) && stopCheckDue(g)) {
+            if (eventStore.isStopRequested(g.chatId)
+                    || (llmService.isChatStopped(g.chatId) && stopCheckDue(g))) {
                 finishStopped(g, "stopped", false);
                 return;
             }
@@ -373,7 +384,7 @@ public class ResumableChatService {
         if (text.length() > chunkSize) {
             append(g, SseEvent.CALL, null);
             for (int i = 0; i < text.length(); i += chunkSize) {
-                if (g.stopped.get() || g.terminalSent.get()) return;
+                if (g.stopped.get() || g.terminalSent.get() || eventStore.isStopRequested(g.chatId)) return;
                 int end = Math.min(i + chunkSize, text.length());
                 append(g, SseEvent.TOKEN, text.substring(i, end));
                 if (aiProp.getMessageDelay() > 0) {
@@ -434,6 +445,7 @@ public class ResumableChatService {
             log.error("Failed to persist failed generation [{}]: {}", g.generationId, e.getMessage(), e);
         } finally {
             eventStore.appendTerminal(g.generationId, safeReason);
+            eventStore.releaseActive(g.generationId);
             interruptWorker(g);
         }
     }
@@ -456,6 +468,7 @@ public class ResumableChatService {
             log.error("Failed to persist stopped generation [{}]: {}", g.generationId, e.getMessage(), e);
         } finally {
             append(g, SseEvent.DONE, null);
+            eventStore.releaseActive(g.generationId);
             interruptWorker(g);
         }
     }

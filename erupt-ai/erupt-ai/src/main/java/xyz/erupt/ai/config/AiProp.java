@@ -1,5 +1,6 @@
 package xyz.erupt.ai.config;
 
+import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -77,5 +78,22 @@ public class AiProp {
 
     // Max live events buffered for one slow SSE subscriber before forcing a reconnect
     private int maxBufferedEventsPerSubscriber = 1024;
+
+    // Event cache backend when resumableStream is enabled: memory (default) | redis.
+    // The redis backend requires spring-boot-starter-data-redis and a reachable Redis;
+    // it fails fast on startup rather than silently falling back to the single-node cache.
+    private String streamStore = "memory";
+
+    // Redis key prefix for the resumable stream event cache
+    private String redisKeyPrefix = "erupt:ai:resume";
+
+    @PostConstruct
+    public void validateStreamStore() {
+        String store = null == streamStore ? "memory" : streamStore.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!"memory".equals(store) && !"redis".equals(store)) {
+            throw new IllegalArgumentException(
+                    "Invalid erupt.ai.stream-store=" + streamStore + "; expected memory or redis");
+        }
+    }
 
 }
