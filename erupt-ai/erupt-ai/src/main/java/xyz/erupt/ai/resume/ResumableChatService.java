@@ -168,11 +168,15 @@ public class ResumableChatService {
                     if (eventStore.find(generationId) == null) {
                         sendEvent(emitter, new StreamEvent(generationId, lastSent + 1,
                                 SseEvent.TOKEN, "Generation expired", clock.millis()));
+                        sendEvent(emitter, new StreamEvent(generationId, lastSent + 2,
+                                SseEvent.DONE, null, clock.millis()));
                         break;
                     }
                     if (clock.millis() >= deadline) {
                         sendEvent(emitter, new StreamEvent(generationId, lastSent + 1,
                                 SseEvent.TOKEN, "Stream timed out", clock.millis()));
+                        sendEvent(emitter, new StreamEvent(generationId, lastSent + 2,
+                                SseEvent.DONE, null, clock.millis()));
                         break;
                     }
                     continue;
@@ -266,6 +270,11 @@ public class ResumableChatService {
                 finishWithError(g, e.toString());
             }
         } finally {
+            // Upstream adapters may return silently after an interrupt without emitting a finish
+            // event; always guarantee a cached terminal event so subscribers cannot hang.
+            if (!g.terminalSent.get()) {
+                finishStopped(g, null == g.stopReason ? "stopped" : g.stopReason, false);
+            }
             active.remove(g.generationId);
             MetaContext.remove();
         }
