@@ -4,8 +4,10 @@ import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -19,6 +21,8 @@ import xyz.erupt.ai.model.LLM;
 import xyz.erupt.ai.model.LLMAgent;
 import xyz.erupt.ai.service.ChatTitleService;
 import xyz.erupt.ai.service.LLMService;
+import xyz.erupt.ai.resume.GenerationRecord;
+import xyz.erupt.ai.resume.ResumableChatService;
 import xyz.erupt.ai.vo.LlmVo;
 import xyz.erupt.core.config.GsonFactory;
 import xyz.erupt.core.constant.EruptRestPath;
@@ -35,6 +39,7 @@ import xyz.erupt.upms.service.EruptUserService;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
@@ -64,6 +69,9 @@ public class ChatController {
 
     @Resource
     private EruptFileService eruptFileService;
+
+    @Resource
+    private ResumableChatService resumableChatService;
 
     private static final Set<String> IMAGE_EXTENSIONS = Set.of("jpg", "jpeg", "png", "gif", "webp", "bmp");
 
@@ -115,15 +123,22 @@ public class ChatController {
             return emitter;
         }
         eruptDao.detach(llmModel);
+        // An image-only first message leaves nothing to name the chat after
+        CompletableFuture<String> title = firstTurn && aiProp.isAutoTitle() && !message.isBlank()
+                ? chatTitleService.generate(MetaContext.get(), llmModel, chatId, chat.getTitle(), message)
+                : CompletableFuture.completedFuture(null);
+        if (aiProp.isResumableStream()) {
+            // Generation runs independently of this SSE connection; /resume replays from seq
+            String generationId = resumableChatService.start(MetaContext.get(), autoToolCall, llmAgent, llm, llmModel,
+                    chatMessage, message, llmService.geneCompletionPrompt(chat, llmAgent, llmModel.getMaxContext()),
+                    contextPrompt, title, eruptUserService.getCurrentUid());
+            return resumableChatService.subscribe(resumableChatService.getGeneration(generationId), 0);
+        }
         emitter.onTimeout(() -> {
             log.info("Sse Request timed out chatId: {}", chatId);
             llmService.sendSseMessage(emitter, "Request timed out, please try again");
         });
         emitter.onError((throwable) -> log.error("Sse Request failed chatId: {}", chatId, throwable));
-        // An image-only first message leaves nothing to name the chat after
-        CompletableFuture<String> title = firstTurn && aiProp.isAutoTitle() && !message.isBlank()
-                ? chatTitleService.generate(MetaContext.get(), llmModel, chatId, chat.getTitle(), message)
-                : CompletableFuture.completedFuture(null);
         llmService.sendSse(MetaContext.get(), autoToolCall, llmAgent, emitter, llm, llmModel, chatMessage,
                 message, llmService.geneCompletionPrompt(chat, llmAgent, llmModel.getMaxContext()), contextPrompt, title);
         return emitter;
@@ -181,7 +196,48 @@ public class ChatController {
         userChat(chatId);
         // Signal is polled by the generating instance; works across nodes when redisSession is on
         llmService.stopChat(chatId);
+        if (aiProp.isResumableStream()) {
+            // Also interrupt the local background task and cache a terminal event
+            resumableChatService.stopByChatId(chatId);
+        }
         return R.ok();
+    }
+
+    /**
+     * Reconnect to an existing generation. Last-Event-ID (standard EventSource) takes
+     * precedence over the lastSeq query parameter (fetch-based streams). Both accept a
+     * plain seq or a "generationId:seq" composite id.
+     */
+    @EruptMenuAuth(AiConst.AI_CHAT)
+    @GetMapping(value = "/resume", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter resume(@RequestParam("generationId") String generationId,
+                             @RequestParam("chatId") Long chatId,
+                             @RequestParam(value = "lastSeq", required = false) Long lastSeq,
+                             @RequestHeader(value = "Last-Event-ID", required = false) String lastEventId) {
+        if (!aiProp.isResumableStream()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Resumable stream is disabled");
+        }
+        userChat(chatId);
+        GenerationRecord record = resumableChatService.getGeneration(generationId);
+        // 404 rather than 403 so a caller cannot enumerate generationIds belonging to others
+        if (null == record || !Objects.equals(record.getUserId(), eruptUserService.getCurrentUid())
+                || !Objects.equals(record.getChatId(), chatId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Generation expired or not found");
+        }
+        return resumableChatService.subscribe(record, parseLastSeq(lastEventId, lastSeq));
+    }
+
+    private long parseLastSeq(String lastEventId, Long lastSeq) {
+        String raw = StringUtils.isNotBlank(lastEventId) ? lastEventId : (null == lastSeq ? null : lastSeq.toString());
+        if (null == raw) return 0;
+        String seqPart = raw.contains(":") ? StringUtils.substringAfterLast(raw, ":") : raw;
+        try {
+            long value = Long.parseLong(seqPart.trim());
+            if (value < 0) throw new NumberFormatException("negative seq");
+            return value;
+        } catch (NumberFormatException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid Last-Event-ID: " + raw);
+        }
     }
 
     @EruptMenuAuth(AiConst.AI_CHAT)
