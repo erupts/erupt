@@ -1,5 +1,5 @@
 ---
-description: Ship a new erupt version — merge develop→master on erupt/erupt-web, tag them with the changelog from erupt-docs, tag erupt-cube/erupt-flow/erupt-tenant/erupt-iam, cut the previous line's maintenance branch, publish a GitHub Release for every tag
+description: Ship a new erupt version — merge develop→master on erupt/erupt-web, tag them with the changelog from erupt-docs, tag erupt-cube/erupt-flow/erupt-tenant/erupt-iam/erupt-insight, cut the previous line's maintenance branch, publish a GitHub Release for every tag
 argument-hint: <version, e.g. 2.4.0>
 allowed-tools: Bash, Read, Grep
 ---
@@ -24,6 +24,7 @@ Repos are siblings under `~/Code`:
 | `erupt-flow` | main | tag `VER`, release |
 | `erupt-tenant` | master | tag `VER`, release |
 | `erupt-iam` | master | tag `VER`, release (commercial module, private repo) |
+| `erupt-insight` | main | tag `VER`, release (commercial module, private repo) |
 
 ## Step 1 — merge and tag
 
@@ -33,7 +34,7 @@ Repos are siblings under `~/Code`:
 - Every repo above has a clean working tree, is on the branch in the table and is level with its remote
   after `git fetch`. Untracked `.flattened-pom.xml` files do not count.
 - Tag `VER` exists neither locally nor on `origin` (`git ls-remote --tags origin VER`) in any repo.
-- `erupt-cube`, `erupt-flow`, `erupt-tenant` and `erupt-iam` already depend on erupt `VER` in their
+- `erupt-cube`, `erupt-flow`, `erupt-tenant`, `erupt-iam` and `erupt-insight` already depend on erupt `VER` in their
   `pom.xml`, and each has commits since its previous tag
   (`git log --oneline $(git describe --tags --abbrev=0)..HEAD`; a repo with no tag yet passes).
 - `~/Code/erupt-docs/en/guide/changelog.md` has a `## VER (` section. Read the local file as it is; do
@@ -81,7 +82,7 @@ Show the commit each tag will point at.
   git push origin "$VER"
   ```
 
-- `erupt-cube`, `erupt-flow`, `erupt-tenant`, `erupt-iam`: annotated tag on the current HEAD of their branch.
+- `erupt-cube`, `erupt-flow`, `erupt-tenant`, `erupt-iam`, `erupt-insight`: annotated tag on the current HEAD of their branch.
 
   ```bash
   git tag -a "$VER" -m "<repo> $VER"
@@ -131,7 +132,7 @@ and `VER` is marked latest.
   gh release create "$VER" --repo <owner/repo> --verify-tag --title "$VER" --notes-file "$BODY" --latest
   ```
 
-- `erupt-cube`, `erupt-flow`, `erupt-tenant`, `erupt-iam`: generated notes since the previous tag
+- `erupt-cube`, `erupt-flow`, `erupt-tenant`, `erupt-iam`, `erupt-insight`: generated notes since the previous tag
   (leave `--notes-start-tag` out for a repo's first tag).
 
   ```bash
@@ -143,6 +144,8 @@ When back-filling a release for an older tag, pass `--latest=false` so it does n
 
 ## Rules
 
+- The commercial modules (`erupt-cube`, `erupt-flow`, `erupt-tenant`, `erupt-iam`, `erupt-insight`) never go to
+  Maven Central, and their root `pom.xml` keeps its proprietary `<licenses>`.
 - One version per run; never re-tag with another number to "get a clean one".
 - Never `--force` push, delete or move a tag. If a tag went out wrong, tell the user and let them decide.
 - Chinese is fine in the conversation; PR titles, commit and tag messages stay English.
