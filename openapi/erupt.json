@@ -5954,7 +5954,7 @@
         ]
       },
       "put": {
-        "summary": "Save the current user's layout of a board; a null body goes back to the one everyone starts from.",
+        "summary": "Save the current user's own home page; a null body goes back to the one everyone starts from. A workbench\nhas one layout for everyone: saved here it is that one, as with the shared endpoint.",
         "deprecated": false,
         "tags": [
           "Home widgets"
@@ -5963,10 +5963,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/WidgetTile"
-                }
+                "$ref": "#/components/schemas/BoardVoLayout"
               }
             }
           }
@@ -6021,7 +6018,7 @@
     },
     "/erupt-api/widget/board/{board}/shared": {
       "put": {
-        "summary": "Set the layout a board's users start from, for who looks after the workbenches; a null body takes it away.",
+        "summary": "Set the layout everyone is given, for who may edit the workbenches; a null body takes it away.",
         "deprecated": false,
         "tags": [
           "Home widgets"
@@ -6030,10 +6027,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/WidgetTile"
-                }
+                "$ref": "#/components/schemas/BoardVoLayout"
               }
             }
           }
@@ -7288,12 +7282,6 @@
             "description": "No comments found.",
             "type": "string"
           },
-          "refresh": {
-            "format": "int32",
-            "description": "No comments found.",
-            "type": "integer",
-            "example": 0
-          },
           "icon": {
             "format": "string",
             "description": "No comments found.",
@@ -7400,6 +7388,24 @@
             "description": "Whether its menus are switched on; null when the module cannot be switched off",
             "type": "boolean",
             "example": true
+          }
+        }
+      },
+      "BoardVoLayout": {
+        "type": "object",
+        "properties": {
+          "tiles": {
+            "description": "No comments found.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WidgetTile"
+            }
+          },
+          "refresh": {
+            "format": "int32",
+            "description": "seconds between reloads of the whole page, 0 for none",
+            "type": "integer",
+            "example": 0
           }
         }
       },
@@ -7659,12 +7665,6 @@
             "description": "No comments found.",
             "type": "string"
           },
-          "refresh": {
-            "format": "int32",
-            "description": "No comments found.",
-            "type": "integer",
-            "example": 0
-          },
           "preset": {
             "format": "boolean",
             "description": "No comments found.",
@@ -7737,22 +7737,28 @@
             "type": "string"
           },
           "mine": {
-            "description": "   the layout the user made of it, null while they made none",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WidgetTile"
-            }
+            "description": "   the layout the user made of the home page, null while they made none and for a workbench(object)",
+            "$ref": "#/components/schemas/BoardVoLayout"
           },
           "shared": {
-            "description": " the layout its users start from, null while nobody set one",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WidgetTile"
-            }
+            "description": " the layout its users start from, null while nobody set one(object)",
+            "$ref": "#/components/schemas/BoardVoLayout"
           },
           "keeper": {
             "format": "boolean",
-            "description": " the user may set the layout everyone starts from",
+            "description": " the user may set the layout everyone is given",
+            "type": "boolean",
+            "example": true
+          },
+          "kept": {
+            "format": "boolean",
+            "description": "   the shared layout was saved here: without it there is none, or the one the module brings",
+            "type": "boolean",
+            "example": true
+          },
+          "brought": {
+            "format": "boolean",
+            "description": "a module lays this workbench out",
             "type": "boolean",
             "example": true
           },

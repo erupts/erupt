@@ -99,22 +99,23 @@ public class EruptWidgetController {
     }
 
     /**
-     * Save the current user's layout of a board; a null body goes back to the one everyone starts from.
+     * Save the current user's own home page; a null body goes back to the one everyone starts from. A workbench
+     * has one layout for everyone: saved here it is that one, as with the shared endpoint.
      */
     @PutMapping("/board/{board}")
     @EruptRouter(verifyType = EruptRouter.VerifyType.LOGIN)
-    public R<Void> save(@PathVariable("board") String board, @RequestBody(required = false) List<WidgetTile> tiles) {
-        eruptBoardService.save(board, tiles, false);
+    public R<Void> save(@PathVariable("board") String board, @RequestBody(required = false) BoardVo.Layout layout) {
+        eruptBoardService.save(board, layout, false);
         return R.ok();
     }
 
     /**
-     * Set the layout a board's users start from, for who looks after the workbenches; a null body takes it away.
+     * Set the layout everyone is given, for who may edit the workbenches; a null body takes it away.
      */
     @PutMapping("/board/{board}/shared")
     @EruptRouter(verifyType = EruptRouter.VerifyType.LOGIN)
-    public R<Void> share(@PathVariable("board") String board, @RequestBody(required = false) List<WidgetTile> tiles) {
-        eruptBoardService.save(board, tiles, true);
+    public R<Void> share(@PathVariable("board") String board, @RequestBody(required = false) BoardVo.Layout layout) {
+        eruptBoardService.save(board, layout, true);
         return R.ok();
     }
 

@@ -59,11 +59,6 @@ public class OnlineWidget implements EruptWidget<Void> {
         return EruptOnline.class.getSimpleName();
     }
 
-    @Override
-    public int refresh() {
-        return 60;
-    }
-
     // the total of the online users page: one number under the tile's own title needs no label
     @Override
     public Object data() {

@@ -126,11 +126,6 @@ public class DataWidget implements EruptWidget<DataConfig> {
     }
 
     @Override
-    public int refresh() {
-        return 60;
-    }
-
-    @Override
     public Class<DataConfig> config() {
         return DataConfig.class;
     }

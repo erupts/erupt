@@ -52,11 +52,6 @@ public class RecentNoticeWidget implements EruptWidget<Void> {
         return 51;
     }
 
-    @Override
-    public int refresh() {
-        return 60;
-    }
-
     // the first page of the user's own message box: the controller asks for the receiver, no one else's come back
     @Override
     public Object data() {

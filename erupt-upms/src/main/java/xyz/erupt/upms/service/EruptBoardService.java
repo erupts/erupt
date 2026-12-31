@@ -39,8 +39,10 @@ import java.util.stream.Stream;
 @Service
 public class EruptBoardService implements DataProxy<EruptBoard> {
 
-    // seconds between reloads a tile may be given
+    // seconds between reloads of a page, 0 for none, and those of one nobody chose them for
     private static final Set<Integer> REFRESH = Set.of(0, 30, 60, 300);
+
+    private static final int USUAL = 300;
 
     // a layout is places and settings, not data: a few kilobytes at most
     static final int MAX_CONFIG = 64 * 1024;
@@ -78,12 +80,16 @@ public class EruptBoardService implements DataProxy<EruptBoard> {
 
     private BoardVo vo(String code, EruptBoard board) {
         Map<String, EruptWidget<?>> widgets = eruptWidgetService.known();
-        List<WidgetTile> mine = this.tiles(code, eruptUserService.getCurrentUid()), shared = this.shared(code, widgets), opened = null == mine ? shared : mine, sees = this.seen(shared, widgets);
+        List<WidgetTile> mine = this.mine(code), shared = this.shared(code, widgets), opened = null == mine ? shared : mine, sees = this.seen(shared, widgets);
         boolean keeper = this.keeper();
         // what a module brings closes up for a reader too; its keeper sees it as everyone would be given it
         if (!keeper && null != sees && null == this.layout(code, EruptBoardLayout.EVERYONE)) spread(sees);
-        return new BoardVo(code, said(board.getName()), this.seen(mine, widgets), sees, keeper,
-                null != opened && !opened.isEmpty() && this.seen(opened, widgets).isEmpty());
+        return new BoardVo(code, said(board.getName()), this.laid(code, eruptUserService.getCurrentUid(), this.seen(mine, widgets)), this.laid(code, EruptBoardLayout.EVERYONE, sees), keeper,
+                null != this.layout(code, EruptBoardLayout.EVERYONE), file(code).exists(), null != opened && !opened.isEmpty() && this.seen(opened, widgets).isEmpty());
+    }
+
+    private BoardVo.Layout laid(String code, long user, List<WidgetTile> tiles) {
+        return null == tiles ? null : new BoardVo.Layout(tiles, Optional.ofNullable(this.layout(code, user)).map(EruptBoardLayout::getRefresh).orElse(USUAL));
     }
 
     // Without the tiles that are not the user's to see, and those no module offers any more
@@ -93,21 +99,25 @@ public class EruptBoardService implements DataProxy<EruptBoard> {
     }
 
     /**
-     * @param tiles    the layout, null to drop it: the user's own goes back to the one of everyone,
+     * A workbench has one layout, the same for everyone; only of the home page a user may have their own.
+     *
+     * @param laid     the layout, null to drop it: the user's own goes back to the one of everyone,
      *                 the one of everyone to none, which on the home page is the welcome page and on a module's workbench what the module brings
-     * @param everyone the layout the board's users start from, set only by who looks after the workbenches
+     * @param everyone the layout everyone is given, set only by who looks after the workbenches; of a workbench it always is
      */
     @Transactional
-    public void save(String code, List<WidgetTile> tiles, boolean everyone) {
+    public void save(String code, BoardVo.Layout laid, boolean everyone) {
+        everyone |= !EruptBoard.HOME.equals(code);
         if (everyone) Erupts.powerLegal(this.keeper());
         if (null == this.opened(code)) throw new EruptWebApiRuntimeException(I18nTranslate.$translate("upms.board_unknown"));
         long user = everyone ? EruptBoardLayout.EVERYONE : eruptUserService.getCurrentUid();
         EruptBoardLayout layout = this.layout(code, user);
-        if (null == tiles) {
+        if (null == laid) {
             if (null != layout) eruptDao.delete(layout);
             return;
         }
-        String json = gson.toJson(this.kept(code, tiles, everyone));
+        if (null == laid.tiles() || !REFRESH.contains(laid.refresh())) throw illegal();
+        String json = gson.toJson(this.kept(code, laid.tiles(), everyone));
         if (json.getBytes(StandardCharsets.UTF_8).length > MAX_CONFIG) throw illegal();
         if (null == layout) {
             layout = new EruptBoardLayout();
@@ -116,6 +126,7 @@ public class EruptBoardService implements DataProxy<EruptBoard> {
             eruptDao.persist(layout);
         }
         layout.setConfig(json);
+        layout.setRefresh(laid.refresh());
         layout.setUpdateTime(new Date());
     }
 
@@ -123,14 +134,14 @@ public class EruptBoardService implements DataProxy<EruptBoard> {
     // them was not theirs to change or take out, and stays as it was for those who may see it
     private List<WidgetTile> kept(String code, List<WidgetTile> tiles, boolean everyone) {
         Map<String, EruptWidget<?>> widgets = eruptWidgetService.known();
-        List<WidgetTile> mine = this.tiles(code, eruptUserService.getCurrentUid()), shared = this.shared(code, widgets);
+        List<WidgetTile> mine = this.mine(code), shared = this.shared(code, widgets);
         // a tile stands in both layouts under one id; the page showed the user's own if there is one
         Map<String, WidgetTile> before = new HashMap<>();
         Stream.of(shared, mine).filter(Objects::nonNull).flatMap(List::stream).forEach(it -> before.put(it.getId(), it));
         List<WidgetTile> kept = new ArrayList<>();
         Set<String> ids = new HashSet<>();
         for (WidgetTile tile : tiles) {
-            if (null == tile || StringUtils.isBlank(tile.getId()) || !ids.add(tile.getId()) || null != tile.getRefresh() && !REFRESH.contains(tile.getRefresh())) throw illegal();
+            if (null == tile || StringUtils.isBlank(tile.getId()) || !ids.add(tile.getId())) throw illegal();
             EruptWidget<?> widget = widgets.get(tile.getCode());
             if (null == widget) continue;
             WidgetTile old = before.get(tile.getId());
@@ -167,9 +178,13 @@ public class EruptBoardService implements DataProxy<EruptBoard> {
         return this.keeper() || null != menu && EruptBoard.MENU_TYPE.equals(menu.getType());
     }
 
-    // who may open the workbench list looks after the workbenches, the layout everyone starts from included
+    // who may edit a workbench looks after them all, the home page everyone starts from included
     private boolean keeper() {
-        return null != eruptUserService.getEruptMenuByValue(EruptBoard.class.getSimpleName());
+        return null != eruptUserService.getEruptMenuByValue(EruptBoard.EDIT_PERMISSION);
+    }
+
+    private List<WidgetTile> mine(String code) {
+        return EruptBoard.HOME.equals(code) ? this.tiles(code, eruptUserService.getCurrentUid()) : null;
     }
 
     private List<WidgetTile> tiles(String code, long user) {
@@ -183,10 +198,15 @@ public class EruptBoardService implements DataProxy<EruptBoard> {
         return null == kept ? this.brought(code, widgets) : kept;
     }
 
+    // where a module lays out the workbench it brings
+    private static ClassPathResource file(String code) {
+        return new ClassPathResource("workbench/" + code + ".json");
+    }
+
     // Without the tiles of modules that are not here
     @SneakyThrows
     private List<WidgetTile> brought(String code, Map<String, EruptWidget<?>> widgets) {
-        ClassPathResource file = new ClassPathResource("workbench/" + code + ".json");
+        ClassPathResource file = file(code);
         if (!file.exists()) return null;
         List<WidgetTile> tiles = gson.fromJson(file.getContentAsString(StandardCharsets.UTF_8), TILES);
         for (int i = 0; i < tiles.size(); i++) tiles.get(i).setId(code + i);

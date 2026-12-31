@@ -53,6 +53,9 @@ public class EruptBoardLayout extends BaseModel {
     @Column(length = AnnotationConst.CONFIG_LENGTH)
     private String config;
 
+    // seconds between reloads of the page, 0 for none
+    private Integer refresh;
+
     private Date updateTime;
 
 }

@@ -55,11 +55,6 @@ public class DiskWidget implements EruptWidget<Void> {
         return MonitorConstant.MENU_SERVER;
     }
 
-    @Override
-    public int refresh() {
-        return 60;
-    }
-
     // a mount per bar, counted as the monitor counts them. Left out: a pseudo file system, which holds nothing to
     // divide by, and what would repeat a bar already drawn (macOS mounts several volumes of one disk)
     @Override

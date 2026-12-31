@@ -65,11 +65,6 @@ public class ServerWidget implements EruptWidget<ServerConfig> {
     }
 
     @Override
-    public int refresh() {
-        return 30;
-    }
-
-    @Override
     public Class<ServerConfig> config() {
         return ServerConfig.class;
     }
