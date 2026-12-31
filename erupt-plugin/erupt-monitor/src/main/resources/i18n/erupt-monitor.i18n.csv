@@ -4,3 +4,10 @@ Service Monitoring,服务监控,服務監控,Service Monitoring,Surveillance des
 Cache Monitoring,缓存监控,快取監控,Cache Monitoring,Surveillance du cache,キャッシュ監視,캐시 모니터링,Мониторинг кэша,Monitoreo de caché,Cache-Überwachung,Monitorização de cache,Pemantauan Cache,مراقبة ذاكرة التخزين المؤقت
 Diagnosis Monitoring,诊断监控,診斷監控,Diagnosis Monitoring,Surveillance de diagnostic,診断モニタリング,진단 모니터링,Мониторинг диагностики,Monitoreo de diagnóstico,Diagnoseüberwachung,Monitorização de diagnóstico,Pemantauan Diagnostik,مراقبة التشخيص
 "Server, cache and diagnosis monitoring",服务、缓存与诊断监控,服務、快取與診斷監控,"Server, cache and diagnosis monitoring","Surveillance du serveur, du cache et diagnostics",サーバー、キャッシュ、診断の監視,"서버, 캐시, 진단 모니터링","Мониторинг сервера, кэша и диагностика","Monitorización de servidor, caché y diagnóstico","Überwachung von Server, Cache und Diagnose","Monitorização de servidor, cache e diagnóstico","Pemantauan server, cache, dan diagnosis",مراقبة الخادم والذاكرة المؤقتة والتشخيص
+Disk,磁盘,磁碟,Disk,Disque,ディスク,디스크,Диск,Disco,Festplatte,Disco,Disk,القرص
+System Info,系统信息,系統資訊,System Info,Infos système,システム情報,시스템 정보,Сведения о системе,Información del sistema,Systeminfo,Informações do sistema,Info Sistem,معلومات النظام
+Operating System,操作系统,作業系統,Operating System,Système d'exploitation,オペレーティングシステム,운영 체제,Операционная система,Sistema operativo,Betriebssystem,Sistema operativo,Sistem Operasi,نظام التشغيل
+Hostname,主机名,主機名稱,Hostname,Nom d'hôte,ホスト名,호스트 이름,Имя хоста,Nombre del host,Hostname,Nome do anfitrião,Nama Host,اسم المضيف
+Started,启动时间,啟動時間,Started,Démarré,起動時刻,시작 시각,Запущен,Iniciado,Gestartet,Iniciado,Dimulai,وقت البدء
+MEMORY,内存,記憶體,Memory,Mémoire,メモリ,메모리,Память,Memoria,Speicher,Memória,Memori,الذاكرة
+Shown,显示哪些,顯示哪些,Shown,Affiché,表示する項目,표시 항목,Что показывать,Qué mostrar,Angezeigt,O que mostrar,Yang ditampilkan,المعروض

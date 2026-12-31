@@ -15,6 +15,7 @@ import xyz.erupt.core.module.ModuleGroup;
 import xyz.erupt.core.module.ModuleInfo;
 import xyz.erupt.upms.controller.EruptModuleController;
 import xyz.erupt.tpl.service.EruptTplService;
+import xyz.erupt.annotation.fun.VLModel;
 import xyz.erupt.upms.model.*;
 import xyz.erupt.upms.model.log.EruptLoginLog;
 import xyz.erupt.upms.model.log.EruptOperateLog;
@@ -36,6 +37,7 @@ public class EruptUpmsAutoConfiguration implements EruptModule {
 
     static {
         EruptModuleInvoke.addEruptModule(EruptUpmsAutoConfiguration.class);
+        MenuTypeEnum.addMenuType(new VLModel(EruptBoard.MENU_TYPE, "Workbench", "Workbench Code"));
     }
 
     public static final String ERUPT_UPMS = "erupt-upms";
@@ -99,6 +101,7 @@ public class EruptUpmsAutoConfiguration implements EruptModule {
         // dictionaries are typed in by the batch: both open as an editable sheet
         menus.add(MetaMenu.createEruptClassMenu(EruptDict.class, manager, 50, MenuTypeEnum.SHEET));
         menus.add(MetaMenu.createEruptClassMenu(EruptDictItem.class, manager, 51, MenuTypeEnum.SHEET, MenuStatus.HIDE));
+        menus.add(MetaMenu.createEruptClassMenu(EruptBoard.class, manager, 55));
         menus.add(MetaMenu.createEruptClassMenu(EruptSiteSetting.class, manager, 60, MenuTypeEnum.FORM));
         menus.add(MetaMenu.createSimpleMenu("$modules", "Module Center", EruptModuleController.PAGE, manager, 70, MenuTypeEnum.ROUTER.getCode()));
         // Integrations: erupt-sso 20, erupt-webhook 30, erupt-share 40

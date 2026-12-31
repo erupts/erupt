@@ -5,6 +5,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import xyz.erupt.core.annotation.EruptScan;
 import xyz.erupt.core.constant.EruptRestPath;
 import xyz.erupt.core.constant.MenuTypeEnum;
 import xyz.erupt.core.module.EruptModule;
@@ -24,6 +25,7 @@ import java.util.List;
  */
 @Configuration
 @ComponentScan
+@EruptScan
 public class EruptMonitorAutoConfiguration implements EruptModule, WebMvcConfigurer {
 
     @Resource

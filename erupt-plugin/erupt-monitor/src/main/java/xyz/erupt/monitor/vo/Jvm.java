@@ -42,7 +42,7 @@ public class Jvm {
     private String usage;
 
 
-    Jvm() {
+    public Jvm() {
         Properties props = System.getProperties();
         long total = Runtime.getRuntime().totalMemory();
         long free = Runtime.getRuntime().freeMemory();
