@@ -1,5 +1,6 @@
 package xyz.erupt.tpl.engine;
 
+import freemarker.core.TemplateClassResolver;
 import freemarker.template.Configuration;
 import lombok.SneakyThrows;
 import xyz.erupt.annotation.sub_erupt.Tpl;
@@ -24,6 +25,8 @@ public class FreemarkerEngine extends EngineTemplate<Configuration> {
         Configuration freemarkerConfig = new Configuration(Configuration.VERSION_2_3_29);
         freemarkerConfig.setDefaultEncoding(StandardCharsets.UTF_8.name());
         freemarkerConfig.setClassForTemplateLoading(this.getClass(), "/");
+        // a template is text, not code: ?new would let it instantiate classes that run commands
+        freemarkerConfig.setNewBuiltinClassResolver(TemplateClassResolver.ALLOWS_NOTHING_RESOLVER);
         return freemarkerConfig;
     }
 

@@ -9,6 +9,7 @@ import xyz.erupt.annotation.Erupt;
 import xyz.erupt.annotation.EruptField;
 import xyz.erupt.annotation.EruptI18n;
 import xyz.erupt.annotation.config.QueryExpression;
+import xyz.erupt.annotation.expr.ExprBool;
 import xyz.erupt.annotation.sub_erupt.RowOperation;
 import xyz.erupt.annotation.sub_field.Edit;
 import xyz.erupt.annotation.sub_field.EditType;
@@ -19,6 +20,7 @@ import xyz.erupt.annotation.sub_field.sub_edit.InputType;
 import xyz.erupt.annotation.sub_field.sub_edit.NumberType;
 import xyz.erupt.annotation.sub_field.sub_edit.Search;
 import xyz.erupt.jpa.model.MetaModelUpdateVo;
+import xyz.erupt.upms.handler.ViaMenuValueCtrl;
 import xyz.erupt.upms.model.data_proxy.EruptOpenApiDataProxy;
 
 /**
@@ -30,12 +32,17 @@ import xyz.erupt.upms.model.data_proxy.EruptOpenApiDataProxy;
 @Erupt(
         name = "Open API",
         dataProxy = EruptOpenApiDataProxy.class,
-        rowOperation = @RowOperation(code = "updateSecret", title = "Update Secret Key", icon = "fa fa-refresh", operationHandler = EruptOpenApiDataProxy.class, mode = RowOperation.Mode.SINGLE)
+        rowOperation = @RowOperation(code = "updateSecret", title = "Update Secret Key", icon = "fa fa-refresh", operationHandler = EruptOpenApiDataProxy.class, mode = RowOperation.Mode.SINGLE,
+                // a button menu under the Open API menu: granted to a role like any other permission
+                show = @ExprBool(exprHandler = ViaMenuValueCtrl.class, params = EruptOpenApi.UPDATE_SECRET_PERMISSION))
 )
 @EruptI18n
 @Getter
 @Setter
 public class EruptOpenApi extends MetaModelUpdateVo {
+
+    // value of the button menu that grants replacing an app's secret, which the operation returns in plain text
+    public static final String UPDATE_SECRET_PERMISSION = "erupt-open-api-update-secret";
 
     @EruptField(
             views = @View(title = "APPID", sortable = true)

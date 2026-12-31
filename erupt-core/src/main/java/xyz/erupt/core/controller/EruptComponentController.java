@@ -3,23 +3,35 @@ package xyz.erupt.core.controller;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
+import xyz.erupt.annotation.EruptScope;
 import xyz.erupt.annotation.fun.CodeEditHintHandler;
 import xyz.erupt.annotation.fun.EruptButtonHandler;
+import xyz.erupt.annotation.fun.PowerObject;
 import xyz.erupt.annotation.fun.VLModel;
+import xyz.erupt.annotation.sub_erupt.RowOperation;
 import xyz.erupt.annotation.sub_field.EditType;
 import xyz.erupt.annotation.sub_field.sub_edit.AutoCompleteType;
 import xyz.erupt.annotation.sub_field.sub_edit.ButtonType;
 import xyz.erupt.annotation.sub_field.sub_edit.CodeEditorType;
 import xyz.erupt.core.annotation.EruptRouter;
 import xyz.erupt.core.config.GsonFactory;
+import xyz.erupt.core.constant.EruptConst;
+import xyz.erupt.core.constant.EruptMutualConst;
 import xyz.erupt.core.constant.EruptRestPath;
+import xyz.erupt.core.context.MetaContext;
+import xyz.erupt.core.context.MetaErupt;
 import xyz.erupt.core.exception.EruptApiErrorTip;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
 import xyz.erupt.core.i18n.I18nTranslate;
+import xyz.erupt.core.invoke.ExprInvoke;
+import xyz.erupt.core.invoke.PowerInvoke;
+import xyz.erupt.core.scope.EruptScopeService;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.util.EruptSpringUtil;
 import xyz.erupt.core.util.EruptUtil;
+import xyz.erupt.core.util.Erupts;
 import xyz.erupt.core.view.EruptButtonVo;
 import xyz.erupt.core.view.EruptFieldModel;
 import xyz.erupt.core.view.EruptModel;
@@ -27,7 +39,10 @@ import xyz.erupt.core.view.R;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Form components
@@ -44,6 +59,9 @@ public class EruptComponentController {
 
     // keys of the form a row sits in, in the body of choice-item-filter
     private static final String PARENT = "$parent", PARENT_ERUPT = "erupt", PARENT_DATA = "data";
+
+    // components that draw the form of another erupt as part of this one
+    private static final Set<EditType> EMBEDDED = EnumSet.of(EditType.TAB_TABLE_ADD, EditType.MULTI_FORM, EditType.COMBINE);
 
     /**
      * Auto-complete suggestions for an AUTO_COMPLETE field.
@@ -187,15 +205,19 @@ public class EruptComponentController {
      * @param eruptName Simple class name of the @Erupt model
      * @param field Field name with edit type BUTTON
      * @param data Current form values keyed by field name; for a row of a sub-table, with the form it sits in under {@code $parent} as {@code {erupt, data}}
+     * @param parentName Model the form is nested in, when it is a sub-form or the form of a row operation
      * @return handler result
      */
     @SuppressWarnings("unchecked")
     @PostMapping("/button/{erupt}/{field}")
-    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.BUTTON)
+    @EruptRouter(verifyType = EruptRouter.VerifyType.ERUPT, resolve = EruptRouter.Resolve.BUTTON,
+            power = {EruptRouter.Power.ADD, EruptRouter.Power.EDIT})
     public R<EruptButtonVo> buttonClick(@PathVariable("erupt") String eruptName,
                                         @PathVariable("field") String field,
-                                        @RequestBody JsonObject data) {
+                                        @RequestBody JsonObject data,
+                                        @RequestHeader(value = EruptMutualConst.ERUPT_PARENT, required = false) String parentName) {
         EruptModel eruptModel = EruptCoreService.getErupt(eruptName);
+        Erupts.powerLegal(formOpen(eruptModel, parentName));
         EruptFieldModel fieldModel = eruptModel.getEruptFieldMap().get(field);
         if (EditType.BUTTON != fieldModel.getEruptField().edit().type()) {
             throw new EruptWebApiRuntimeException(field + " is not a BUTTON component");
@@ -232,6 +254,46 @@ public class EruptComponentController {
             hints.addAll(EruptSpringUtil.getBean(handler).hint(codeEditType.hintParams()));
         }
         return hints;
+    }
+
+    // The handler runs on whatever the form holds, so it is for who may fill that form in: add or edit on the model,
+    // or, for a form inside another one, on the model it is part of. The security layer has checked the nesting
+    private static boolean formOpen(EruptModel model, String parentName) {
+        // a flow's form is filled in by whoever launches or approves it, without a write right on the model
+        if (null != model.getTags() && null != model.getTags().get(EruptConst.FLOW_TAG)) return true;
+        // a cloud node is sent the parent as "nodeName.Erupt"
+        EruptModel parent = StringUtils.isBlank(parentName) ? null
+                : EruptCoreService.getErupt(parentName.substring(parentName.lastIndexOf(EruptConst.DOT) + 1));
+        if (null == parent) return writable(model);
+        for (RowOperation operation : parent.getErupt().rowOperation()) {
+            EruptModel form = void.class == operation.eruptClass() ? null : EruptCoreService.getErupt(operation.eruptClass().getSimpleName());
+            if (null != form && embeds(form, model, new HashSet<>()) && ExprInvoke.getExpr(operation.show())) return true;
+        }
+        // whoever sees the model picks its scope
+        EruptScope scope = EruptScopeService.scopeOf(parent);
+        if (null != scope && embeds(EruptScopeService.scopeModel(scope.value()), model, new HashSet<>())) return true;
+        // a model the parent only refers to has a form, and rights, of its own
+        return writable(embeds(parent, model, new HashSet<>()) ? parent : model);
+    }
+
+    private static boolean embeds(EruptModel form, EruptModel model, Set<String> visited) {
+        if (form.getEruptName().equals(model.getEruptName())) return true;
+        if (!visited.add(form.getEruptName())) return false;
+        return form.getEruptFieldModels().stream().filter(it -> EMBEDDED.contains(it.getEruptField().edit().type()))
+                .map(it -> EruptCoreService.getErupt(it.getFieldReturnName()))
+                .anyMatch(it -> null != it && embeds(it, model, visited));
+    }
+
+    private static boolean writable(EruptModel model) {
+        MetaErupt current = MetaContext.getErupt();
+        // the rights are looked up under the erupt in the context
+        MetaContext.register(new MetaErupt(model.getEruptName(), model.getEruptName()));
+        try {
+            PowerObject power = PowerInvoke.getPowerObject(model);
+            return power.isAdd() || power.isEdit();
+        } finally {
+            MetaContext.register(current);
+        }
     }
 
 }

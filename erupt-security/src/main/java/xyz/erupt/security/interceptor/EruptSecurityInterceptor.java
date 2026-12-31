@@ -134,7 +134,9 @@ public class EruptSecurityInterceptor implements AsyncHandlerInterceptor {
                 return false;
             }
             MetaContext.register(new MetaErupt(eruptName, eruptName));
-            if (!erupt.getErupt().authVerify()) return true;
+            // The header only claims an erupt, the route serves the one in its path: an open erupt opens itself alone
+            if (!erupt.getErupt().authVerify() && erupt.getEruptName()
+                    .equalsIgnoreCase(EruptRouter.VerifyHandler.pathVariable(request, EruptRestPath.ERUPT_VAR))) return true;
         }
         if (null == token || null == sessionService.get(SessionKey.TOKEN_OLINE + token)) {
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
@@ -199,6 +201,9 @@ public class EruptSecurityInterceptor implements AsyncHandlerInterceptor {
                     }
                     if (authStr.equalsIgnoreCase(eruptModel.getEruptName())) {
                         authStr = eruptParentModel.getEruptName();
+                    } else {
+                        // the route serves the parent itself: the parent's own rights decide, not the child's
+                        MetaContext.register(new MetaErupt(eruptParentModel.getEruptName(), eruptParentModel.getEruptName()));
                     }
                     eruptModel = eruptParentModel;
                 }

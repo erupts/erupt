@@ -105,7 +105,9 @@ public class EruptUpmsAutoConfiguration implements EruptModule {
         menus.add(MetaMenu.createEruptClassMenu(EruptSiteSetting.class, manager, 60, MenuTypeEnum.FORM));
         menus.add(MetaMenu.createSimpleMenu("$modules", "Module Center", EruptModuleController.PAGE, manager, 70, MenuTypeEnum.ROUTER.getCode()));
         // Integrations: erupt-sso 20, erupt-webhook 30, erupt-share 40
-        menus.add(MetaMenu.createEruptClassMenu(EruptOpenApi.class, integration, 10));
+        MetaMenu openApi = MetaMenu.createEruptClassMenu(EruptOpenApi.class, integration, 10);
+        menus.add(openApi);
+        menus.add(MetaMenu.createSimpleMenu(EruptOpenApi.UPDATE_SECRET_PERMISSION, "Update Secret Key", EruptOpenApi.UPDATE_SECRET_PERMISSION, openApi, 110, MenuTypeEnum.BUTTON.getCode()));
         // Audit & Logs: erupt-revision 40, erupt-comment 50
         menus.add(MetaMenu.createEruptClassMenu(EruptOnline.class, audit, 10));
         menus.add(MetaMenu.createEruptClassMenu(EruptLoginLog.class, audit, 20));

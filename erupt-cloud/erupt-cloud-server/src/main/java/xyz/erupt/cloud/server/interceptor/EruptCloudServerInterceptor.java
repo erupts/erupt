@@ -262,11 +262,14 @@ public class EruptCloudServerInterceptor implements WebMvcConfigurer, AsyncHandl
             }
             // The user's rights, checked here so a node does not have to (and cannot forget to)
             PowerObject userPower = nodePowerService.userPower(authErupt);
-            if (!NodePowerService.allows(userPower, eruptRouter.power())) {
+            // a button in the form of a row operation is for whoever may run the operation, which takes the menu alone
+            boolean operationButton = eruptRouter.resolve() == EruptRouter.Resolve.BUTTON
+                    && NodeBuilds.isOperationForm(remoteBuild(authErupt), eruptName);
+            if (!operationButton && !NodePowerService.allows(userPower, eruptRouter.power())) {
                 throw new EruptNoLegalPowerException();
             }
             // and, for a v2 node, the rights the node declares: a model that switches delete off is not deleted from
-            if (metaNode.thin() && !NodePowerService.allows(Optional.ofNullable(remoteBuild(erupt).getPower()).orElseGet(PowerObject::new),
+            if (!operationButton && metaNode.thin() && !NodePowerService.allows(Optional.ofNullable(remoteBuild(erupt).getPower()).orElseGet(PowerObject::new),
                     eruptRouter.power())) {
                 throw new EruptNoLegalPowerException();
             }
@@ -332,6 +335,8 @@ public class EruptCloudServerInterceptor implements WebMvcConfigurer, AsyncHandl
                 return false;
             }
             Set<CloudSignature.Enforced> enforced = EnumSet.of(CloudSignature.Enforced.POWER);
+            // no right was checked for it: a v1 node looks at the operation's show, which only it can evaluate
+            if (operationButton && !metaNode.thin()) enforced.remove(CloudSignature.Enforced.POWER);
             if (eruptRouter.payload() != EruptRouter.Payload.NONE) {
                 EruptBuildModel target = payloadBuild(eruptRouter.payload(), erupt, request);
                 validatePayload(eruptRouter.payload(), target, body);

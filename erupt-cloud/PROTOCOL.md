@@ -125,7 +125,7 @@ A server that sends `Erupt-Enforced` (erupt 2.3.x and later) has also run, for t
 
 | Value | Checked before forwarding |
 |-------|---------------------------|
-| `power` | The user's rights for the endpoint (`@EruptRouter(power = ...)`: add, edit or view-details, delete, export, import), refused with the standard "insufficient permissions" error; and the `power` of a build response restricted to the user's rights. |
+| `power` | The user's rights for the endpoint (`@EruptRouter(power = ...)`: add, edit or view-details, delete, export, import; a button in the form of a row operation takes the menu alone, like the operation, and a v1 node is then sent the call without `power`), refused with the standard "insufficient permissions" error; and the `power` of a build response restricted to the user's rights. |
 | `query` | A `TableQuery` against the build model: conditions only on searchable fields with a real operator (references: `EQ` `NEQ` `IN` `NOT_IN` `NULL` `NOT_NULL`), sorts only on sortable columns or the primary key, page size at most 1000 or the largest the model offers. |
 | `record` | An added or updated record: not-null, numbers, textarea length, choice options and XSS, with the messages of a local erupt. |
 

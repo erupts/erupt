@@ -3,7 +3,9 @@ package xyz.erupt.report.controller;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import freemarker.cache.StringTemplateLoader;
+import freemarker.ext.beans.WhitelistMemberAccessPolicy;
 import freemarker.template.Configuration;
+import freemarker.template.DefaultObjectWrapperBuilder;
 import freemarker.template.TemplateException;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
@@ -11,6 +13,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.SneakyThrows;
 import org.springframework.web.bind.annotation.*;
 import xyz.erupt.annotation.sub_erupt.Tpl;
 import xyz.erupt.core.annotation.EruptRouter;
@@ -27,6 +30,7 @@ import java.io.IOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -61,9 +65,26 @@ public class EruptReportTplController {
             "</body>\n" +
             "</html>";
 
+    // what an online template may call; anything else of an object reads as missing
+    private static final List<String> TEMPLATE_MEMBERS = List.of(
+            "java.lang.Object.toString()",
+            "jakarta.servlet.ServletRequest.getParameter(java.lang.String)",
+            "jakarta.servlet.ServletRequest.getParameterValues(java.lang.String)",
+            "jakarta.servlet.ServletRequest.getParameterMap()",
+            "jakarta.servlet.http.HttpServletRequest.getContextPath()",
+            "jakarta.servlet.http.HttpServletRequest.getRequestURI()",
+            "jakarta.servlet.http.HttpServletRequest.getMethod()");
+
     @PostConstruct
+    @SneakyThrows
     public void post() {
         freemarker.setTemplateLoader(new StringTemplateLoader());
+        // An online template is typed in by a user: of the objects it is handed it may read the request, and nothing
+        // that leads from there to the application context
+        DefaultObjectWrapperBuilder wrapper = new DefaultObjectWrapperBuilder(freemarker.getIncompatibleImprovements());
+        wrapper.setMemberAccessPolicy(new WhitelistMemberAccessPolicy(WhitelistMemberAccessPolicy.MemberSelector
+                .parse(TEMPLATE_MEMBERS, false, EruptReportTplController.class.getClassLoader())));
+        freemarker.setObjectWrapper(wrapper.build());
     }
 
     @GetMapping(value = "/{code}/custom-chart/{id}", produces = {"text/html;charset=UTF-8"})

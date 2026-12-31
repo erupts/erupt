@@ -65,6 +65,14 @@ public final class NodeBuilds {
         }
     }
 
+    /**
+     * @param eruptName name on the node, without the node's prefix
+     */
+    public static boolean isOperationForm(EruptBuildModel build, String eruptName) {
+        return null != build.getOperationErupts()
+                && build.getOperationErupts().values().stream().anyMatch(it -> eruptName.equals(it.getEruptName()));
+    }
+
     // The link of each drill the model declares
     public static List<JsonObject> links(EruptModel model) {
         List<JsonObject> links = new ArrayList<>();

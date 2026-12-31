@@ -179,6 +179,24 @@ public class SsoLoginTest extends EruptApplicationTests {
     }
 
     @Test
+    void boundAccountIsNotHandedToAnotherSubject() {
+        assertNotNull(param(this.callback(param(this.authorize(), "state")), "ssoTicket"));
+        // somebody else took over the account name at the provider
+        this.userInfo = json("sub", "idp-subject-2", "preferred_username", eruptUpmsProp.getDefaultAccount());
+        String back = this.callback(param(this.authorize(), "state"));
+        assertNotNull(param(back, "ssoError"), "the account belongs to the first subject");
+        assertNull(param(back, "ssoTicket"));
+        // the first subject keeps the account, whatever it is called by now
+        this.userInfo = json("sub", "idp-subject-1", "preferred_username", "renamed");
+        assertNotNull(param(this.callback(param(this.authorize(), "state")), "ssoTicket"));
+        // once an administrator revokes the binding, the account can be bound anew
+        transactionTemplate.executeWithoutResult(status -> dao.lambdaQuery(EruptSsoBind.class).eq(EruptSsoBind::getSubject, "idp-subject-1").list()
+                .forEach(it -> dao.delete(dao.find(EruptSsoBind.class, it.getId()))));
+        this.userInfo = json("sub", "idp-subject-2", "preferred_username", eruptUpmsProp.getDefaultAccount());
+        assertNotNull(param(this.callback(param(this.authorize(), "state")), "ssoTicket"));
+    }
+
+    @Test
     void envelopedUserInfoIsOpenedBeforeMatching() {
         // Feishu answers {code, msg, data:{open_id, ...}} rather than the claims themselves
         this.userInfo = "{\"code\":0,\"msg\":\"success\",\"data\":"

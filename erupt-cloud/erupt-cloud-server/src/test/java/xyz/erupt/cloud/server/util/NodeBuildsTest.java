@@ -126,4 +126,15 @@ class NodeBuildsTest {
         assertFalse(link.has("joinColumn"));
     }
 
+    @Test
+    void onlyTheFormOfARowOperationIsAnOperationForm() {
+        EruptBuildModel build = build("""
+                {"eruptModel": {"eruptName": "Article"}, "operationErupts": {"publish": {"eruptName": "PublishForm"}},
+                 "combineErupts": {"seo": {"eruptName": "Seo"}}}""");
+        assertTrue(NodeBuilds.isOperationForm(build, "PublishForm"));
+        assertFalse(NodeBuilds.isOperationForm(build, "Article"));
+        assertFalse(NodeBuilds.isOperationForm(build, "Seo"));
+        assertFalse(NodeBuilds.isOperationForm(build(SPARSE), "PublishForm"));
+    }
+
 }

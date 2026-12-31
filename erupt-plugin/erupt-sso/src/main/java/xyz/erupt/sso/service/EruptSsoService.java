@@ -354,6 +354,11 @@ public class EruptSsoService {
             Erupts.requireTrue(Boolean.TRUE.equals(sso.getAutoCreate()),
                     I18nTranslate.$translate("sso.account_not_found") + " (" + sso.getAccountClaim() + ": " + account + ")");
             eruptUser = this.createUser(em, sso, claims, account);
+        } else {
+            // account names are renamed and reused at the provider: an account somebody is already bound to is theirs
+            Erupts.requireTrue(eruptDao.lambdaQuery(em, EruptSsoBind.class).eq(EruptSsoBind::getSso, sso)
+                            .eq(EruptSsoBind::getEruptUser, em.getReference(EruptUserVo.class, eruptUser.getId())).count() == 0,
+                    I18nTranslate.$translate("sso.account_bound"));
         }
         EruptSsoBind newBind = new EruptSsoBind();
         newBind.setSso(sso);

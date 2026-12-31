@@ -44,6 +44,7 @@ import java.util.*;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -253,7 +254,7 @@ public class ReportService {
                 .get(TOTAL_KEY).toString());
     }
 
-    public final Pattern EXPRESS_PATTERN = Pattern.compile("(?<=\\$\\{)(.+?)(?=\\})");
+    public final Pattern EXPRESS_PATTERN = Pattern.compile("\\$\\{(.+?)}");
 
     // inject common context parameters
     private void putCommonContextParam(Map<String, Object> param) {
@@ -266,15 +267,29 @@ public class ReportService {
     @SneakyThrows
     private String processPlaceHolder(String express, Map<String, Object> param) {
         Bindings bindings = new SimpleBindings();
-        Optional.ofNullable(param).ifPresent(it -> it.forEach((key, value) -> bindings.put(key, it.get(key))));
+        Optional.ofNullable(param).ifPresent(it -> it.forEach((key, value) -> bindings.put(key, literal(value))));
         Matcher m = EXPRESS_PATTERN.matcher(express);
+        // one pass: a value that reads like a placeholder is not evaluated in turn
+        StringBuilder sb = new StringBuilder();
         while (m.find()) {
-            String exp = m.group();
-            Object result = scriptService.eval(exp, bindings);
-            result = Optional.ofNullable(result).orElse("");
-            express = express.replace("${" + exp + "}", result.toString());
+            Object result = scriptService.eval(m.group(1), bindings);
+            m.appendReplacement(sb, Matcher.quoteReplacement(Optional.ofNullable(result).orElse("").toString()));
         }
-        return express;
+        return m.appendTail(sb).toString();
+    }
+
+    // What a script sees of a query value: functions such as like() and range() write it between single quotes, so it
+    // must not be able to end the literal. Done here rather than in the functions, whose text every database keeps a
+    // copy of. Backslashes are doubled for MySQL. Values bound as :code are read from the query itself, as sent
+    static Object literal(Object value) {
+        if (value instanceof CharSequence) return value.toString().replace("\\", "\\\\").replace("'", "''");
+        if (value instanceof Collection<?> values) return values.stream().map(ReportService::literal).collect(Collectors.toCollection(ArrayList::new));
+        if (value instanceof Map<?, ?> map) {
+            Map<Object, Object> literals = new LinkedHashMap<>();
+            map.forEach((k, v) -> literals.put(literal(k), literal(v)));
+            return literals;
+        }
+        return value;
     }
 
     @SneakyThrows
