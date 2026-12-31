@@ -4,8 +4,11 @@ import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.hibernate.engine.spi.SharedSessionContractImplementor;
 import org.springframework.http.MediaType;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -36,6 +39,7 @@ import xyz.erupt.upms.service.EruptUserService;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -80,6 +84,7 @@ public class ChatController {
                            // JSON array of attachment paths returned by /upload-image
                            @RequestParam(value = "images", required = false) String images
     ) {
+        this.releaseConnection();
         AiChat chat = userChat(chatId);
         LLMAgent llmAgent = agentId == null ? null : eruptDao.find(LLMAgent.class, agentId);
         LLM llmModel;
@@ -127,6 +132,18 @@ public class ChatController {
         llmService.sendSse(MetaContext.get(), autoToolCall, llmAgent, emitter, llm, llmModel, chatMessage,
                 message, llmService.geneCompletionPrompt(chat, llmAgent, llmModel.getMaxContext()), contextPrompt, title);
         return emitter;
+    }
+
+    // With open-in-view the session of a request lives until its stream ends, and would keep its connection for as
+    // long: a few chats waiting for an answer would leave none for anybody else
+    private void releaseConnection() {
+        SharedSessionContractImplementor session = eruptDao.getEntityManager().unwrap(SharedSessionContractImplementor.class);
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                session.getJdbcCoordinator().getLogicalConnection().manualDisconnect();
+            }
+        });
     }
 
     // Every chatId from the client resolves through the owner, so one user never reads or
@@ -181,6 +198,15 @@ public class ChatController {
         userChat(chatId);
         // Signal is polled by the generating instance; works across nodes when redisSession is on
         llmService.stopChat(chatId);
+        return R.ok();
+    }
+
+    // The user's answer to a change a tool of their chat is about to make
+    @EruptMenuAuth(AiConst.AI_CHAT)
+    @PostMapping("/confirm")
+    public R<Void> confirm(@RequestParam("chatId") Long chatId, @RequestParam("id") UUID id, @RequestParam("agree") boolean agree) {
+        userChat(chatId);
+        llmService.answerConfirm(chatId, id, agree);
         return R.ok();
     }
 

@@ -1,15 +1,20 @@
 package xyz.erupt.notice.tool;
 
+import com.google.gson.JsonObject;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import xyz.erupt.annotation.ai.AiConfirm;
 import xyz.erupt.annotation.ai.AiToolbox;
+import xyz.erupt.core.ai.AiChange;
+import xyz.erupt.core.ai.AiChangePreview;
 import xyz.erupt.core.config.GsonFactory;
 import xyz.erupt.core.context.MetaContext;
 import xyz.erupt.core.context.MetaErupt;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
+import xyz.erupt.core.i18n.I18nTranslate;
 import xyz.erupt.core.invoke.PowerInvoke;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.util.Erupts;
@@ -26,6 +31,7 @@ import xyz.erupt.upms.model.EruptUserVo;
 import xyz.erupt.upms.service.EruptUserService;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Lets an agent tell people what it did. Sending is the same right as adding a row to the notice
@@ -35,7 +41,7 @@ import java.util.List;
  */
 @AiToolbox
 @Component
-public class NoticeTools {
+public class NoticeTools implements AiChangePreview {
 
     private static final String NOTICE_LOG = NoticeLog.class.getSimpleName();
 
@@ -61,6 +67,7 @@ public class NoticeTools {
 
     @Tool("Send a notice to users. Returns the notice log id and how many deliveries failed; "
             + "an unknown or disabled user id is refused rather than skipped.")
+    @AiConfirm(value = AiConfirm.Action.OPERATE, title = "The AI wants to send a notice", unlogged = {"title", "content", "url"})
     public String sendNotice(@P("Notice scene code, from listNoticeOptions") String scene,
                              @P("Ids of the users to notify, from findUsers") List<Long> userIds,
                              @P("Title") String title,
@@ -87,6 +94,24 @@ public class NoticeTools {
                 .eq(NoticeLogDetail::getNoticeLog, eruptDao.find(NoticeLog.class, message.getId()))
                 .eq(NoticeLogDetail::getSuccess, false).count();
         return GsonFactory.getGson().toJson(new Sent(message.getId(), receivers.size() * codes.size(), failed));
+    }
+
+    private record Args(String scene, List<Long> userIds, String title, String content, String url, List<String> channels) {
+    }
+
+    // who gets it, by name, and what it says
+    @Override
+    public AiChange preview(AiConfirm.Action action, JsonObject args) {
+        this.requireSend();
+        Args it = GsonFactory.getGson().fromJson(args, Args.class);
+        List<AiChange.Row> receivers = eruptDao.lambdaQuery(EruptUserVo.class).in(EruptUserVo::getId, this.receivers(it.userIds())).list().stream()
+                .map(user -> new AiChange.Row(user.getId().toString(), user.getName())).toList();
+        return new AiChange(null, null, receivers, Stream.of(field("scene", "Scene", it.scene()), field("channels", "Channel", null == it.channels() ? null : String.join(", ", it.channels())),
+                field("title", "Title", it.title()), field("content", "Content", it.content()), field("url", "Link", it.url())).filter(field -> null != field.after()).toList(), null);
+    }
+
+    private static AiChange.Field field(String name, String title, String value) {
+        return new AiChange.Field(name, I18nTranslate.$translate(title), null, StringUtils.trimToNull(value));
     }
 
     // Read through EruptUserVo, which is tenant scoped: a user of another tenant is as unknown as a missing one

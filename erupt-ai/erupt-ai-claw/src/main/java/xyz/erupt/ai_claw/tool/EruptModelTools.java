@@ -1,5 +1,6 @@
 package xyz.erupt.ai_claw.tool;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -9,26 +10,35 @@ import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
+import xyz.erupt.annotation.ai.AiConfirm;
 import xyz.erupt.annotation.ai.AiToolbox;
+import xyz.erupt.annotation.fun.FieldPowerHandler;
 import xyz.erupt.annotation.fun.PowerObject;
 import xyz.erupt.annotation.query.Condition;
 import xyz.erupt.annotation.query.Sort;
 import xyz.erupt.annotation.sub_erupt.RowOperation;
 import xyz.erupt.annotation.sub_field.Edit;
+import xyz.erupt.ai_claw.service.ModelChangePreview;
+import xyz.erupt.core.ai.AiChange;
+import xyz.erupt.core.ai.AiChangePreview;
 import xyz.erupt.core.config.GsonFactory;
 import xyz.erupt.core.context.MetaContext;
 import xyz.erupt.core.context.MetaErupt;
 import xyz.erupt.core.controller.EruptDataController;
+import xyz.erupt.core.exception.EruptApiErrorTip;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
 import xyz.erupt.core.i18n.I18nTranslate;
 import xyz.erupt.core.invoke.ExprInvoke;
 import xyz.erupt.core.invoke.EruptRemoteRouterManager;
 import xyz.erupt.core.module.EruptModuleInvoke;
 import xyz.erupt.core.module.MetaUserinfo;
+import xyz.erupt.core.scope.EruptScopeService;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.service.EruptModifyService;
 import xyz.erupt.core.service.EruptService;
 import xyz.erupt.core.util.EruptUtil;
+import xyz.erupt.core.util.EruptValueValidator;
 import xyz.erupt.core.util.Erupts;
 import xyz.erupt.core.view.EruptFieldModel;
 import xyz.erupt.core.view.EruptModel;
@@ -43,6 +53,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * @author YuePeng
@@ -51,7 +62,7 @@ import java.util.function.Function;
 @AiToolbox
 @Component
 @ConditionalOnProperty(name = "erupt.ai.claw.enabled", havingValue = "true")
-public class EruptModelTools {
+public class EruptModelTools implements AiChangePreview {
 
     @Resource
     private EruptService eruptService;
@@ -64,6 +75,18 @@ public class EruptModelTools {
 
     @Resource
     private EruptUserService eruptUserService;
+
+    @Resource
+    private ModelChangePreview modelChangePreview;
+
+    @Resource
+    private TransactionTemplate transactionTemplate;
+
+    @Resource
+    private EruptScopeService eruptScopeService;
+
+    // the user is asked once a call
+    private static final String BATCH_HINT = "Pass all records in one call, never one call per record: if one is refused, none is saved. Dates are yyyy-MM-dd, or yyyy-MM-ddTHH:mm:ss with a time.";
 
     private static final int DEFAULT_PAGE_SIZE = 20;
 
@@ -159,13 +182,14 @@ public class EruptModelTools {
         return GsonFactory.getGson().toJson(result);
     }
 
-    @Tool("Insert a new record into the specified erupt model. Call eruptSchema first to ensure the data object contains all required fields with correct types.")
+    @Tool("Insert one or more new records into the specified erupt model. Call eruptSchema first to ensure each record contains all required fields with correct types. " + BATCH_HINT)
+    @AiConfirm(AiConfirm.Action.ADD)
     public String insertEruptData(
             @P(ERUPT_NAME_PARAM_HINT) String eruptName,
-            @P("The new record as a JSON object text, e.g. {\"code\":\"HQ\",\"name\":\"Headquarters\"}. Field names and types must match the model schema obtained from eruptSchema.") String data) {
+            @P("The new record as a JSON object text, e.g. {\"code\":\"HQ\",\"name\":\"Headquarters\"}. Field names and types must match the model schema obtained from eruptSchema. For several records, a JSON array of such objects.") String data) {
         checkErupt(eruptName, PowerObject::isAdd);
-        JsonObject jsonObject = JsonParser.parseString(data).getAsJsonObject();
-        return "Insert success, Primary key:" + eruptModifyService.insertEruptData(EruptCoreService.getEruptWithRemote(eruptName), jsonObject);
+        EruptModel model = EruptCoreService.getEruptWithRemote(eruptName);
+        return "Insert success, Primary key:" + this.writeAll(data, it -> eruptModifyService.insertEruptData(model, it)).stream().map(String::valueOf).collect(Collectors.joining(", "));
     }
 
     @Tool("Fetch a single erupt model record by its primary key ID.")
@@ -177,17 +201,22 @@ public class EruptModelTools {
     }
 
 
-    @Tool("Update an existing record in the specified erupt model. It is strongly recommended to call findEruptDataByPk first to retrieve the current record, then modify only the necessary fields before submitting the update. The data object must include the primary key field.")
+    @Tool("Update one or more existing records in the specified erupt model. It is strongly recommended to retrieve the current records first (findEruptDataByPk), then modify only the necessary fields before submitting the update. Each record must include the primary key field. " + BATCH_HINT)
+    @AiConfirm(AiConfirm.Action.EDIT)
     public String updateEruptData(
             @P(ERUPT_NAME_PARAM_HINT) String eruptName,
-            @P("The updated record as a JSON object text. Must include the primary key field. Obtain the full record via findEruptDataByPk first to avoid overwriting fields with null or incorrect values.") String data) {
+            @P("The updated record as a JSON object text. Must include the primary key field. Obtain the full record via findEruptDataByPk first to avoid overwriting fields with null or incorrect values. For several records, a JSON array of such objects.") String data) {
         checkErupt(eruptName, PowerObject::isEdit);
-        JsonObject jsonObject = JsonParser.parseString(data).getAsJsonObject();
-        eruptModifyService.updateEruptData(EruptCoreService.getEruptWithRemote(eruptName), jsonObject);
+        EruptModel model = EruptCoreService.getEruptWithRemote(eruptName);
+        this.writeAll(data, it -> {
+            eruptModifyService.updateEruptData(model, it);
+            return null;
+        });
         return "success";
     }
 
     @Tool("Delete one or more records from the specified erupt model by their primary key IDs.")
+    @AiConfirm(AiConfirm.Action.DELETE)
     public String deleteEruptData(
             @P(ERUPT_NAME_PARAM_HINT) String eruptName,
             @P("List of primary key values identifying the records to delete. Use findEruptDataByPk or eruptDataQuery to confirm IDs before deletion.") List<Object> ids) {
@@ -208,14 +237,13 @@ public class EruptModelTools {
     @Tool("Run a row operation of an erupt model. This performs a real business action: call eruptOperations first, " +
             "pass the rows its mode asks for, check its ifExpr against each row, and when it carries a confirmation " +
             "prompt ask the user before running it.")
+    @AiConfirm(AiConfirm.Action.OPERATE)
     public String invokeEruptOperation(
             @P(ERUPT_NAME_PARAM_HINT) String eruptName,
             @P("Operation code, from eruptOperations") String code,
             @P(value = "Primary keys of the rows to act on; omit for a BUTTON operation", required = false) List<String> ids,
             @P(value = "Form values as a JSON object text, for an operation that asks for a form", required = false) String form) {
-        RowOperation operation = Arrays.stream(this.operable(eruptName).getErupt().rowOperation())
-                .filter(it -> it.code().equals(code)).filter(EruptModelTools::callable).findFirst()
-                .orElseThrow(() -> new EruptWebApiRuntimeException("No such row operation: " + code));
+        RowOperation operation = this.operation(eruptName, code);
         int rows = null == ids ? 0 : ids.size();
         // the route answers success without running anything when a row operation is sent no row
         Erupts.requireTrue(switch (operation.mode()) {
@@ -232,10 +260,77 @@ public class EruptModelTools {
         return StringUtils.defaultIfBlank(result.getMessage(), "success");
     }
 
+    // an object, or an array of them
+    private static List<JsonObject> records(String data) {
+        JsonElement json = JsonParser.parseString(data);
+        List<JsonObject> records = json.isJsonArray() ? json.getAsJsonArray().asList().stream().map(JsonElement::getAsJsonObject).toList() : List.of(json.getAsJsonObject());
+        Erupts.requireFalse(records.isEmpty(), "No record was given");
+        return records;
+    }
+
+    // shortcut: all or none holds for what the transaction covers; the records of a cloud node or of another
+    // data source written before the one that fails stay, until those can be written in one call
+    private List<Object> writeAll(String data, Function<JsonObject, Object> write) {
+        return transactionTemplate.execute(status -> each(data, write));
+    }
+
+    private static <T> List<T> each(String data, Function<JsonObject, T> action) {
+        List<JsonObject> records = records(data);
+        List<T> done = new ArrayList<>();
+        for (JsonObject record : records) {
+            try {
+                done.add(action.apply(record));
+            } catch (RuntimeException e) {
+                if (records.size() == 1) throw e;
+                throw new EruptWebApiRuntimeException("Record " + (done.size() + 1) + " of " + records.size() + ": " + e.getMessage());
+            }
+        }
+        return done;
+    }
+
+    // what the save would refuse is for the model to put right: the user is not asked about it
+    private JsonObject valid(EruptModel model, JsonObject record, FieldPowerHandler.Scene scene) {
+        if (model.isRemote()) return record;
+        JsonObject data = record.deepCopy();
+        eruptScopeService.bind(model, data);
+        R<Void> validation = EruptUtil.validateEruptValue(model, data, scene);
+        if (!validation.isSuccess()) throw new EruptApiErrorTip(validation);
+        // a value an edit leaves as it was passes unchecked: only the save knows which
+        if (FieldPowerHandler.Scene.ADD == scene) EruptValueValidator.validate(model, data, null);
+        return record;
+    }
+
+    private record Args(String eruptName, String data, List<String> ids, String code, String form) {
+    }
+
+    @Override
+    public AiChange preview(AiConfirm.Action action, JsonObject args) {
+        Args it = GsonFactory.getGson().fromJson(args, Args.class);
+        checkErupt(it.eruptName(), power -> switch (action) {
+            case ADD -> power.isAdd();
+            case EDIT -> power.isEdit();
+            case DELETE -> power.isDelete();
+            case OPERATE, COMMAND -> true;
+        });
+        EruptModel model = EruptCoreService.getEruptWithRemote(it.eruptName());
+        return switch (action) {
+            case ADD -> ModelChangePreview.all(each(it.data(), data -> modelChangePreview.add(model, this.valid(model, data, FieldPowerHandler.Scene.ADD))));
+            case EDIT -> ModelChangePreview.all(each(it.data(), data -> modelChangePreview.edit(model, this.valid(model, data, FieldPowerHandler.Scene.EDIT))));
+            case DELETE -> modelChangePreview.delete(model, it.ids());
+            case OPERATE, COMMAND -> modelChangePreview.operate(model, this.operation(it.eruptName(), it.code()), it.ids(), it.form());
+        };
+    }
+
     // What the page would offer as a button that reaches a handler: a TPL operation only renders a template
     private static boolean callable(RowOperation operation) {
         return RowOperation.Type.ERUPT == operation.type() && !operation.operationHandler().isInterface()
                 && ExprInvoke.getExpr(operation.show());
+    }
+
+    private RowOperation operation(String eruptName, String code) {
+        return Arrays.stream(this.operable(eruptName).getErupt().rowOperation())
+                .filter(it -> it.code().equals(code)).filter(EruptModelTools::callable).findFirst()
+                .orElseThrow(() -> new EruptWebApiRuntimeException("No such row operation: " + code));
     }
 
     // The operation route asks for the model's menu and nothing more, so no single power is checked here.

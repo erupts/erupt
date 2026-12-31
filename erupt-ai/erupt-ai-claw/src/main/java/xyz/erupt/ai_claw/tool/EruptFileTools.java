@@ -5,6 +5,7 @@ import dev.langchain4j.agent.tool.Tool;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import xyz.erupt.ai_claw.util.ClawSandbox;
+import xyz.erupt.annotation.ai.AiConfirm;
 import xyz.erupt.annotation.ai.AiToolbox;
 
 import java.io.IOException;
@@ -67,6 +68,7 @@ public class EruptFileTools {
 
     @Tool("Write a text file inside the current user's file sandbox. " +
             "Creates parent directories automatically and overwrites the file if it already exists.")
+    @AiConfirm(value = AiConfirm.Action.OPERATE, title = "The AI wants to write a file", unlogged = "content")
     public String writeFile(@P("File path relative to the sandbox root") String path,
                             @P("Text content to write") String content) {
         try {
@@ -81,6 +83,7 @@ public class EruptFileTools {
     }
 
     @Tool("Append text to a file inside the current user's file sandbox, creating it if absent.")
+    @AiConfirm(value = AiConfirm.Action.OPERATE, title = "The AI wants to write a file", unlogged = "content")
     public String appendFile(@P("File path relative to the sandbox root") String path,
                              @P("Text content to append") String content) {
         try {
@@ -97,6 +100,7 @@ public class EruptFileTools {
 
     @Tool("Delete a file or an empty directory inside the current user's file sandbox. " +
             "Non-empty directories are rejected — delete their contents first.")
+    @AiConfirm(value = AiConfirm.Action.DELETE, title = "The AI wants to delete a file")
     public String deleteFile(@P("Path relative to the sandbox root") String path) {
         try {
             Path file = resolveInSandbox(path);
@@ -115,6 +119,7 @@ public class EruptFileTools {
     }
 
     @Tool("Move or rename a file within the current user's file sandbox.")
+    @AiConfirm(value = AiConfirm.Action.OPERATE, title = "The AI wants to move a file")
     public String moveFile(@P("Source path relative to the sandbox root") String source,
                            @P("Target path relative to the sandbox root") String target) {
         try {

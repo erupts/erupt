@@ -43,6 +43,17 @@ public class EruptSessionService {
         }
     }
 
+    // of several calls for a key only the first one writes, on whichever node it arrives
+    public void putIfAbsent(String key, String str, long timeout, TimeUnit timeUnit) {
+        if (eruptProp.isRedisSession()) {
+            stringRedisTemplate.opsForValue().setIfAbsent(key, str, timeout, timeUnit);
+        } else {
+            synchronized (this) {
+                if (!this.exist(key)) this.put(key, str, timeout, timeUnit);
+            }
+        }
+    }
+
     public Long increment(String key, long timeout, TimeUnit timeUnit) {
         if (eruptProp.isRedisSession()) {
             try {

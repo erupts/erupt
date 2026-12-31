@@ -18,6 +18,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import xyz.erupt.ai.config.AiProp;
 import xyz.erupt.ai.constants.AiConst;
 import xyz.erupt.ai.constants.ChatSenderType;
+import xyz.erupt.ai.constants.ConfirmAnswer;
 import xyz.erupt.ai.constants.SseEvent;
 import xyz.erupt.ai.core.LlmCore;
 import xyz.erupt.ai.core.LlmRequest;
@@ -26,6 +27,7 @@ import xyz.erupt.ai.model.AiChat;
 import xyz.erupt.ai.model.AiChatMessage;
 import xyz.erupt.ai.model.LLM;
 import xyz.erupt.ai.model.LLMAgent;
+import xyz.erupt.ai.vo.ChangeConfirm;
 import xyz.erupt.ai.vo.SseBody;
 import xyz.erupt.ai.vo.ToolCallRecord;
 import xyz.erupt.annotation.fun.AttachmentProxy;
@@ -49,6 +51,7 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -68,6 +71,9 @@ public class LLMService {
 
     // How long a finished reply keeps its stream open for a chat title still being generated
     private static final long TITLE_WAIT_SECONDS = 20;
+
+    // How long a change waits for the user, and how often the stream shows life meanwhile (proxies drop a silent one)
+    private static final long CONFIRM_WAIT_MS = 5 * 60 * 1000, CONFIRM_CHECK_MS = 500, CONFIRM_PING_MS = 10 * 1000;
 
     @Resource
     private AiProp aiProp;
@@ -204,6 +210,7 @@ public class LLMService {
             emitter.onCompletion(() -> emitterClosed.set(true));
             emitter.onTimeout(() -> emitterClosed.set(true));
             emitter.onError(t -> emitterClosed.set(true));
+            llmRequest.setConfirm(it -> this.confirm(chatMessage.getChatId(), emitter, emitterClosed, it));
             // The generated chat title goes out the moment it is ready; a reply that finishes
             // first holds the stream open for it (see the finish branch), bounded by the timeout
             CompletableFuture<Void> titleSent = title.completeOnTimeout(null, TITLE_WAIT_SECONDS, TimeUnit.SECONDS).thenAccept(it -> {
@@ -271,6 +278,40 @@ public class LLMService {
         }
     }
 
+
+    // Shows a change to the user and holds the tool's thread until they answer. The answer arrives by another
+    // request, possibly on another node, hence through the session store
+    private ConfirmAnswer confirm(Long chatId, SseEmitter emitter, AtomicBoolean emitterClosed, ChangeConfirm change) {
+        this.sendSseBody(emitter, new SseBody(SseEvent.CONFIRM, GsonFactory.getGson().toJson(change)));
+        ConfirmAnswer answer = this.awaitAnswer(chatId, emitter, emitterClosed, confirmKey(chatId, change.id()));
+        if (!emitterClosed.get()) this.sendSseBody(emitter, new SseBody(SseEvent.CONFIRMED, answer.name()));
+        return answer;
+    }
+
+    @SneakyThrows
+    private ConfirmAnswer awaitAnswer(Long chatId, SseEmitter emitter, AtomicBoolean emitterClosed, String key) {
+        try {
+            for (long waited = 0; waited < CONFIRM_WAIT_MS; waited += CONFIRM_CHECK_MS) {
+                Object agree = eruptSessionService.get(key);
+                if (null != agree) return Boolean.parseBoolean(agree.toString()) ? ConfirmAnswer.AGREED : ConfirmAnswer.DECLINED;
+                if (emitterClosed.get() || this.isChatStopped(chatId)) return ConfirmAnswer.STOPPED;
+                if (waited % CONFIRM_PING_MS == 0) this.sendSseCallClear(emitter);
+                Thread.sleep(CONFIRM_CHECK_MS);
+            }
+            return ConfirmAnswer.EXPIRED;
+        } finally {
+            eruptSessionService.remove(key);
+        }
+    }
+
+    // the first answer stands: one that follows before the waiting thread has looked changes nothing
+    public void answerConfirm(Long chatId, UUID id, boolean agree) {
+        eruptSessionService.putIfAbsent(confirmKey(chatId, id), String.valueOf(agree), CONFIRM_WAIT_MS, TimeUnit.MILLISECONDS);
+    }
+
+    private static String confirmKey(Long chatId, UUID id) {
+        return AiConst.CHAT_CONFIRM_KEY + chatId + ":" + id;
+    }
 
     // Raise the stop signal for a chat; lives as long as a generation round possibly can
     // (sseTimeout), cleared eagerly when the next round starts

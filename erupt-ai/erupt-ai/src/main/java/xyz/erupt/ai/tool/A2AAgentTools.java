@@ -8,6 +8,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 import xyz.erupt.ai.service.A2AAgentService;
+import xyz.erupt.annotation.ai.AiConfirm;
 import xyz.erupt.annotation.ai.AiToolbox;
 import xyz.erupt.core.prompt.SystemPromptProvider;
 
@@ -67,6 +68,7 @@ public class A2AAgentTools implements SystemPromptProvider {
 
     @Tool("Delegate a task to a registered A2A sub-agent by its exact name. " +
             "Use listA2AAgents first to discover available agents and their capabilities.")
+    @AiConfirm(value = AiConfirm.Action.OPERATE, title = "The AI wants to hand a task to an external agent", unlogged = "message")
     public String invokeA2AAgent(
             @P("Exact agent name as returned by listA2AAgents") String agentName,
             @P("The task or message to send to the sub-agent") String message) {

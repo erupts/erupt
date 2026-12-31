@@ -14,4 +14,7 @@ public class AiConst {
     // Session key prefix of the stop signal for an ongoing chat generation: {prefix}{chatId}
     public static final String CHAT_STOP_KEY = "erupt-ai:chat-stop:";
 
+    // Session key prefix of the user's answer to a change a tool is about to make: {prefix}{chatId}:{confirm id}
+    public static final String CHAT_CONFIRM_KEY = "erupt-ai:chat-confirm:";
+
 }
