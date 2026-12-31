@@ -90,7 +90,7 @@ public class EruptUserDataProxy implements DataProxy<EruptUser> {
     }
 
     private Long storedOrg(Long id) {
-        return adminScopeService.committed(STORED_ORG, Long.class, "id", id).stream().findFirst().orElse(null);
+        return adminScopeService.committed(STORED_ORG, Long.class, "id", id).stream().filter(Objects::nonNull).findFirst().orElse(null);
     }
 
     @Override
