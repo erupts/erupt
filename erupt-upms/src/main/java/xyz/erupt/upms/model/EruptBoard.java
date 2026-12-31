@@ -18,6 +18,8 @@ import xyz.erupt.annotation.sub_field.EditType;
 import xyz.erupt.annotation.sub_field.View;
 import xyz.erupt.annotation.sub_field.sub_edit.BoolType;
 import xyz.erupt.annotation.sub_field.sub_edit.Search;
+import xyz.erupt.core.constant.MenuStatus;
+import xyz.erupt.core.module.MetaMenu;
 import xyz.erupt.jpa.model.MetaModelUpdateVo;
 import xyz.erupt.upms.handler.BoardPublishMenu;
 import xyz.erupt.upms.model.input.MenuPublishModal;
@@ -27,6 +29,10 @@ import xyz.erupt.upms.service.EruptBoardService;
  * A workbench: a page of the widgets modules offer ({@code EruptWidget}), arranged for a job the way the
  * home page is arranged for everyone. Defined here, laid out on its own page, put on the menu like any
  * other page: whoever holds that menu opens it, and may rearrange a copy of their own.
+ * <p>
+ * A module brings one of its own by declaring its menu ({@link #menu}) and laying it out in
+ * {@code resources/workbench/<code>.json}, a list of {@link xyz.erupt.upms.vo.WidgetTile}. That file is what everyone
+ * starts from until somebody arranges it, so a later version of the module may still change it.
  * <p>
  * It shows what modules offer, as they offer it. Choosing data and drawing charts is erupt-cube's.
  *
@@ -65,6 +71,15 @@ public class EruptBoard extends MetaModelUpdateVo {
 
     // the board every user has without anyone defining it: their home page
     public static final String HOME = "home";
+
+    // the menu of a workbench a module brings
+    public static MetaMenu menu(String code, String name, String icon, MetaMenu parent, int sort) {
+        return MetaMenu.createSimpleMenu(menuCode(code), name, code, parent, sort, icon, MENU_TYPE, MenuStatus.OPEN);
+    }
+
+    public static String menuCode(String board) {
+        return MENU_TYPE + "-" + board;
+    }
 
     // Made when the workbench is, and never the user's to set: it is the value of the workbench's menu, where
     // a code that named another page would pass for that page's permission, and what its layouts are kept

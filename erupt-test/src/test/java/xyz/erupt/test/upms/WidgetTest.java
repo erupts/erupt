@@ -26,6 +26,7 @@ import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.service.EruptService;
 import xyz.erupt.core.view.TableQuery;
 import xyz.erupt.core.widget.EruptWidget;
+import xyz.erupt.core.i18n.I18nTranslate;
 import xyz.erupt.job.model.EruptJobLog;
 import xyz.erupt.linq.lambda.LambdaSee;
 import xyz.erupt.monitor.constant.MonitorConstant;
@@ -46,6 +47,7 @@ import xyz.erupt.upms.model.EruptRole;
 import xyz.erupt.upms.model.EruptUser;
 import xyz.erupt.upms.model.EruptUserVo;
 import xyz.erupt.upms.model.log.EruptLoginLog;
+import xyz.erupt.upms.model.log.EruptOperateLog;
 import xyz.erupt.upms.model.online.EruptOnline;
 import xyz.erupt.upms.service.EruptBoardService;
 import xyz.erupt.upms.service.EruptSessionService;
@@ -320,6 +322,57 @@ class WidgetTest extends EruptApplicationTests {
                 eruptDao.delete(eruptDao.getEntityManager().merge(board));
             });
             assertEquals(0, eruptDao.lambdaQuery(EruptBoardLayout.class).eq(EruptBoardLayout::getBoard, code).count(), "its layouts go with it");
+        }
+    }
+
+    // The workbench a module brings is laid out by its file until somebody arranges it, in every tenant
+    @Test
+    void aModuleBringsItsWorkbench() {
+        String code = "accounts", title = "board.logins", logins = EruptLoginLog.class.getSimpleName();
+        String[] menus = {KEEPER, logins, EruptUser.class.getSimpleName(), EruptOnline.class.getSimpleName(), EruptOperateLog.class.getSimpleName()};
+        as(alice, menus);
+        assertEquals(1, eruptDao.lambdaQuery(EruptBoard.class).eq(EruptBoard::getCode, code).count());
+        eruptBoardService.seed();
+        assertEquals(1, eruptDao.lambdaQuery(EruptBoard.class).eq(EruptBoard::getCode, code).count(), "listed once");
+        List<WidgetTile> brought = shared(code);
+        WidgetTile number = brought.stream().filter(it -> I18nTranslate.$translate(title).equals(it.getTitle())).findFirst().orElseThrow();
+        assertNotEquals(title, number.getTitle(), "said in the reader's language");
+        try {
+            eruptBoardService.save(code, List.of(number), true);
+            assertTrue(eruptDao.lambdaQuery(EruptBoardLayout.class).eq(EruptBoardLayout::getBoard, code).one().getConfig().contains(title), "kept in every one");
+            eruptBoardService.seed();
+            assertEquals(1, shared(code).size(), "arranged, it stays so");
+            board(bob, code, logins);
+            assertEquals(List.of(number.getX(), number.getCols()), places(code), "for a reader too");
+            as(alice, menus);
+            tenantSessions.runBound("brought-" + mark, () -> assertEquals(brought.size(), shared(code).size(), "each tenant starts from it"));
+        } finally {
+            as(alice, menus);
+            eruptBoardService.save(code, null, true);
+        }
+        assertEquals(brought.size(), shared(code).size(), "given up, back to what the module brings");
+        board(bob, code, logins);
+        assertEquals(List.of(0, 24, 0, 24), places(code), "a reader's rows close up over what is not theirs to see");
+        as(alice, KEEPER, logins);
+        assertEquals(List.of(12, 6, 0, 16), places(code), "the keeper sees the places everyone is given");
+    }
+
+    private List<Integer> places(String code) {
+        return shared(code).stream().flatMap(it -> Stream.of(it.getX(), it.getCols())).toList();
+    }
+
+    // a module that is not here leaves neither a hole nor a tile to be set up
+    @Test
+    void aWorkbenchBroughtFillsTheRowsOfWhatIsNotHere() {
+        EruptBoard board = new EruptBoard();
+        board.setCode("stand-in");
+        board.setName("Status");
+        transactionTemplate.executeWithoutResult(tx -> eruptDao.persist(board));
+        try {
+            as(alice, KEEPER);
+            assertEquals(List.of(0, 12, 12, 12), places(board.getCode()));
+        } finally {
+            transactionTemplate.executeWithoutResult(tx -> eruptDao.delete(eruptDao.getEntityManager().merge(board)));
         }
     }
 
@@ -735,11 +788,13 @@ class WidgetTest extends EruptApplicationTests {
     }
 
     // a session of the user holding the menu of a workbench
-    private void board(EruptUser user, String code) {
+    private void board(EruptUser user, String code, String... menus) {
         as(user);
         EruptMenu menu = new EruptMenu();
         menu.setType(EruptBoard.MENU_TYPE);
-        eruptSessionService.putMap(SessionKey.MENU_VALUE_MAP + "widget-" + mark + "-" + user.getId(), Map.of(code.toLowerCase(), menu), 10, TimeUnit.MINUTES);
+        Map<String, Object> held = new HashMap<>(Map.of(code.toLowerCase(), menu));
+        for (String it : menus) held.put(it.toLowerCase(), new EruptMenu());
+        eruptSessionService.putMap(SessionKey.MENU_VALUE_MAP + "widget-" + mark + "-" + user.getId(), held, 10, TimeUnit.MINUTES);
     }
 
     private List<String> codes() {

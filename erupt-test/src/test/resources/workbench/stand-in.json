@@ -1,0 +1,7 @@
+[
+  {"code": "upms.greeting", "x": 0, "y": 0, "cols": 6, "rows": 2, "title": "Status"},
+  {"code": "gone.module", "x": 6, "y": 0, "cols": 6, "rows": 2},
+  {"code": "upms.data", "x": 12, "y": 0, "cols": 6, "rows": 2, "config": {"erupt": "GoneTable"}},
+  {"code": "upms.greeting", "x": 18, "y": 0, "cols": 6, "rows": 2},
+  {"code": "gone.module", "x": 0, "y": 2, "cols": 24, "rows": 4}
+]

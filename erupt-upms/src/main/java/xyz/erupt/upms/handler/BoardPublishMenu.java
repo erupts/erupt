@@ -35,7 +35,7 @@ public class BoardPublishMenu implements OperationHandler<EruptBoard, MenuPublis
     @Transactional
     public String exec(List<EruptBoard> data, MenuPublishModal modal, String[] param) {
         EruptBoard board = data.get(0);
-        String code = EruptBoard.MENU_TYPE + "-" + board.getCode();
+        String code = EruptBoard.menuCode(board.getCode());
         Erupts.requireNull(eruptDao.lambdaQuery(EruptMenu.class).eq(EruptMenu::getCode, code).one(), I18nTranslate.$translate("upms.board_menu_exists"));
         Integer max = eruptDao.lambdaQuery(EruptMenu.class).max(EruptMenu::getSort);
         eruptDao.persist(new EruptMenu(code, modal.getName(), EruptBoard.MENU_TYPE, board.getCode(), MenuStatus.OPEN.getValue(),

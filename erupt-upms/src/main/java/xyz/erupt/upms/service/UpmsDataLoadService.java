@@ -40,12 +40,18 @@ public class UpmsDataLoadService implements CommandLineRunner {
     @Resource
     private EruptModuleStore eruptModuleStore;
 
+    @Resource
+    private EruptBoardService eruptBoardService;
+
     private static final String UPMS_USER = "erupt-upms-user";
 
     @Transactional
     @Override
     public void run(String... args) {
-        if (eruptProp.isInitModulesMenu()) eruptMenuSeeder.seedAll();
+        if (eruptProp.isInitModulesMenu()) {
+            eruptMenuSeeder.seedAll();
+            eruptBoardService.seed();
+        }
         // Once per database: a default account that came back whenever no admin was left (a marker
         // file lost with the container) would reopen a well-known password
         eruptModuleStore.once(UPMS_USER, () -> {

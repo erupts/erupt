@@ -23,6 +23,7 @@ import xyz.erupt.core.widget.EruptWidget;
 import xyz.erupt.core.widget.EruptWidgetProvider;
 import xyz.erupt.upms.vo.WidgetTile;
 import xyz.erupt.upms.vo.WidgetVo;
+import xyz.erupt.upms.widget.DataConfig;
 
 import javax.sql.DataSource;
 import java.util.Comparator;
@@ -106,6 +107,12 @@ public class EruptWidgetService {
     // every widget there is, whoever may see it
     Map<String, EruptWidget<?>> known() {
         return this.all().collect(Collectors.toMap(EruptWidget::code, Function.identity(), (a, b) -> a));
+    }
+
+    // whether the modules here have what the tile shows
+    boolean offers(EruptWidget<?> widget, WidgetTile tile) {
+        return null != widget && (DataConfig.class != widget.config() || null == tile.getConfig()
+                || null != EruptCoreService.getErupt(gson.fromJson(tile.getConfig(), DataConfig.class).getErupt()));
     }
 
     // the tile as the current user may be sent it, null when it is not theirs to see
