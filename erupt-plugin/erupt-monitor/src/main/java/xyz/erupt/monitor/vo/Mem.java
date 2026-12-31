@@ -24,7 +24,7 @@ public class Mem {
 
     private String usage;
 
-    Mem(SystemInfo systemInfo) {
+    public Mem(SystemInfo systemInfo) {
         GlobalMemory memory = systemInfo.getHardware().getMemory();
         long totalByte = memory.getTotal();
         long availableByte = memory.getAvailable();

@@ -2,10 +2,15 @@ package xyz.erupt.monitor;
 
 
 import org.junit.jupiter.api.Test;
+import xyz.erupt.core.widget.EruptWidget;
+import xyz.erupt.monitor.widget.DiskWidget;
 
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryMXBean;
 import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * @author YuePeng
@@ -29,6 +34,17 @@ public class ServerTest {
         MemoryMXBean memoryMXBean = ManagementFactory.getMemoryMXBean();
         System.out.println("Heap memory info: " + memoryMXBean.getHeapMemoryUsage());
         System.out.println("Non-heap memory info: " + memoryMXBean.getNonHeapMemoryUsage());
+    }
+
+    // a bar per mount, each a percent the page can draw
+    @Test
+    public void disks() {
+        List<?> disks = (List<?>) new DiskWidget().data();
+        assertFalse(disks.isEmpty());
+        for (Object it : disks) {
+            double percent = ((EruptWidget.Stat) it).percent().doubleValue();
+            assertTrue(percent >= 0 && percent <= 100, it.toString());
+        }
     }
 
 }

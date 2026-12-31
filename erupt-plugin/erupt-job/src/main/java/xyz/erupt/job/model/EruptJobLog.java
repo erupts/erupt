@@ -47,7 +47,8 @@ public class EruptJobLog extends BaseModel {
 
     @Column(length = AnnotationConst.REMARK_LENGTH)
     @EruptField(
-            views = @View(title = "Job Params")
+            views = @View(title = "Job Params", type = ViewType.TEXT),
+            edit = @Edit(title = "Job Params", type = EditType.CODE_EDITOR)
     )
     private String handlerParam;
 
