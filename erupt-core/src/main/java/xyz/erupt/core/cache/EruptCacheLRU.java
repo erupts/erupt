@@ -5,7 +5,9 @@ import lombok.Setter;
 
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
@@ -86,6 +88,17 @@ public class EruptCacheLRU<V> extends LinkedHashMap<String, EruptCacheLRU.Expire
             super.remove(key);
         } finally {
             lock.writeLock().unlock();
+        }
+    }
+
+    // A copy: the keys themselves cannot be walked while another thread reads or writes
+    @Override
+    public Set<String> keySet() {
+        lock.readLock().lock();
+        try {
+            return new LinkedHashSet<>(super.keySet());
+        } finally {
+            lock.readLock().unlock();
         }
     }
 
