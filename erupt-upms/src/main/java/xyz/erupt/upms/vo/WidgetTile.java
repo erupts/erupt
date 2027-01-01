@@ -36,6 +36,9 @@ public class WidgetTile {
     // Held as an element: gson reads a written null into no JsonObject
     private JsonElement config;
 
+    // Set on the way out: not the user's to see but for the home page. Its data is asked for by its id
+    private boolean given;
+
     public JsonObject getConfig() {
         return config instanceof JsonObject set ? set : null;
     }

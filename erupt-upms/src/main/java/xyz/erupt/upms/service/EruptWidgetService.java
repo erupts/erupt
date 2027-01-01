@@ -7,9 +7,12 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import org.apache.commons.lang3.StringUtils;
+import org.hibernate.engine.spi.SharedSessionContractImplementor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.orm.jpa.EntityManagerFactoryUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import xyz.erupt.annotation.Erupt;
 import xyz.erupt.core.config.GsonFactory;
 import xyz.erupt.core.exception.EruptWebApiRuntimeException;
@@ -21,6 +24,7 @@ import xyz.erupt.core.view.EruptModel;
 import xyz.erupt.core.view.R;
 import xyz.erupt.core.widget.EruptWidget;
 import xyz.erupt.core.widget.EruptWidgetProvider;
+import xyz.erupt.jpa.dao.EruptDao;
 import xyz.erupt.upms.vo.WidgetTile;
 import xyz.erupt.upms.vo.WidgetVo;
 import xyz.erupt.upms.widget.DataConfig;
@@ -30,6 +34,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
@@ -62,6 +67,9 @@ public class EruptWidgetService {
     private EruptUserService eruptUserService;
 
     @Resource
+    private EruptDao eruptDao;
+
+    @Resource
     private DataSource dataSource;
 
     private Semaphore turns;
@@ -75,7 +83,13 @@ public class EruptWidgetService {
     }
 
     public List<WidgetVo> list() {
-        return this.all().filter(this::visible).sorted(Comparator.comparingInt(EruptWidget::sort)).map(it -> WidgetVo.of(it, form(it))).toList();
+        return this.list(Set.of());
+    }
+
+    // those the user may place, and those of the given codes that stand on the home page
+    List<WidgetVo> list(Set<String> given) {
+        return this.all().filter(it -> this.visible(it) || given.contains(it.code()) && it.offered()).sorted(Comparator.comparingInt(EruptWidget::sort))
+                .map(it -> this.visible(it) ? WidgetVo.of(it, form(it), false) : WidgetVo.of(it, null, true)).toList();
     }
 
     // a widget the user may not see answers like one that does not exist
@@ -96,12 +110,21 @@ public class EruptWidgetService {
      */
     @SneakyThrows
     public <T> T queued(Supplier<T> query) {
+        this.disconnect();
         if (!turns.tryAcquire(PATIENCE, TimeUnit.SECONDS)) throw new EruptWebApiRuntimeException(I18nTranslate.$translate("widget.busy"));
         try {
             return query.get();
         } finally {
             turns.release();
         }
+    }
+
+    // With open-in-view the session of a request keeps the connection it read anything with: not while it waits here.
+    // It takes another when it reads again
+    private void disconnect() {
+        if (TransactionSynchronizationManager.isActualTransactionActive()) return;
+        Optional.ofNullable(EntityManagerFactoryUtils.getTransactionalEntityManager(eruptDao.getEntityManager().getEntityManagerFactory()))
+                .ifPresent(it -> it.unwrap(SharedSessionContractImplementor.class).getJdbcCoordinator().getLogicalConnection().manualDisconnect());
     }
 
     // every widget there is, whoever may see it
@@ -126,6 +149,20 @@ public class EruptWidgetService {
         return null == config ? null : tile.with(gson.toJsonTree(config).getAsJsonObject());
     }
 
+    // a tile of the home page, as it is sent to a user who may not see it
+    <C> WidgetTile given(EruptWidget<C> widget, WidgetTile tile) {
+        if (!widget.offered()) return null;
+        WidgetTile given = tile.with(null == widget.config() || null == tile.getConfig() ? null : gson.toJsonTree(widget.outline(this.read(widget, tile.getConfig()))).getAsJsonObject());
+        given.setGiven(true);
+        return given;
+    }
+
+    // its data: of the settings it was saved with, whatever the browser sends
+    <C> Object given(EruptWidget<C> widget, WidgetTile tile, JsonObject asked) {
+        if (!widget.offered()) throw unknown();
+        return widget.given(this.read(widget, tile.getConfig()), null == asked ? null : this.read(widget, asked));
+    }
+
     // whether the current user is sent all of the tile's settings
     boolean whole(EruptWidget<?> widget, WidgetTile tile) {
         WidgetTile seen = this.seen(widget, tile);
@@ -136,13 +173,16 @@ public class EruptWidgetService {
     // what a tile was set up with, refused when the fields of the form do not take it
     <C> C settings(EruptWidget<C> widget, JsonObject config) {
         Class<C> type = widget.config();
-        if (null == type) return null;
-        if (null == config) return BeanUtils.instantiateClass(type);
-        if (type.isAnnotationPresent(Erupt.class)) {
+        if (null != type && null != config && type.isAnnotationPresent(Erupt.class)) {
             R<Void> checked = EruptUtil.validateEruptValue(EruptCoreService.getErupt(type.getSimpleName()), config);
             if (!checked.isSuccess()) throw new Refused(checked.getMessage());
         }
-        return gson.fromJson(config, type);
+        return this.read(widget, config);
+    }
+
+    private <C> C read(EruptWidget<C> widget, JsonObject config) {
+        Class<C> type = widget.config();
+        return null == type ? null : null == config ? BeanUtils.instantiateClass(type) : gson.fromJson(config, type);
     }
 
     /**
