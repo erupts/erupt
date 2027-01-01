@@ -11,6 +11,7 @@ import xyz.erupt.annotation.Vis;
 import xyz.erupt.annotation.fun.PowerObject;
 import xyz.erupt.annotation.sub_field.EditType;
 import xyz.erupt.core.annotation.EruptRouter;
+import xyz.erupt.core.config.GsonFactory;
 import xyz.erupt.core.constant.EruptRestPath;
 import xyz.erupt.core.invoke.DataProcessorManager;
 import xyz.erupt.core.invoke.FieldPowerInvoke;
@@ -79,7 +80,8 @@ public class EruptBoardController {
 
     /**
      * Write a raw board value onto the entity; reference fields get the referenced entity
-     * looked up by id so JPA can persist the association.
+     * looked up by id so JPA can persist the association, others the value as their type:
+     * an enum or a number comes as the text of its option.
      */
     @SneakyThrows
     private void assign(EruptModel eruptModel, Object obj, String fieldName, Object value) {
@@ -90,6 +92,8 @@ public class EruptBoardController {
             if (editType == EditType.REFERENCE_TREE || editType == EditType.REFERENCE_TABLE) {
                 EruptModel refModel = EruptCoreService.getErupt(fieldModel.getFieldReturnName());
                 value = DataProcessorManager.getEruptDataProcessor(refModel.getClazz()).findDataById(refModel, value);
+            } else {
+                value = GsonFactory.getGson().fromJson(GsonFactory.getGson().toJsonTree(value), field.getGenericType());
             }
         }
         field.set(obj, value);
