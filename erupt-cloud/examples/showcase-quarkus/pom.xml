@@ -14,7 +14,7 @@
     <artifactId>erupt-cloud-example-showcase-quarkus</artifactId>
 
     <properties>
-        <quarkus.version>3.40.1</quarkus.version>
+        <quarkus.version>3.40.2.1</quarkus.version>
     </properties>
 
     <dependencyManagement>
