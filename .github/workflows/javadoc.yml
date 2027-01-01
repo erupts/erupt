@@ -124,7 +124,7 @@ jobs:
       url: ${{ steps.dep.outputs.page_url }}
     steps:
       - id: dep
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
 # ─── SETUP NOTES (do once) ──────────────────────────────────────────────────
 #
