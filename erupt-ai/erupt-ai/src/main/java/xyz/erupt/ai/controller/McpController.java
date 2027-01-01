@@ -21,6 +21,7 @@ import xyz.erupt.ai.mcp.McpAuthenticator;
 import xyz.erupt.ai.mcp.McpContext;
 import xyz.erupt.ai.mcp.McpGrant;
 import xyz.erupt.ai.mcp.McpProtocol;
+import xyz.erupt.ai.service.AiChangeService;
 import xyz.erupt.ai.service.LLMRoleService;
 import xyz.erupt.ai.vo.mcp.*;
 import xyz.erupt.core.config.GsonFactory;
@@ -62,6 +63,9 @@ public class McpController {
 
     @Resource
     private LLMRoleService llmRoleService;
+
+    @Resource
+    private AiChangeService aiChangeService;
 
     @Resource
     private ObjectProvider<McpAuthenticator> authenticators;
@@ -311,7 +315,7 @@ public class McpController {
                 .name(code)
                 .arguments(GsonFactory.getGson().toJson(null == params ? Map.of() : params))
                 .build();
-        return String.valueOf(AiToolboxManager.invokeGranted(request));
+        return String.valueOf(aiChangeService.invoke(request, null));
     }
 
 }

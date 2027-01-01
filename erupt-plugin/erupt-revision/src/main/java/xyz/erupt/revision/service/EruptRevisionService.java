@@ -63,7 +63,7 @@ public class EruptRevisionService {
     private static final Gson GSON = GsonFactory.getGson();
 
     // key of the display label kept next to a reference's primary key in a stored change
-    private static final String LABEL = "label";
+    public static final String LABEL = "label";
 
     private static final Set<EditType> REFERENCE_TYPES = EnumSet.of(EditType.REFERENCE_TABLE, EditType.REFERENCE_TREE,
             EditType.CHECKBOX, EditType.TRANSFER, EditType.TAB_TREE, EditType.TAB_TABLE_REFER);

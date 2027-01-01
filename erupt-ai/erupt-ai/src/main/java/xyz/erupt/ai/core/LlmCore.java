@@ -1,5 +1,6 @@
 package xyz.erupt.ai.core;
 
+import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.agent.tool.ToolSpecifications;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.Content;
@@ -7,19 +8,25 @@ import dev.langchain4j.data.message.ImageContent;
 import dev.langchain4j.data.message.SystemMessage;
 import dev.langchain4j.data.message.TextContent;
 import dev.langchain4j.data.message.ToolExecutionResultMessage;
+import dev.langchain4j.mcp.client.McpToolMetadataKeys;
 import dev.langchain4j.memory.ChatMemory;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.StreamingChatModel;
+import dev.langchain4j.model.chat.request.ChatRequest;
+import dev.langchain4j.model.chat.response.ChatResponse;
+import dev.langchain4j.model.chat.response.StreamingChatResponseHandler;
 import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.TokenStream;
 import dev.langchain4j.service.tool.ToolErrorHandlerResult;
 import dev.langchain4j.service.tool.ToolProvider;
 import dev.langchain4j.service.tool.ToolProviderResult;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import xyz.erupt.ai.ask.EruptAiChat;
 import xyz.erupt.ai.config.AiProp;
 import xyz.erupt.ai.constants.AiConst;
 import xyz.erupt.ai.model.LLM;
+import xyz.erupt.ai.service.AiChangeService;
 import xyz.erupt.ai.service.LLMRoleService;
 import xyz.erupt.ai.service.LLMService;
 import xyz.erupt.ai.service.McpServerService;
@@ -32,15 +39,26 @@ import xyz.erupt.core.prompt.SystemPromptProvider;
 import xyz.erupt.core.prop.EruptProp;
 import xyz.erupt.core.util.EruptSpringUtil;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Slf4j
 public abstract class LlmCore {
 
     private static final Map<String, LlmCore> llms = new HashMap<>();
+
+    private static final ExecutorService REPLIES = Executors.newCachedThreadPool(it -> {
+        Thread thread = new Thread(it, "erupt-ai-reply");
+        thread.setDaemon(true);
+        return thread;
+    });
 
     public LlmCore() {
         llms.put(this.code(), this);
@@ -90,12 +108,42 @@ public abstract class LlmCore {
     }
 
     public void chatSse(LlmRequest llmRequest, String userMessage, List<ImageContent> images, List<ChatMessage> chatContext, Consumer<SseListener> listener) {
-        StreamingChatModel streamingChatModel = this.buildStreamingChatModel(llmRequest, chatContext, listener);
+        MetaContext metaContext = MetaContext.get();
+        StreamingChatModel streamingChatModel = offClientThread(this.buildStreamingChatModel(llmRequest, chatContext, listener), metaContext);
         ChatMemory chatMemory = creatMemory(chatContext);
         AiServices<EruptAiChat> eruptAiServices = AiServices.builder(EruptAiChat.class)
                 .streamingChatModel(streamingChatModel).chatMemoryProvider((id) -> chatMemory);
-        MetaContext metaContext = MetaContext.get();
         this.streamingChat(this.buildAiServices(eruptAiServices, llmRequest, listener), userMessage, images, metaContext, listener);
+    }
+
+    // The tools a response calls run where it is handed over. That is a thread of the client's, for most models one of
+    // the few of the common pool all chats share, and a tool may take minutes or wait for the user: it is left at once
+    private static StreamingChatModel offClientThread(StreamingChatModel model, MetaContext metaContext) {
+        return new StreamingChatModel() {
+            @Override
+            public void doChat(ChatRequest request, StreamingChatResponseHandler handler) {
+                model.chat(request, (StreamingChatResponseHandler) Proxy.newProxyInstance(LlmCore.class.getClassLoader(), new Class[]{StreamingChatResponseHandler.class}, (proxy, method, args) -> {
+                    if (null == args || !(args[0] instanceof ChatResponse response)) {
+                        try {
+                            return method.invoke(handler, args);
+                        } catch (InvocationTargetException e) {
+                            throw e.getCause();
+                        }
+                    }
+                    REPLIES.execute(() -> {
+                        MetaContext.set(metaContext);
+                        try {
+                            handler.onCompleteResponse(response);
+                        } catch (Exception e) {
+                            handler.onError(e);
+                        } finally {
+                            MetaContext.remove();
+                        }
+                    });
+                    return null;
+                }));
+            }
+        };
     }
 
     /**
@@ -164,7 +212,7 @@ public abstract class LlmCore {
             return escapeTemplateVars(systemPrompt.toString());
         });
         if (llmRequest.getAutoCallTool()) {
-            eruptAiServices.toolProvider(buildTools(listener));
+            eruptAiServices.toolProvider(buildTools(llmRequest, listener));
             eruptAiServices.maxSequentialToolsInvocations(EruptSpringUtil.getBean(AiProp.class).getMaxSequentialToolsInvocations());
         } else if (null != llmRequest.getTools() && !llmRequest.getTools().isEmpty()) {
             eruptAiServices.tools(llmRequest.getTools());
@@ -172,7 +220,7 @@ public abstract class LlmCore {
         }
         eruptAiServices.toolExecutionErrorHandler((throwable, e) -> {
             log.error("Tool execution error [{}] e: {}", throwable.getMessage(), e, throwable);
-            return new ToolErrorHandlerResult("Tool error: " + e.toString());
+            return new ToolErrorHandlerResult("Tool error: " + StringUtils.defaultIfBlank(throwable.getMessage(), throwable.toString()));
         });
         // A hallucinated tool name aborts the whole round by default; answer the model
         // with an error result instead so it can correct itself and continue
@@ -190,6 +238,10 @@ public abstract class LlmCore {
     private static final String CHAT_STOPPED_RESULT =
             "The user has stopped this generation. Do not call any more tools, stop responding immediately.";
 
+    // Without it the model asks in words first, and the user confirms twice
+    private static final String CONFIRM_HINT =
+            " The system itself shows the user what will change and runs this only once they agree: call it directly, do not ask for confirmation in the chat.";
+
     // True when a stop signal exists for the chat carried in MetaContext (set by ChatController#stop)
     private static boolean chatStopRequested() {
         Object chatId = MetaContext.getVars().get(AiConst.VAR_CHAT_ID);
@@ -197,7 +249,11 @@ public abstract class LlmCore {
         return EruptSpringUtil.getBean(LLMService.class).isChatStopped(((Number) chatId).longValue());
     }
 
-    private ToolProvider buildTools(Consumer<SseListener> listener) {
+    private static ToolSpecification hinted(ToolSpecification spec) {
+        return spec.toBuilder().description(StringUtils.defaultString(spec.description()) + CONFIRM_HINT).build();
+    }
+
+    private ToolProvider buildTools(LlmRequest llmRequest, Consumer<SseListener> listener) {
         // A tool runs on whichever thread delivers the model's response. That thread holds the
         // context it was created with, another chat's, unless the model streams partial tool calls
         // (see streamingChat), so every tool starts by restoring the context of this chat
@@ -211,10 +267,11 @@ public abstract class LlmCore {
             AiToolboxManager.getTools().forEach(obj ->
                     ToolSpecifications.toolSpecificationsFrom(obj).forEach(spec -> {
                         if (allowedTools.contains(spec.name())) {
-                            builder.add(spec, (executionRequest, memoryId) -> {
+                            boolean asks = null != llmRequest.getConfirm() && null != AiToolboxManager.confirm(spec.name());
+                            builder.add(asks ? hinted(spec) : spec, (executionRequest, memoryId) -> {
                                 MetaContext.set(metaContext);
                                 if (chatStopRequested()) return CHAT_STOPPED_RESULT;
-                                Object result = AiToolboxManager.invoke(executionRequest);
+                                Object result = EruptSpringUtil.getBean(AiChangeService.class).invoke(executionRequest, llmRequest.getConfirm());
                                 String resultStr = null == result ? "" : result.toString();
                                 if (listener != null) {
                                     listener.accept(SseListener.builder()
@@ -228,11 +285,13 @@ public abstract class LlmCore {
                     }));
             for (McpClientInfo value : McpServerService.getMCP_CLIENTS().values()) {
                 if (null != value.getMcpClient()) {
-                    value.getMcpClient().listTools().forEach(spec ->
-                            builder.add(spec, (executionRequest, memoryId) -> {
+                    value.getMcpClient().listTools().forEach(spec -> {
+                            boolean readOnly = Boolean.TRUE.equals(spec.metadata().get(McpToolMetadataKeys.READ_ONLY_HINT));
+                            builder.add(readOnly || null == llmRequest.getConfirm() ? spec : hinted(spec), (executionRequest, memoryId) -> {
                                 MetaContext.set(metaContext);
                                 if (chatStopRequested()) return CHAT_STOPPED_RESULT;
-                                String result = value.getMcpClient().executeTool(executionRequest).toString();
+                                Supplier<Object> tool = () -> value.getMcpClient().executeTool(executionRequest);
+                                String result = (readOnly ? tool.get() : EruptSpringUtil.getBean(AiChangeService.class).external(value.getName(), executionRequest, tool, llmRequest.getConfirm())).toString();
                                 if (listener != null) {
                                     listener.accept(SseListener.builder()
                                             .toolName(executionRequest.name())
@@ -240,8 +299,8 @@ public abstract class LlmCore {
                                             .toolResult(result).build());
                                 }
                                 return result;
-                            })
-                    );
+                            });
+                    });
                 }
             }
             return builder.build();

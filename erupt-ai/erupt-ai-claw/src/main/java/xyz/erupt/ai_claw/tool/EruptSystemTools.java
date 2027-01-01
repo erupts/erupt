@@ -7,6 +7,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import xyz.erupt.ai_claw.prop.EruptAiClawProp;
 import xyz.erupt.ai_claw.util.ClawSandbox;
+import xyz.erupt.annotation.ai.AiConfirm;
 import xyz.erupt.annotation.ai.AiToolbox;
 
 import java.nio.file.Files;
@@ -59,6 +60,7 @@ public class EruptSystemTools {
             "Runs inside the current user's file sandbox by default; other working directories must be " +
             "allowlisted by the administrator. Prefer read-only commands. " +
             "Avoid destructive operations unless explicitly confirmed by the user.")
+    @AiConfirm(value = AiConfirm.Action.COMMAND, title = "The AI wants to run a command on the server")
     public String execShell(
             @P("Shell command to execute.") String command,
             @P("Working directory. Relative paths resolve against the sandbox root; empty means the sandbox root.") String workdir,

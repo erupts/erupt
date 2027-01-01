@@ -5,6 +5,7 @@ import dev.langchain4j.agent.tool.Tool;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import xyz.erupt.ai_claw.skill.SkillStore;
+import xyz.erupt.annotation.ai.AiConfirm;
 import xyz.erupt.annotation.ai.AiToolbox;
 
 import java.io.File;
@@ -25,6 +26,7 @@ public class EruptSkillAuthorTools {
             "Creates the skill folder and SKILL.md. " +
             "To add scripts or references, use writeSkillFile. " +
             "Add 'pinned: true' to the frontmatter to protect a skill from background archiving.")
+    @AiConfirm(value = AiConfirm.Action.OPERATE, title = "The AI wants to change a skill", unlogged = "skillMdContent")
     public String saveSkill(
             @P("Skill name (folder name, e.g. check_disk)") String skillName,
             @P("Full content of SKILL.md including YAML frontmatter:\n---\nname: skill-name\ndescription: when to use this skill\n---\n\n# Instructions\n...") String skillMdContent) {
@@ -43,6 +45,7 @@ public class EruptSkillAuthorTools {
             "Use this to fix a wrong or outdated instruction the moment you discover it while following a skill — " +
             "cheaper and safer than rewriting the whole file. oldText must match exactly once; " +
             "if it matches multiple places, retry with a longer anchor.")
+    @AiConfirm(value = AiConfirm.Action.OPERATE, title = "The AI wants to change a skill", unlogged = {"oldText", "newText"})
     public String patchSkill(
             @P("Skill name (folder name)") String skillName,
             @P("Exact text to find in SKILL.md (must be unique in the file)") String oldText,
@@ -69,6 +72,7 @@ public class EruptSkillAuthorTools {
 
     @Tool("Write a file inside a skill directory, e.g. scripts/run.sh or references/api_docs.md. " +
             "Creates parent directories automatically and overwrites the file if it already exists.")
+    @AiConfirm(value = AiConfirm.Action.OPERATE, title = "The AI wants to change a skill", unlogged = "content")
     public String writeSkillFile(
             @P("Skill name (folder name)") String skillName,
             @P("Relative file path inside the skill folder, e.g. scripts/run.sh") String relativePath,
@@ -88,6 +92,7 @@ public class EruptSkillAuthorTools {
     }
 
     @Tool("Delete a skill folder and all its contents.")
+    @AiConfirm(value = AiConfirm.Action.DELETE, title = "The AI wants to delete a skill")
     public String deleteSkill(
             @P("Skill name to delete (folder name)") String skillName) {
         if (SkillStore.isUnsafeName(skillName)) return "Error: invalid skill name.";

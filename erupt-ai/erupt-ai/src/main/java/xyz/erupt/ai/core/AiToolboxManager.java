@@ -18,6 +18,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Service;
+import xyz.erupt.annotation.ai.AiConfirm;
 import xyz.erupt.annotation.ai.AiToolbox;
 import xyz.erupt.annotation.fun.ChoiceFetchHandler;
 import xyz.erupt.annotation.fun.VLModel;
@@ -25,6 +26,7 @@ import xyz.erupt.core.config.GsonFactory;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.reflect.Parameter;
 import java.util.*;
 
 import static org.fusesource.jansi.Ansi.ansi;
@@ -63,6 +65,22 @@ public class AiToolboxManager implements ApplicationRunner, ChoiceFetchHandler<V
         return Collections.unmodifiableSet(names);
     }
 
+    private static Method method(String tool) {
+        Method method = aiMethodMap.get(tool);
+        return null != method ? method : grantedMethodMap.get(tool);
+    }
+
+    // null for a tool that changes nothing
+    public static AiConfirm confirm(String tool) {
+        Method method = method(tool);
+        return null == method ? null : method.getAnnotation(AiConfirm.class);
+    }
+
+    // the toolbox a tool belongs to
+    public static Object bean(String tool) {
+        return aiMethodBeanMap.get(tool);
+    }
+
     public static Object invoke(ToolExecutionRequest request) {
         return invoke(aiMethodMap.get(request.name()), request);
     }
@@ -71,8 +89,7 @@ public class AiToolboxManager implements ApplicationRunner, ChoiceFetchHandler<V
      * Invokes an exposed or a granted tool; the caller has checked the grant allows it.
      */
     public static Object invokeGranted(ToolExecutionRequest request) {
-        Method method = aiMethodMap.get(request.name());
-        return invoke(null != method ? method : grantedMethodMap.get(request.name()), request);
+        return invoke(method(request.name()), request);
     }
 
     /**
@@ -93,18 +110,27 @@ public class AiToolboxManager implements ApplicationRunner, ChoiceFetchHandler<V
         }
     }
 
+    // the arguments of a call, each as its parameter takes it. Only those the tool declares and in its order, whatever
+    // the model sent: they are shown to the user who agrees to them
+    public static JsonObject arguments(ToolExecutionRequest request) {
+        JsonObject arguments = new JsonObject();
+        if (StringUtils.isBlank(request.arguments())) return arguments;
+        JsonObject given = GsonFactory.getGson().fromJson(request.arguments(), JsonObject.class);
+        for (Parameter parameter : method(request.name()).getParameters()) {
+            if (given.has(parameter.getName())) arguments.add(parameter.getName(), structured(given.get(parameter.getName()), parameter.getType()));
+        }
+        return arguments;
+    }
+
     @SneakyThrows
     private static Object invoke(Method method, ToolExecutionRequest request) {
         if (null != method) {
             Object[] args = new Object[method.getParameterCount()];
-            if (StringUtils.isNotBlank(request.arguments())) {
-                JsonObject jsonObject = GsonFactory.getGson().fromJson(request.arguments(), JsonObject.class);
-                for (int i = 0; i < method.getParameters().length; i++) {
-                    String paramName = method.getParameters()[i].getName();
-                    if (jsonObject.has(paramName)) {
-                        args[i] = GsonFactory.getGson().fromJson(structured(jsonObject.get(paramName), method.getParameterTypes()[i]),
-                                method.getGenericParameterTypes()[i]);
-                    }
+            JsonObject jsonObject = arguments(request);
+            for (int i = 0; i < method.getParameters().length; i++) {
+                String paramName = method.getParameters()[i].getName();
+                if (jsonObject.has(paramName)) {
+                    args[i] = GsonFactory.getGson().fromJson(jsonObject.get(paramName), method.getGenericParameterTypes()[i]);
                 }
             }
             try {

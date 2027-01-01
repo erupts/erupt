@@ -11,8 +11,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.util.HtmlUtils;
 import xyz.erupt.annotation.sub_erupt.RowOperation;
 import xyz.erupt.annotation.sub_field.EditType;
 import xyz.erupt.core.annotation.EruptRecordOperate;
@@ -30,6 +32,7 @@ import xyz.erupt.security.config.EruptSecurityProp;
 import xyz.erupt.security.model.ReqBody;
 import xyz.erupt.security.tl.RequestBodyTL;
 import xyz.erupt.upms.constant.EruptReqHeaderConst;
+import xyz.erupt.upms.event.OperateEvent;
 import xyz.erupt.upms.model.EruptMenu;
 import xyz.erupt.upms.model.log.EruptOperateLog;
 import xyz.erupt.upms.service.EruptContextService;
@@ -105,6 +108,26 @@ public class OperationService {
                 });
             }
         }
+    }
+
+    // a transaction of its own: what did not happen is logged as well
+    @EventListener
+    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    public void record(OperateEvent event) {
+        if (!eruptSecurityProp.isRecordOperateLog()) return;
+        EruptOperateLog operate = new EruptOperateLog();
+        operate.setApiName(event.name());
+        operate.setReqAddr(event.address());
+        operate.setOperateUser(MetaContext.getUser().getName());
+        operate.setCreateTime(new Date());
+        operate.setTotalTime(event.time());
+        operate.setStatus(null == event.error());
+        operate.setErrorInfo(StringUtils.left(HtmlUtils.htmlEscape(StringUtils.defaultString(event.error())), 4000));
+        mask(event.before(), null);
+        mask(event.param(), null);
+        operate.setBeforeData(event.before().isEmpty() ? null : event.before().toString());
+        operate.setReqParam(event.param().toString());
+        entityManager.persist(operate);
     }
 
     private String findRequestParamVal(HttpServletRequest request) {
