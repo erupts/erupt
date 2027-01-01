@@ -23,6 +23,7 @@ import xyz.erupt.core.exception.EruptWebApiRuntimeException;
 import xyz.erupt.core.invoke.FieldPowerInvoke;
 import xyz.erupt.core.module.MetaUserinfo;
 import xyz.erupt.core.service.EruptCoreService;
+import xyz.erupt.core.service.EruptModifyService;
 import xyz.erupt.core.service.EruptService;
 import xyz.erupt.core.view.TableQuery;
 import xyz.erupt.core.widget.EruptWidget;
@@ -41,7 +42,6 @@ import xyz.erupt.upms.constant.EruptReqHeaderConst;
 import xyz.erupt.upms.constant.SessionKey;
 import xyz.erupt.upms.handler.UpmsFieldPowerHandler;
 import xyz.erupt.upms.model.EruptBoard;
-import xyz.erupt.upms.model.EruptBoardLayout;
 import xyz.erupt.upms.model.EruptMenu;
 import xyz.erupt.upms.model.EruptRole;
 import xyz.erupt.upms.model.EruptUser;
@@ -111,6 +111,9 @@ class WidgetTest extends EruptApplicationTests {
 
     @Resource
     private EruptService eruptService;
+
+    @Resource
+    private EruptModifyService eruptModifyService;
 
     @Resource
     private DataSource dataSource;
@@ -304,27 +307,102 @@ class WidgetTest extends EruptApplicationTests {
             board(bob, code);
             assertEquals(3, x(shared(code)));
 
-            // each tenant starts from the layout its own keeper set
-            as(alice, KEEPER);
-            tenantSessions.runBound("board-" + mark, () -> {
-                assertNull(shared(code));
-                save(code, layout(7));
-                assertEquals(7, x(shared(code)));
-            });
-            board(bob, code);
-            assertEquals(3, x(shared(code)));
-
-            transactionTemplate.executeWithoutResult(tx -> eruptDao.getEntityManager().merge(board).setStatus(false));
+            transactionTemplate.executeWithoutResult(tx -> eruptDao.lambdaQuery(EruptBoard.class).eq(EruptBoard::getCode, code).one().setStatus(false));
             assertNull(eruptBoardService.board(code), "switched off");
             assertEquals(List.of(HOME), eruptBoardService.boards().stream().map(BoardVo::code).toList());
         } finally {
-            tenantSessions.runAs("board-" + mark, em -> eruptDao.lambdaQuery(em, EruptBoardLayout.class).eq(EruptBoardLayout::getBoard, code).delete());
-            transactionTemplate.executeWithoutResult(tx -> {
-                eruptBoardService.afterDelete(board);
-                eruptDao.delete(eruptDao.getEntityManager().merge(board));
-            });
-            assertEquals(0, eruptDao.lambdaQuery(EruptBoardLayout.class).eq(EruptBoardLayout::getBoard, code).count(), "its layouts go with it");
+            drop(board);
         }
+    }
+
+    // A tenant is given the platform's workbench until its keeper arranges one of its own, and again once that is given up.
+    // What it does stays its own: the platform and the next tenant see none of it
+    @Test
+    void aTenantArrangesAWorkbenchOfItsOwn() {
+        String tenant = "board-" + mark, other = "other-" + mark;
+        workbench(code -> {
+            as(alice, KEEPER);
+            save(code, layout(3));
+            within(tenant, () -> {
+                as(tenant, bob, KEEPER);
+                assertNull(eruptBoardService.board(code), "the platform's is not a tenant's to look after without a menu of it");
+                assertThrows(EruptWebApiRuntimeException.class, () -> save(code, layout(7)));
+                board(tenant, bob, code, KEEPER);
+                assertEquals(3, x(shared(code)), "starts from the platform's");
+                assertEquals(List.of(HOME, code), eruptBoardService.boards().stream().map(BoardVo::code).toList());
+                assertFalse(eruptBoardService.board(code).kept(), "nothing of its own to give up");
+                save(code, null);
+                assertEquals(3, x(shared(code)), "nor the platform's");
+                save(code, layout(7));
+                save(code, layout(8));
+                assertEquals(8, x(shared(code)));
+                assertTrue(eruptBoardService.board(code).kept() && eruptBoardService.board(code).brought(), "and can be given up");
+                assertEquals(List.of(HOME, code), eruptBoardService.boards().stream().map(BoardVo::code).toList(), "listed once");
+            });
+            within(other, () -> {
+                board(other, bob, code);
+                assertEquals(3, x(shared(code)));
+            });
+            as(alice, KEEPER);
+            assertEquals(3, x(shared(code)));
+            assertEquals(1, eruptDao.lambdaQuery(EruptBoard.class).eq(EruptBoard::getCode, code).count());
+            save(code, null);
+            assertNull(shared(code));
+            assertEquals("Sales", eruptBoardService.board(code).name(), "a workbench given up is still one");
+            within(tenant, () -> {
+                board(tenant, bob, code, KEEPER);
+                assertEquals(8, x(shared(code)));
+                transactionTemplate.executeWithoutResult(tx -> eruptDao.lambdaQuery(EruptBoard.class).eq(EruptBoard::getCode, code).one().setStatus(false));
+                assertNull(eruptBoardService.board(code), "switched off for itself");
+                transactionTemplate.executeWithoutResult(tx -> eruptDao.lambdaQuery(EruptBoard.class).eq(EruptBoard::getCode, code).one().setStatus(true));
+                save(code, null);
+                assertEquals(0, eruptDao.lambdaQuery(EruptBoard.class).eq(EruptBoard::getCode, code).count());
+                assertNotNull(eruptBoardService.board(code), "the platform's again");
+            });
+        });
+    }
+
+    // its widgets are shown whatever menus the reader holds, so no other tenant is given them
+    @Test
+    void aHomePageIsNeverAnotherTenants() {
+        String tenant = "home-" + mark;
+        try {
+            as(alice, SUPER);
+            save(HOME, layout(2));
+            within(tenant, () -> {
+                as(tenant, bob, SUPER);
+                assertNull(shared(HOME));
+                assertThrows(EruptWebApiRuntimeException.class, () -> eruptBoardService.data(GREETING, "a", null));
+                save(HOME, layout(5));
+                assertEquals(5, x(shared(HOME)));
+            });
+            as(alice, SUPER);
+            assertEquals(2, x(shared(HOME)));
+            TableQuery listed = new TableQuery();
+            listed.setPageIndex(1);
+            listed.setPageSize(100);
+            assertTrue(eruptService.getEruptData(EruptCoreService.getErupt(EruptBoard.class.getSimpleName()), listed, null).getList().stream()
+                    .noneMatch(it -> HOME.equals(it.get("code"))), "no workbench, not listed");
+        } finally {
+            tenantSessions.runAs(tenant, em -> eruptDao.lambdaQuery(em, EruptBoard.class).eq(EruptBoard::getCode, HOME).delete());
+            as(alice, SUPER);
+            save(HOME, null);
+        }
+    }
+
+    // renaming a workbench in the list leaves how it is arranged alone
+    @Test
+    void aWorkbenchRenamedStaysArranged() {
+        workbench(code -> {
+            as(alice, KEEPER);
+            save(code, layout(3));
+            JsonObject row = new JsonObject();
+            row.addProperty("id", eruptDao.lambdaQuery(EruptBoard.class).eq(EruptBoard::getCode, code).one().getId());
+            row.addProperty("name", "Renamed");
+            row.addProperty("status", true);
+            eruptModifyService.updateEruptData(EruptCoreService.getErupt(EruptBoard.class.getSimpleName()), row);
+            assertEquals(List.of("Renamed", 3), List.of(eruptBoardService.board(code).name(), x(shared(code))));
+        });
     }
 
     // The workbench a module brings is laid out by its file until somebody arranges it, in every tenant
@@ -342,14 +420,17 @@ class WidgetTest extends EruptApplicationTests {
         assertNotEquals(title, number.getTitle(), "said in the reader's language");
         try {
             save(code, List.of(number));
-            assertTrue(eruptDao.lambdaQuery(EruptBoardLayout.class).eq(EruptBoardLayout::getBoard, code).one().getConfig().contains(title), "kept in every one");
+            assertTrue(eruptDao.lambdaQuery(EruptBoard.class).eq(EruptBoard::getCode, code).one().getConfig().contains(title), "kept in every one");
             eruptBoardService.seed();
             assertEquals(1, shared(code).size(), "arranged, it stays so");
             assertTrue(eruptBoardService.board(code).kept() && eruptBoardService.board(code).brought(), "and can be given up");
             board(bob, code, logins);
             assertEquals(List.of(number.getX(), number.getCols()), places(code), "for a reader too");
             as(alice, menus);
-            tenantSessions.runBound("brought-" + mark, () -> assertEquals(brought.size(), shared(code).size(), "each tenant starts from it"));
+            within("brought-" + mark, () -> {
+                board("brought-" + mark, alice, code, menus);
+                assertEquals(1, shared(code).size(), "a tenant starts from it as the platform arranged it");
+            });
         } finally {
             as(alice, menus);
             save(code, null);
@@ -760,11 +841,16 @@ class WidgetTest extends EruptApplicationTests {
         try {
             trial.accept(board.getCode());
         } finally {
-            transactionTemplate.executeWithoutResult(tx -> {
-                eruptBoardService.afterDelete(board);
-                eruptDao.delete(eruptDao.getEntityManager().merge(board));
-            });
+            drop(board);
         }
+    }
+
+    private void drop(EruptBoard board) {
+        transactionTemplate.executeWithoutResult(tx -> eruptDao.lambdaQuery(EruptBoard.class).eq(EruptBoard::getCode, board.getCode()).list().forEach(eruptDao::delete));
+    }
+
+    private void within(String tenant, Runnable work) {
+        tenantSessions.runBound(tenant, work);
     }
 
     private List<WidgetTile> layout(int x) {
@@ -848,7 +934,11 @@ class WidgetTest extends EruptApplicationTests {
 
     // a session of the user holding the menu of a workbench
     private void board(EruptUser user, String code, String... menus) {
-        as(user);
+        board(null, user, code, menus);
+    }
+
+    private void board(String tenant, EruptUser user, String code, String... menus) {
+        as(tenant, user);
         EruptMenu menu = new EruptMenu();
         menu.setType(EruptBoard.MENU_TYPE);
         Map<String, Object> held = new HashMap<>(Map.of(code.toLowerCase(), menu));
@@ -875,6 +965,10 @@ class WidgetTest extends EruptApplicationTests {
 
     // a session of the user holding the given menus
     private void as(EruptUser user, String... menus) {
+        as(null, user, menus);
+    }
+
+    private void as(String tenant, EruptUser user, String... menus) {
         String token = "widget-" + mark + "-" + user.getId();
         MetaUserinfo info = new MetaUserinfo();
         info.setId(user.getId());
@@ -886,7 +980,7 @@ class WidgetTest extends EruptApplicationTests {
         for (String menu : menus) menuMap.put(menu.toLowerCase(), new EruptMenu());
         if (!menuMap.isEmpty()) eruptSessionService.putMap(SessionKey.MENU_VALUE_MAP + token, menuMap, 10, TimeUnit.MINUTES);
         MetaContext.remove();
-        MetaContext.register(new MetaUser(user.getId(), user.getAccount(), user.getName()));
+        MetaContext.register(new MetaUser(user.getId(), user.getAccount(), user.getName(), tenant));
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader(EruptReqHeaderConst.ERUPT_HEADER_TOKEN, token);
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));

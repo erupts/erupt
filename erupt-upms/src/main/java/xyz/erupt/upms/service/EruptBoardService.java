@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import jakarta.annotation.Resource;
+import jakarta.persistence.EntityManager;
 import lombok.SneakyThrows;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.core.io.ClassPathResource;
@@ -18,15 +19,18 @@ import xyz.erupt.core.util.Erupts;
 import xyz.erupt.core.widget.EruptWidget;
 import xyz.erupt.jpa.dao.EruptDao;
 import xyz.erupt.linq.lambda.LambdaSee;
+import xyz.erupt.upms.helper.UpmsTenant;
 import xyz.erupt.upms.model.EruptBoard;
-import xyz.erupt.upms.model.EruptBoardLayout;
 import xyz.erupt.upms.model.EruptMenu;
+import xyz.erupt.upms.tenant.UpmsTenantIdentifierResolver;
+import xyz.erupt.upms.tenant.UpmsTenantSessions;
 import xyz.erupt.upms.vo.BoardVo;
 import xyz.erupt.upms.vo.WidgetTile;
 import xyz.erupt.upms.vo.WidgetVo;
 
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -68,16 +72,26 @@ public class EruptBoardService implements DataProxy<EruptBoard> {
     @Resource
     private EruptModuleStore eruptModuleStore;
 
+    @Resource
+    private UpmsTenantSessions tenantSessions;
+
+    @Resource
+    private UpmsTenantIdentifierResolver tenantResolver;
+
     // null: no such board, switched off, or not the user's to open. One answer for the three, a code is not to be probed
     public BoardVo board(String code) {
         EruptBoard board = this.opened(code);
-        return null == board ? null : this.vo(code, board);
+        return null == board ? null : this.vo(board);
     }
 
     // every board the user may open, the home page first
     public List<BoardVo> boards() {
-        return Stream.concat(Stream.of(this.board(EruptBoard.HOME)), eruptDao.lambdaQuery(EruptBoard.class).eq(EruptBoard::getStatus, true).orderBy(EruptBoard::getName).list().stream()
-                .filter(it -> this.opens(it.getCode())).map(it -> this.vo(it.getCode(), it))).toList();
+        Map<String, EruptBoard> boards = new HashMap<>();
+        this.platform(em -> eruptDao.lambdaQuery(em, EruptBoard.class).list()).forEach(it -> boards.put(it.getCode(), it));
+        eruptDao.lambdaQuery(EruptBoard.class).list().forEach(it -> boards.put(it.getCode(), it));
+        boards.remove(EruptBoard.HOME);
+        return Stream.concat(Stream.of(this.board(EruptBoard.HOME)), boards.values().stream().filter(this::opens)
+                .sorted(Comparator.comparing(EruptBoard::getName)).map(this::vo)).toList();
     }
 
     // the widgets the user may place, and what it takes to draw the home page
@@ -97,18 +111,18 @@ public class EruptBoardService implements DataProxy<EruptBoard> {
     }
 
     private Stream<WidgetTile> home(Map<String, EruptWidget<?>> widgets) {
-        return Stream.ofNullable(this.shared(EruptBoard.HOME, widgets)).flatMap(List::stream);
+        return Stream.ofNullable(this.shared(this.opened(EruptBoard.HOME), widgets)).flatMap(List::stream);
     }
 
-    private BoardVo vo(String code, EruptBoard board) {
+    private BoardVo vo(EruptBoard board) {
         Map<String, EruptWidget<?>> widgets = eruptWidgetService.known();
-        EruptBoardLayout layout = this.layout(code);
-        List<WidgetTile> tiles = this.shared(code, widgets), sees = this.seen(code, tiles, widgets);
+        String code = board.getCode();
+        List<WidgetTile> tiles = this.shared(board, widgets), sees = this.seen(code, tiles, widgets);
         boolean keeper = this.keeper(code);
         // what a module brings closes up for a reader too; its keeper sees it as everyone would be given it
-        if (!keeper && null != sees && null == layout) spread(sees);
-        return new BoardVo(code, said(board.getName()), null == sees ? null : new BoardVo.Layout(sees, Optional.ofNullable(layout).map(EruptBoardLayout::getRefresh).orElse(USUAL)), keeper,
-                null != layout, file(code).exists(), null != tiles && !tiles.isEmpty() && sees.isEmpty());
+        if (!keeper && null != sees && null == board.getConfig()) spread(sees);
+        return new BoardVo(code, said(board.getName()), null == sees ? null : new BoardVo.Layout(sees, Optional.ofNullable(board.getRefresh()).orElse(USUAL)), keeper,
+                this.own(board) && null != board.getConfig(), file(code).exists() || this.standsIn(board), null != tiles && !tiles.isEmpty() && sees.isEmpty());
     }
 
     // Without the tiles that are not the user's to see, and those no module offers any more
@@ -126,36 +140,47 @@ public class EruptBoardService implements DataProxy<EruptBoard> {
     /**
      * Sets the layout of a board, which is everyone's.
      *
-     * @param laid the layout, null to drop it: the home page goes back to the welcome page, a module's workbench to
-     *             what the module brings, any other to none
+     * @param laid the layout, null to drop it: the home page goes back to the welcome page, a tenant's workbench to the
+     *             platform's, a module's to what the module brings, any other to none
      */
     @Transactional
     public void save(String code, BoardVo.Layout laid) {
         Erupts.powerLegal(this.keeper(code));
-        if (null == this.opened(code)) throw new EruptWebApiRuntimeException(I18nTranslate.$translate("upms.board_unknown"));
-        EruptBoardLayout layout = this.layout(code);
+        EruptBoard board = this.opened(code);
+        if (null == board) throw new EruptWebApiRuntimeException(I18nTranslate.$translate("upms.board_unknown"));
         if (null == laid) {
-            if (null != layout) eruptDao.delete(layout);
+            if (this.standsIn(board)) eruptDao.delete(board);
+            else if (this.own(board)) this.lay(board, null, null);
             return;
         }
         if (null == laid.tiles() || !REFRESH.contains(laid.refresh())) throw illegal();
-        String json = gson.toJson(this.kept(code, laid.tiles()));
+        String json = gson.toJson(this.kept(board, laid.tiles()));
         if (json.getBytes(StandardCharsets.UTF_8).length > MAX_CONFIG) throw illegal();
-        if (null == layout) {
-            layout = new EruptBoardLayout();
-            layout.setBoard(code);
-            eruptDao.persist(layout);
-        }
-        layout.setConfig(json);
-        layout.setRefresh(laid.refresh());
-        layout.setUpdateTime(new Date());
+        EruptBoard own = this.own(board) ? board : this.copy(board);
+        this.lay(own, json, laid.refresh());
+        if (null == own.getId()) eruptDao.persist(own);
+    }
+
+    // the platform's is not a tenant's to change: from here on it has its own
+    private EruptBoard copy(EruptBoard board) {
+        EruptBoard copy = new EruptBoard();
+        copy.setCode(board.getCode());
+        copy.setName(board.getName());
+        copy.setRemark(board.getRemark());
+        return copy;
+    }
+
+    private void lay(EruptBoard board, String config, Integer refresh) {
+        board.setConfig(config);
+        board.setRefresh(refresh);
     }
 
     // The layout as it is to be stored: what the page sends holds only what its user was sent. What was kept from
     // them was not theirs to change or take out, and stays as it was for those who may see it
-    private List<WidgetTile> kept(String code, List<WidgetTile> tiles) {
+    private List<WidgetTile> kept(EruptBoard board, List<WidgetTile> tiles) {
+        String code = board.getCode();
         Map<String, EruptWidget<?>> widgets = eruptWidgetService.known();
-        List<WidgetTile> shared = Optional.ofNullable(this.shared(code, widgets)).orElse(List.of());
+        List<WidgetTile> shared = Optional.ofNullable(this.shared(board, widgets)).orElse(List.of());
         Map<String, WidgetTile> before = new HashMap<>();
         shared.forEach(it -> before.put(it.getId(), it));
         List<WidgetTile> kept = new ArrayList<>();
@@ -184,18 +209,49 @@ public class EruptBoardService implements DataProxy<EruptBoard> {
         return new EruptWebApiRuntimeException(I18nTranslate.$translate("Illegal home layout"));
     }
 
-    // The home page is everyone's and has no definition, so it is answered with one made up for it. A workbench
-    // is open while it is switched on, to whoever holds a menu of it, and to who looks after the workbenches:
-    // they arrange it before it has a menu
+    // The home page is everyone's, arranged or not. A workbench is open while it is switched on
     private EruptBoard opened(String code) {
-        if (EruptBoard.HOME.equals(code)) return new EruptBoard();
-        EruptBoard board = eruptDao.lambdaQuery(EruptBoard.class).eq(EruptBoard::getCode, code).eq(EruptBoard::getStatus, true).one();
-        return null != board && this.opens(code) ? board : null;
+        EruptBoard board = this.find(code);
+        if (EruptBoard.HOME.equals(code)) return null == board ? home() : board;
+        return null != board && this.opens(board) ? board : null;
     }
 
-    private boolean opens(String code) {
-        EruptMenu menu = eruptUserService.getEruptMenuByValue(code);
-        return this.keeper(code) || null != menu && EruptBoard.MENU_TYPE.equals(menu.getType());
+    private static EruptBoard home() {
+        EruptBoard home = new EruptBoard();
+        home.setCode(EruptBoard.HOME);
+        return home;
+    }
+
+    // To whoever holds a menu of it, and to who looks after the workbenches: they arrange it before it has a menu.
+    // Those of the platform are not a tenant's to look after, it opens what its menus give it
+    private boolean opens(EruptBoard board) {
+        if (!Boolean.TRUE.equals(board.getStatus())) return false;
+        EruptMenu menu = eruptUserService.getEruptMenuByValue(board.getCode());
+        return this.own(board) && this.keeper(board.getCode()) || null != menu && EruptBoard.MENU_TYPE.equals(menu.getType());
+    }
+
+    // the tenant's own, or the platform's, which is never anyone else's home page
+    private EruptBoard find(String code) {
+        EruptBoard own = eruptDao.lambdaQuery(EruptBoard.class).eq(EruptBoard::getCode, code).one();
+        return null != own || EruptBoard.HOME.equals(code) ? own : this.platform(code);
+    }
+
+    private EruptBoard platform(String code) {
+        return this.platform(em -> eruptDao.lambdaQuery(em, EruptBoard.class).eq(EruptBoard::getCode, code).one());
+    }
+
+    private <T> T platform(Function<EntityManager, T> query) {
+        return tenantSessions.callAs(UpmsTenant.PLATFORM, query);
+    }
+
+    // one nobody stored yet is its tenant's to store
+    private boolean own(EruptBoard board) {
+        return null == board.getTenantId() || tenantResolver.resolveCurrentTenantIdentifier().equals(board.getTenantId());
+    }
+
+    // a tenant's row in place of one of the platform
+    private boolean standsIn(EruptBoard board) {
+        return !EruptBoard.HOME.equals(board.getCode()) && !UpmsTenant.isPlatform(board.getTenantId()) && null != this.platform(board.getCode());
     }
 
     // who may edit a workbench looks after them all; the home page shows everyone what is on it, menu or none
@@ -203,15 +259,9 @@ public class EruptBoardService implements DataProxy<EruptBoard> {
         return EruptBoard.HOME.equals(code) ? eruptUserService.getSimpleUserInfo().isSuperAdmin() : null != eruptUserService.getEruptMenuByValue(EruptBoard.EDIT_PERMISSION);
     }
 
-    private List<WidgetTile> tiles(String code) {
-        EruptBoardLayout layout = this.layout(code);
-        return null == layout ? null : gson.fromJson(layout.getConfig(), TILES);
-    }
-
     // what a board's users start from: as its keeper left it, or as the module that brings it lays it out
-    private List<WidgetTile> shared(String code, Map<String, EruptWidget<?>> widgets) {
-        List<WidgetTile> kept = this.tiles(code);
-        return null == kept ? this.brought(code, widgets) : kept;
+    private List<WidgetTile> shared(EruptBoard board, Map<String, EruptWidget<?>> widgets) {
+        return null == board.getConfig() ? this.brought(board.getCode(), widgets) : gson.fromJson(board.getConfig(), TILES);
     }
 
     // where a module lays out the workbench it brings
@@ -249,10 +299,6 @@ public class EruptBoardService implements DataProxy<EruptBoard> {
         return null == text ? null : I18nTranslate.$translate(text);
     }
 
-    private EruptBoardLayout layout(String code) {
-        return eruptDao.lambdaQuery(EruptBoardLayout.class).eq(EruptBoardLayout::getBoard, code).one();
-    }
-
     // ---------- the workbench list ----------
 
     /**
@@ -277,12 +323,6 @@ public class EruptBoardService implements DataProxy<EruptBoard> {
     @Override
     public void beforeAdd(EruptBoard board) {
         board.setCode(Erupts.generateCode());
-    }
-
-    // a workbench defined later under the same code must not come up in the layouts of this one
-    @Override
-    public void afterDelete(EruptBoard board) {
-        eruptDao.lambdaQuery(EruptBoardLayout.class).eq(EruptBoardLayout::getBoard, board.getCode()).list().forEach(eruptDao::delete);
     }
 
 }
