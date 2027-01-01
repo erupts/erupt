@@ -1,0 +1,9 @@
+[
+  {"code": "upms.users", "x": 0, "y": 0, "cols": 6, "rows": 2},
+  {"code": "upms.online", "x": 6, "y": 0, "cols": 6, "rows": 2},
+  {"code": "upms.data", "x": 12, "y": 0, "cols": 6, "rows": 2, "config": {"erupt": "EruptLoginLog", "show": "NUMBER", "filters": [{"key": "loginTime", "days": 7}]}, "title": "board.logins", "icon": "fa fa-sign-in", "hue": "TEAL"},
+  {"code": "upms.data", "x": 18, "y": 0, "cols": 6, "rows": 2, "config": {"erupt": "EruptUser", "show": "NUMBER", "filters": [{"key": "mfaEnabled", "expression": "EQ", "value": false}, {"key": "status", "expression": "EQ", "value": true}]}, "title": "board.no_mfa", "icon": "fa fa-shield", "hue": "AMBER"},
+  {"code": "upms.login-log", "x": 0, "y": 2, "cols": 16, "rows": 7},
+  {"code": "upms.data", "x": 16, "y": 2, "cols": 8, "rows": 7, "config": {"erupt": "EruptUser", "show": "LIST", "filters": [{"key": "isAdmin", "expression": "EQ", "value": true}], "rows": 8, "columns": ["account", "name", "status"]}, "title": "board.super_admins"},
+  {"code": "upms.operate-log", "x": 0, "y": 9, "cols": 24, "rows": 6}
+]

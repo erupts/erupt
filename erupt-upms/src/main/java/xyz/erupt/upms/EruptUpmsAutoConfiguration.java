@@ -90,6 +90,7 @@ public class EruptUpmsAutoConfiguration implements EruptModule {
         menus.add(audit);
         menus.add(MetaMenu.createSimpleMenu("$home", "Home", "/", null, 0, "fa fa-home", MenuTypeEnum.ROUTER.getCode(), MenuStatus.OPEN));
         // System Management: people, permissions and the platform itself
+        menus.add(EruptBoard.menu("accounts", "Accounts & Security", "fa fa-shield", manager, -10));
         menus.add(MetaMenu.createEruptClassMenu(EruptMenu.class, manager, 0, MenuTypeEnum.TREE));
         menus.add(MetaMenu.createEruptClassMenu(EruptRole.class, manager, 10));
         menus.add(MetaMenu.createEruptClassMenu(EruptOrg.class, manager, 20, MenuTypeEnum.TREE));

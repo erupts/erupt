@@ -13,7 +13,6 @@ import xyz.erupt.annotation.sub_field.ViewType;
 import xyz.erupt.core.constant.EruptConst;
 import xyz.erupt.core.context.MetaContext;
 import xyz.erupt.core.context.MetaErupt;
-import xyz.erupt.core.exception.EruptWebApiRuntimeException;
 import xyz.erupt.core.i18n.I18nTranslate;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.service.EruptService;
