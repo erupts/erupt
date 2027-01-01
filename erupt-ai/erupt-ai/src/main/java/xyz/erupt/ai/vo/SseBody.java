@@ -18,6 +18,9 @@ public class SseBody {
 
     private String data;
 
+    // Present only on resumable streams so fetch-based clients know which generation to resume
+    private String generationId;
+
     public SseBody(SseEvent even, String data) {
         this.data = data;
         this.event = even;
