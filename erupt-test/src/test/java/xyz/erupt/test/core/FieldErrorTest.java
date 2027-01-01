@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import xyz.erupt.core.context.MetaContext;
 import xyz.erupt.core.context.MetaUser;
 import xyz.erupt.core.exception.EruptApiErrorTip;
+import xyz.erupt.core.i18n.I18nTranslate;
 import xyz.erupt.core.service.EruptCoreService;
 import xyz.erupt.core.service.EruptModifyService;
 import xyz.erupt.core.util.EruptUtil;
@@ -18,7 +19,9 @@ import xyz.erupt.core.view.R;
 import xyz.erupt.test.EruptApplicationTests;
 import xyz.erupt.test.model.edit.*;
 import xyz.erupt.test.model.erupt.CellEditRowModel;
+import xyz.erupt.upms.model.EruptMenu;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -104,6 +107,25 @@ class FieldErrorTest extends EruptApplicationTests {
         data.addProperty("age", 151);
         data.addProperty("quantity", 1);
         assertEquals("age", refusedField(NumberModel.class, data));
+    }
+
+    private static String refusal(Class<?> clazz, String field, Number value) {
+        JsonObject data = new JsonObject();
+        data.addProperty(field, value);
+        R<Void> result = EruptUtil.validateEruptValue(model(clazz), data);
+        return null == result.getErrors() ? null : result.getErrors().stream().filter(e -> field.equals(e.getField())).map(R.FieldError::getMessage).findFirst().orElse(null);
+    }
+
+    @Test
+    void integerFieldSaysWhatItCannotHold() {
+        assertTrue(refusal(NumberModel.class, "age", 2.345).endsWith(I18nTranslate.$translate("erupt.value.integer")));
+        assertTrue(refusal(NumberModel.class, "age", 3000000000L).contains(String.valueOf(Integer.MAX_VALUE)));
+        assertTrue(refusal(NumberModel.class, "age", -3000000000L).contains(String.valueOf(Integer.MIN_VALUE)));
+        assertTrue(refusal(NumberModel.class, "balance", new BigDecimal("1e1000000000")).contains(String.valueOf(Long.MAX_VALUE)));
+        assertNull(refusal(NumberModel.class, "age", 2.0));
+        assertNull(refusal(NumberModel.class, "balance", 3000000000L), "a long holds it");
+        // refused before the record is read for DataProxy#validate, which would throw Gson's own exception
+        assertTrue(refusal(EruptMenu.class, "sort", 2.5).endsWith(I18nTranslate.$translate("erupt.value.integer")));
     }
 
     @Test

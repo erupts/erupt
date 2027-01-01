@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ClassUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 import xyz.erupt.annotation.EruptField;
@@ -42,6 +43,7 @@ import xyz.erupt.core.view.R;
 import xyz.erupt.linq.lambda.LambdaSee;
 
 import java.lang.reflect.Field;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.net.URL;
 import java.time.LocalDate;
@@ -521,6 +523,10 @@ public class EruptUtil {
                         if (!NumberUtils.isCreatable(value.getAsString())) {
                             return R.error(edit.title() + " " + I18nTranslate.$translate("erupt.must.number"));
                         }
+                        String refusal = null == field.getField() ? null : refuseInteger(field.getField().getType(), value.getAsString());
+                        if (null != refusal) {
+                            return R.error(edit.title() + " " + refusal);
+                        }
                         break;
                     case INPUT:
                         if (!AnnotationConst.EMPTY_STR.equals(edit.inputType().regex())) {
@@ -542,6 +548,33 @@ public class EruptUtil {
             }
         }
         return R.ok();
+    }
+
+    private static final Map<Class<?>, long[]> INTEGER_RANGES = Map.of(
+            Byte.class, new long[]{Byte.MIN_VALUE, Byte.MAX_VALUE},
+            Short.class, new long[]{Short.MIN_VALUE, Short.MAX_VALUE},
+            Integer.class, new long[]{Integer.MIN_VALUE, Integer.MAX_VALUE},
+            Long.class, new long[]{Long.MIN_VALUE, Long.MAX_VALUE});
+
+    // Why an integer field cannot hold a number, said before Gson throws on it; null when it can, or is no integer field
+    private static String refuseInteger(Class<?> type, String value) {
+        long[] range = INTEGER_RANGES.get(ClassUtils.primitiveToWrapper(type));
+        if (null == range) return null;
+        BigDecimal number;
+        try {
+            number = new BigDecimal(value);
+        } catch (NumberFormatException e) {
+            // 0x1F, 1L: a number to isCreatable, not to Gson
+            return I18nTranslate.$translate("erupt.must.number");
+        }
+        // the range first: it is cheap whatever the exponent
+        if (number.compareTo(BigDecimal.valueOf(range[0])) < 0) {
+            return I18nTranslate.$translate("erupt.value.min").replace("{0}", String.valueOf(range[0]));
+        }
+        if (number.compareTo(BigDecimal.valueOf(range[1])) > 0) {
+            return I18nTranslate.$translate("erupt.value.max").replace("{0}", String.valueOf(range[1]));
+        }
+        return number.stripTrailingZeros().scale() > 0 ? I18nTranslate.$translate("erupt.value.integer") : null;
     }
 
     /**
