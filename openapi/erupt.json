@@ -93,6 +93,10 @@
       "description": "Developer tools"
     },
     {
+      "name": "Home widgets",
+      "description": "Home widgets"
+    },
+    {
       "name": "Framework",
       "description": "Framework"
     },
@@ -3777,6 +3781,17 @@
             "description": "Name of the @Erupt class the request is scoped to. Must match the {erupt} path segment, or name the parent erupt when the path addresses a nested erupt (tab, sub-form, reference).",
             "required": true,
             "name": "erupt"
+          },
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "header",
+            "description": "Model the form is nested in, when it is a sub-form or the form of a row operation",
+            "required": false,
+            "example": "",
+            "name": "eruptParent"
           }
         ],
         "security": [
@@ -5687,6 +5702,390 @@
         ]
       }
     },
+    "/erupt-api/widget": {
+      "get": {
+        "summary": "Widgets the current user may place.",
+        "deprecated": false,
+        "tags": [
+          "Home widgets"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RListWidgetVo"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "list_1",
+        "parameters": [],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      }
+    },
+    "/erupt-api/widget/tables": {
+      "get": {
+        "summary": "The erupts the current user may make a business data tile of.",
+        "deprecated": false,
+        "tags": [
+          "Home widgets"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RListString"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "tables",
+        "parameters": [],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      }
+    },
+    "/erupt-api/widget/data/{code}": {
+      "post": {
+        "summary": "Data of one tile, in the shape of its widget's kind.",
+        "deprecated": false,
+        "description": "A tile that cannot be answered says why in message, with success false: a board shows it in the tile and goes on. Status WARNING: its settings are at fault, asking again is no use.",
+        "tags": [
+          "Home widgets"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "data",
+        "parameters": [
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "path",
+            "description": "  Widget code",
+            "required": true,
+            "name": "code"
+          }
+        ],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      }
+    },
+    "/erupt-api/widget/boards": {
+      "get": {
+        "summary": "The boards the current user may open, laid out as {@link #board} answers.",
+        "deprecated": false,
+        "tags": [
+          "Home widgets"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RListBoardVo"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "boards",
+        "parameters": [],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      }
+    },
+    "/erupt-api/widget/board/{board}": {
+      "get": {
+        "summary": "A board as its page opens it: the layout the user made of it and the one everyone starts from.\nNull for a board that is not there, is switched off, or is not the user's to open.",
+        "deprecated": false,
+        "tags": [
+          "Home widgets"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RBoardVo"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "board",
+        "parameters": [
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "path",
+            "description": "\"home\", or the code of a workbench",
+            "required": true,
+            "name": "board"
+          }
+        ],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Save the current user's layout of a board; a null body goes back to the one everyone starts from.",
+        "deprecated": false,
+        "tags": [
+          "Home widgets"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WidgetTile"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "save",
+        "parameters": [
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "path",
+            "description": "No comments found.",
+            "required": true,
+            "name": "board"
+          }
+        ],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      }
+    },
+    "/erupt-api/widget/board/{board}/shared": {
+      "put": {
+        "summary": "Set the layout a board's users start from, for who looks after the workbenches; a null body takes it away.",
+        "deprecated": false,
+        "tags": [
+          "Home widgets"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WidgetTile"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/R"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing or expired"
+          },
+          "403": {
+            "description": "The session has no permission on this menu or erupt"
+          }
+        },
+        "operationId": "share",
+        "parameters": [
+          {
+            "schema": {
+              "format": "string",
+              "type": "string"
+            },
+            "in": "path",
+            "description": "No comments found.",
+            "required": true,
+            "name": "board"
+          }
+        ],
+        "security": [
+          {
+            "tokenHeader": []
+          }
+        ]
+      }
+    },
     "/erupt-api/version": {
       "get": {
         "summary": "Erupt framework version.",
@@ -6087,6 +6486,60 @@
           }
         }
       },
+      "RListBoardVo": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Payload",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardVo"
+            }
+          },
+          "message": {
+            "format": "string",
+            "description": "Message to show the user",
+            "type": "string"
+          },
+          "success": {
+            "format": "boolean",
+            "description": "Whether the call succeeded",
+            "type": "boolean",
+            "example": true
+          },
+          "status": {
+            "format": "enum",
+            "description": "SUCCESS, ERROR, INFO or WARNING<br/>[Enum: SUCCESS, ERROR, INFO, WARNING]",
+            "type": "string",
+            "enum": [
+              "SUCCESS",
+              "ERROR",
+              "INFO",
+              "WARNING"
+            ],
+            "example": "SUCCESS"
+          },
+          "promptWay": {
+            "format": "enum",
+            "description": "How the frontend shows the message: DIALOG, MESSAGE, NOTIFY or NONE<br/>[Enum: DIALOG, MESSAGE, NOTIFY, NONE]",
+            "type": "string",
+            "enum": [
+              "DIALOG",
+              "MESSAGE",
+              "NOTIFY",
+              "NONE"
+            ],
+            "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
+          }
+        }
+      },
       "TableViewVo": {
         "type": "object",
         "properties": {
@@ -6272,6 +6725,57 @@
           "data": {
             "description": "Payload(object)",
             "$ref": "#/components/schemas/EruptButtonVo"
+          },
+          "message": {
+            "format": "string",
+            "description": "Message to show the user",
+            "type": "string"
+          },
+          "success": {
+            "format": "boolean",
+            "description": "Whether the call succeeded",
+            "type": "boolean",
+            "example": true
+          },
+          "status": {
+            "format": "enum",
+            "description": "SUCCESS, ERROR, INFO or WARNING<br/>[Enum: SUCCESS, ERROR, INFO, WARNING]",
+            "type": "string",
+            "enum": [
+              "SUCCESS",
+              "ERROR",
+              "INFO",
+              "WARNING"
+            ],
+            "example": "SUCCESS"
+          },
+          "promptWay": {
+            "format": "enum",
+            "description": "How the frontend shows the message: DIALOG, MESSAGE, NOTIFY or NONE<br/>[Enum: DIALOG, MESSAGE, NOTIFY, NONE]",
+            "type": "string",
+            "enum": [
+              "DIALOG",
+              "MESSAGE",
+              "NOTIFY",
+              "NONE"
+            ],
+            "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
+          }
+        }
+      },
+      "RObject": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Payload(object)",
+            "$ref": "#/components/schemas/Object"
           },
           "message": {
             "format": "string",
@@ -6742,6 +7246,79 @@
           }
         }
       },
+      "WidgetTile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "code": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "x": {
+            "format": "int32",
+            "description": "No comments found.",
+            "type": "integer",
+            "example": 0
+          },
+          "y": {
+            "format": "int32",
+            "description": "No comments found.",
+            "type": "integer",
+            "example": 0
+          },
+          "cols": {
+            "format": "int32",
+            "description": "No comments found.",
+            "type": "integer",
+            "example": 0
+          },
+          "rows": {
+            "format": "int32",
+            "description": "No comments found.",
+            "type": "integer",
+            "example": 0
+          },
+          "title": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "refresh": {
+            "format": "int32",
+            "description": "No comments found.",
+            "type": "integer",
+            "example": 0
+          },
+          "icon": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "hue": {
+            "format": "enum",
+            "description": "No comments found.<br/>[Enum: INDIGO, TEAL, AMBER, PINK, VIOLET, SKY]",
+            "type": "string",
+            "enum": [
+              "INDIGO",
+              "TEAL",
+              "AMBER",
+              "PINK",
+              "VIOLET",
+              "SKY"
+            ],
+            "example": "INDIGO"
+          },
+          "config": {
+            "description": "No comments found.(object)",
+            "type": "object"
+          }
+        }
+      },
       "defaultPrimitive": {
         "type": "object",
         "properties": {
@@ -6868,6 +7445,60 @@
           }
         }
       },
+      "RListWidgetVo": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Payload",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WidgetVo"
+            }
+          },
+          "message": {
+            "format": "string",
+            "description": "Message to show the user",
+            "type": "string"
+          },
+          "success": {
+            "format": "boolean",
+            "description": "Whether the call succeeded",
+            "type": "boolean",
+            "example": true
+          },
+          "status": {
+            "format": "enum",
+            "description": "SUCCESS, ERROR, INFO or WARNING<br/>[Enum: SUCCESS, ERROR, INFO, WARNING]",
+            "type": "string",
+            "enum": [
+              "SUCCESS",
+              "ERROR",
+              "INFO",
+              "WARNING"
+            ],
+            "example": "SUCCESS"
+          },
+          "promptWay": {
+            "format": "enum",
+            "description": "How the frontend shows the message: DIALOG, MESSAGE, NOTIFY or NONE<br/>[Enum: DIALOG, MESSAGE, NOTIFY, NONE]",
+            "type": "string",
+            "enum": [
+              "DIALOG",
+              "MESSAGE",
+              "NOTIFY",
+              "NONE"
+            ],
+            "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
+          }
+        }
+      },
       "EruptMfaEnrollVo": {
         "type": "object",
         "properties": {
@@ -6971,6 +7602,87 @@
           }
         }
       },
+      "WidgetVo": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "name": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "desc": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "icon": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "module": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "group": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "kind": {
+            "format": "enum",
+            "description": "No comments found.<br/>[Enum: STAT, LIST, LINKS, FRAME, SHELL, MODULE, DATA]",
+            "type": "string",
+            "enum": [
+              "STAT",
+              "LIST",
+              "LINKS",
+              "FRAME",
+              "SHELL",
+              "MODULE",
+              "DATA"
+            ],
+            "example": "STAT"
+          },
+          "size": {
+            "description": "No comments found.(object)",
+            "$ref": "#/components/schemas/EruptWidgetSize"
+          },
+          "menu": {
+            "format": "string",
+            "description": "No comments found.",
+            "type": "string"
+          },
+          "refresh": {
+            "format": "int32",
+            "description": "No comments found.",
+            "type": "integer",
+            "example": 0
+          },
+          "preset": {
+            "format": "boolean",
+            "description": "No comments found.",
+            "type": "boolean",
+            "example": true
+          },
+          "form": {
+            "description": "the form its tiles are set up with, null for none(object)",
+            "$ref": "#/components/schemas/EruptBuildModel"
+          },
+          "once": {
+            "format": "boolean",
+            "description": "without settings every tile of it would be the same: it is placed once",
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
       "MfaBody": {
         "type": "object",
         "properties": {
@@ -7008,6 +7720,47 @@
           "config": {
             "description": "No comments found.(object)",
             "type": "object"
+          }
+        }
+      },
+      "BoardVo": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "format": "string",
+            "description": "   \"home\", or the code of the workbench",
+            "type": "string"
+          },
+          "name": {
+            "format": "string",
+            "description": "   the workbench's name, null for the home page",
+            "type": "string"
+          },
+          "mine": {
+            "description": "   the layout the user made of it, null while they made none",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WidgetTile"
+            }
+          },
+          "shared": {
+            "description": " the layout its users start from, null while nobody set one",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WidgetTile"
+            }
+          },
+          "keeper": {
+            "format": "boolean",
+            "description": " the user may set the layout everyone starts from",
+            "type": "boolean",
+            "example": true
+          },
+          "blocked": {
+            "format": "boolean",
+            "description": "the layout the page opens on holds tiles, and none the user may see",
+            "type": "boolean",
+            "example": true
           }
         }
       },
@@ -7895,6 +8648,47 @@
           }
         }
       },
+      "EruptWidgetSize": {
+        "type": "object",
+        "properties": {
+          "cols": {
+            "format": "int32",
+            "description": "No comments found.",
+            "type": "integer",
+            "example": 0
+          },
+          "rows": {
+            "format": "int32",
+            "description": "No comments found.",
+            "type": "integer",
+            "example": 0
+          },
+          "minCols": {
+            "format": "int32",
+            "description": "No comments found.",
+            "type": "integer",
+            "example": 0
+          },
+          "minRows": {
+            "format": "int32",
+            "description": "No comments found.",
+            "type": "integer",
+            "example": 0
+          },
+          "resize": {
+            "format": "enum",
+            "description": "No comments found.<br/>[Enum: BOTH, WIDTH, HEIGHT, NONE]",
+            "type": "string",
+            "enum": [
+              "BOTH",
+              "WIDTH",
+              "HEIGHT",
+              "NONE"
+            ],
+            "example": "BOTH"
+          }
+        }
+      },
       "EruptModel": {
         "type": "object",
         "properties": {
@@ -8082,6 +8876,57 @@
           }
         }
       },
+      "RBoardVo": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Payload(object)",
+            "$ref": "#/components/schemas/BoardVo"
+          },
+          "message": {
+            "format": "string",
+            "description": "Message to show the user",
+            "type": "string"
+          },
+          "success": {
+            "format": "boolean",
+            "description": "Whether the call succeeded",
+            "type": "boolean",
+            "example": true
+          },
+          "status": {
+            "format": "enum",
+            "description": "SUCCESS, ERROR, INFO or WARNING<br/>[Enum: SUCCESS, ERROR, INFO, WARNING]",
+            "type": "string",
+            "enum": [
+              "SUCCESS",
+              "ERROR",
+              "INFO",
+              "WARNING"
+            ],
+            "example": "SUCCESS"
+          },
+          "promptWay": {
+            "format": "enum",
+            "description": "How the frontend shows the message: DIALOG, MESSAGE, NOTIFY or NONE<br/>[Enum: DIALOG, MESSAGE, NOTIFY, NONE]",
+            "type": "string",
+            "enum": [
+              "DIALOG",
+              "MESSAGE",
+              "NOTIFY",
+              "NONE"
+            ],
+            "example": "DIALOG"
+          },
+          "errors": {
+            "description": "The fields a validation refused, one entry per field in form order. The edit form marks each under its\ncontrol and brings the first on screen, while {@link #message} (the first entry) still shows as a prompt.\nAbsent from the JSON when null, so every other response reads as before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RFieldError"
+            }
+          }
+        }
+      },
       "RTableViewVo": {
         "type": "object",
         "properties": {
@@ -8188,7 +9033,8 @@
         "Board view",
         "Calendar view",
         "Gantt view",
-        "Saved views"
+        "Saved views",
+        "Home widgets"
       ]
     },
     {
