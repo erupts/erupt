@@ -241,7 +241,7 @@ public class EruptBoardService implements DataProxy<EruptBoard> {
     }
 
     private <T> T platform(Function<EntityManager, T> query) {
-        return tenantSessions.callAs(UpmsTenant.PLATFORM, query);
+        return tenantSessions.readAs(UpmsTenant.PLATFORM, query);
     }
 
     // one nobody stored yet is its tenant's to store

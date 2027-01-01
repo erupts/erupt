@@ -3,6 +3,8 @@ package xyz.erupt.test.upms;
 import com.google.gson.JsonObject;
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.annotation.Resource;
+import jakarta.persistence.EntityManager;
+import org.hibernate.Session;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -62,6 +64,7 @@ import xyz.erupt.upms.widget.DataConfig.Filter;
 import xyz.erupt.upms.widget.DataWidget;
 
 import javax.sql.DataSource;
+import java.sql.Connection;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.*;
@@ -360,6 +363,24 @@ class WidgetTest extends EruptApplicationTests {
                 assertNotNull(eruptBoardService.board(code), "the platform's again");
             });
         });
+    }
+
+    // a second connection for the platform's rows would hang the requests of a tenant that came together
+    @Test
+    void aTenantReadsThePlatformOnItsOwnConnection() {
+        String tenant = "read-" + mark;
+        within(tenant, () -> {
+            as(tenant, bob);
+            transactionTemplate.executeWithoutResult(tx -> assertSame(connection(eruptDao.getEntityManager()), tenantSessions.readAs(null, em -> {
+                assertEquals(1, eruptDao.lambdaQuery(em, EruptBoard.class).eq(EruptBoard::getCode, "accounts").count(), "and sees the platform's");
+                return connection(em);
+            })));
+            assertEquals(0, eruptDao.lambdaQuery(EruptBoard.class).eq(EruptBoard::getCode, "accounts").count(), "the session stays the tenant's");
+        });
+    }
+
+    private static Connection connection(EntityManager em) {
+        return em.unwrap(Session.class).doReturningWork(it -> it.unwrap(Connection.class));
     }
 
     // its widgets are shown whatever menus the reader holds, so no other tenant is given them
