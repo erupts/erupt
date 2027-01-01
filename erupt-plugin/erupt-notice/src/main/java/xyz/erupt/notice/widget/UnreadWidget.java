@@ -53,11 +53,6 @@ public class UnreadWidget implements EruptWidget<Void> {
     }
 
     @Override
-    public int refresh() {
-        return 60;
-    }
-
-    @Override
     public Object data() {
         return List.of(new Stat(null, eruptNoticeController.unreadCount().getData()));
     }

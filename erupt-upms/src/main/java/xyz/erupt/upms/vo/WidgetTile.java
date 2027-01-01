@@ -27,9 +27,6 @@ public class WidgetTile {
     // null for the one the widget gives itself
     private String title;
 
-    // seconds between reloads, 0 for none, null for what the widget starts with
-    private Integer refresh;
-
     // of a number made of a table or a chart: as a menu names its icon, null for the widget's own
     private String icon;
 
@@ -52,7 +49,6 @@ public class WidgetTile {
         tile.cols = cols;
         tile.rows = rows;
         tile.title = title;
-        tile.refresh = refresh;
         tile.icon = icon;
         tile.hue = hue;
         tile.config = config;

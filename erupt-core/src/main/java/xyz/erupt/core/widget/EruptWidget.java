@@ -66,12 +66,6 @@ public interface EruptWidget<C> {
         return "";
     }
 
-    // Seconds between reloads while the tile is in sight, 0 to load once: what a tile starts with, its user may
-    // choose another. The page reloads nothing more often than every 30 seconds
-    default int refresh() {
-        return 0;
-    }
-
     // An @Erupt form as a row operation takes one: the page draws it beside the tile, and what comes back has met the
     // rules of its fields. A new tile has the values its fields start with
     default Class<C> config() {

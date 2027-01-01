@@ -10,6 +10,7 @@ import xyz.erupt.annotation.EruptField;
 import xyz.erupt.annotation.EruptI18n;
 import xyz.erupt.annotation.config.QueryExpression;
 import xyz.erupt.annotation.constant.AnnotationConst;
+import xyz.erupt.annotation.expr.ExprBool;
 import xyz.erupt.annotation.sub_erupt.OpenWay;
 import xyz.erupt.annotation.sub_erupt.RowOperation;
 import xyz.erupt.annotation.sub_erupt.Tpl;
@@ -22,13 +23,14 @@ import xyz.erupt.core.constant.MenuStatus;
 import xyz.erupt.core.module.MetaMenu;
 import xyz.erupt.jpa.model.MetaModelUpdateVo;
 import xyz.erupt.upms.handler.BoardPublishMenu;
+import xyz.erupt.upms.handler.ViaMenuValueCtrl;
 import xyz.erupt.upms.model.input.MenuPublishModal;
 import xyz.erupt.upms.service.EruptBoardService;
 
 /**
  * A workbench: a page of the widgets modules offer ({@code EruptWidget}), arranged for a job the way the
  * home page is arranged for everyone. Defined here, laid out on its own page, put on the menu like any
- * other page: whoever holds that menu opens it, and may rearrange a copy of their own.
+ * other page: whoever holds that menu opens it, and sees it as it was laid out.
  * <p>
  * A module brings one of its own by declaring its menu ({@link #menu}) and laying it out in
  * {@code resources/workbench/<code>.json}, a list of {@link xyz.erupt.upms.vo.WidgetTile}. That file is what everyone
@@ -49,9 +51,11 @@ import xyz.erupt.upms.service.EruptBoardService;
         rowOperation = {
                 @RowOperation(code = "arrange", title = "Arrange", icon = "fa fa-th-large",
                         mode = RowOperation.Mode.SINGLE, type = RowOperation.Type.TPL,
+                        show = @ExprBool(exprHandler = ViaMenuValueCtrl.class, params = EruptBoard.EDIT_PERMISSION),
                         tpl = @Tpl(path = EruptBoard.PAGE + "{code}" + EruptBoard.ARRANGE, openWay = OpenWay.ROUTER)),
                 @RowOperation(code = "sendToMenu", title = "Send to Menu", icon = "fa fa-send",
                         mode = RowOperation.Mode.SINGLE,
+                        show = @ExprBool(exprHandler = ViaMenuValueCtrl.class, params = EruptBoard.EDIT_PERMISSION),
                         eruptClass = MenuPublishModal.class,
                         operationHandler = BoardPublishMenu.class)
         }
@@ -71,6 +75,9 @@ public class EruptBoard extends MetaModelUpdateVo {
 
     // the board every user has without anyone defining it: their home page
     public static final String HOME = "home";
+
+    // the edit button of the workbench list: who holds it lays the workbenches out
+    public static final String EDIT_PERMISSION = "EruptBoard@EDIT";
 
     // the menu of a workbench a module brings
     public static MetaMenu menu(String code, String name, String icon, MetaMenu parent, int sort) {
