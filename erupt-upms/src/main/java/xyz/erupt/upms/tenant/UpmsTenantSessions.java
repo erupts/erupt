@@ -73,6 +73,23 @@ public class UpmsTenantSessions {
     }
 
     /**
+     * Reads as another tenant, on the connection the current session holds. A request that has one and waits for a
+     * second, as in {@link #callAs}, can hang with others like it once the pool is out of them.
+     *
+     * @param tenantId {@code null} is the platform
+     */
+    public <T> T readAs(String tenantId, Function<EntityManager, T> query) {
+        String tenant = UpmsTenant.normalize(tenantId);
+        if (Objects.equals(tenant, resolver.resolveCurrentTenantIdentifier())) return query.apply(eruptDao.getEntityManager());
+        return eruptDao.getEntityManager().unwrap(Session.class).doReturningWork(connection -> {
+            try (Session session = entityManagerFactory.unwrap(SessionFactory.class).withOptions().connection(connection).tenantIdentifier((Object) tenant).openSession()) {
+                session.setDefaultReadOnly(true);
+                return query.apply(session);
+            }
+        });
+    }
+
+    /**
      * Runs the work on a thread-bound session of the tenant, so every shared entity manager use
      * inside it (EruptDao, services, their transactions) belongs to that tenant. On a thread that
      * already holds a session, the work simply runs when the session is the tenant's, and is

@@ -9,6 +9,7 @@ import xyz.erupt.core.i18n.I18nTranslate;
 import xyz.erupt.core.util.Erupts;
 import xyz.erupt.jpa.dao.EruptDao;
 import xyz.erupt.core.constant.MenuStatus;
+import xyz.erupt.upms.helper.UpmsTenant;
 import xyz.erupt.upms.model.EruptBoard;
 import xyz.erupt.upms.model.EruptMenu;
 import xyz.erupt.upms.model.input.MenuPublishModal;
@@ -34,6 +35,8 @@ public class BoardPublishMenu implements OperationHandler<EruptBoard, MenuPublis
     @Override
     @Transactional
     public String exec(List<EruptBoard> data, MenuPublishModal modal, String[] param) {
+        // the menu is every tenant's
+        Erupts.powerLegal(UpmsTenant.isPlatform(UpmsTenant.tenantId()));
         EruptBoard board = data.get(0);
         String code = EruptBoard.menuCode(board.getCode());
         Erupts.requireNull(eruptDao.lambdaQuery(EruptMenu.class).eq(EruptMenu::getCode, code).one(), I18nTranslate.$translate("upms.board_menu_exists"));
