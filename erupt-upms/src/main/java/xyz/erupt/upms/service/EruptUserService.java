@@ -423,7 +423,8 @@ public class EruptUserService {
     }
 
     public List<String> getEruptMenuValues(String token) {
-        return sessionService.getMapKeys(SessionKey.MENU_VALUE_MAP + token);
+        // (a session store may have no map at all for a user without a menu)
+        return Optional.ofNullable(sessionService.getMapKeys(SessionKey.MENU_VALUE_MAP + token)).orElseGet(List::of);
     }
 
     public Map<String, Boolean> getEruptMenuValuesMap() {

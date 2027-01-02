@@ -67,6 +67,7 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -74,8 +75,8 @@ import static java.util.Map.entry;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Home widgets: a widget bound to a menu exists only for users holding that menu, and each user
- * keeps a layout of their own.
+ * Home widgets: a widget bound to a menu exists only for users holding that menu, save on
+ * the home page, which the super administrator arranges for everyone.
  */
 class WidgetTest extends EruptApplicationTests {
 
@@ -90,7 +91,8 @@ class WidgetTest extends EruptApplicationTests {
     private static final String AMOUNT = LambdaSee.field(WidgetModel::getAmount), STAGE = LambdaSee.field(WidgetModel::getStage), BUYER = LambdaSee.field(WidgetModel::getBuyer),
             PAID = LambdaSee.field(WidgetModel::getPaid), ORDERED = LambdaSee.field(WidgetModel::getOrdered), SERVER = "monitor.server";
 
-    private static final String HOME = EruptBoard.HOME, KEEPER = EruptBoard.EDIT_PERMISSION;
+    private static final String HOME = EruptBoard.HOME, KEEPER = EruptBoard.EDIT_PERMISSION,
+            SUPER = "super";
 
     private static final Map<String, EruptWidget.Kind> PICKS = Map.ofEntries(
             entry("upms.users", EruptWidget.Kind.STAT), entry("upms.operate-log", EruptWidget.Kind.LIST), entry("notice.announcement", EruptWidget.Kind.LIST),
@@ -144,10 +146,7 @@ class WidgetTest extends EruptApplicationTests {
     void cleanUp() {
         MetaContext.remove();
         RequestContextHolder.resetRequestAttributes();
-        transactionTemplate.executeWithoutResult(tx -> created.forEach(it -> {
-            eruptDao.lambdaQuery(EruptBoardLayout.class).eq(EruptBoardLayout::getUserId, it.getId()).list().forEach(eruptDao::delete);
-            eruptDao.delete(eruptDao.getEntityManager().merge(it));
-        }));
+        transactionTemplate.executeWithoutResult(tx -> created.forEach(it -> eruptDao.delete(eruptDao.getEntityManager().merge(it))));
     }
 
     @Test
@@ -180,26 +179,35 @@ class WidgetTest extends EruptApplicationTests {
     }
 
     @Test
-    void eachUserKeepsALayoutOfTheirOwn() {
-        as(alice);
-        assertNull(mine(HOME), "nothing arranged yet");
-        save(HOME, layout(0), false);
-        save(HOME, layout(2), false);
-        assertEquals(2, x(mine(HOME)), "saved over, not twice");
-        as(bob);
-        assertNull(mine(HOME));
-        as(alice);
-        WidgetTile greeting = tile("a", GREETING, 0), vast = tile("b", GREETING, 0);
-        vast.setTitle("x".repeat(64 * 1024));
-        for (WidgetTile bad : Arrays.asList(null, tile(null, GREETING, 0), tile("a", GREETING, 0), vast)) {
-            assertThrows(EruptWebApiRuntimeException.class, () -> save(HOME, Arrays.asList(greeting, bad), false));
+    void theHomePageHasOneLayoutOfTheSuperAdministrators() {
+        try {
+            as(bob, KEEPER);
+            assertFalse(eruptBoardService.board(HOME).keeper());
+            assertThrows(EruptWebApiRuntimeException.class, () -> save(HOME, layout(0)), "not of who looks after the workbenches");
+            assertThrows(EruptWebApiRuntimeException.class, () -> save(HOME, null));
+            as(alice, SUPER);
+            assertTrue(eruptBoardService.board(HOME).keeper());
+            assertNull(shared(HOME), "nothing arranged yet");
+            save(HOME, layout(0));
+            save(HOME, layout(2));
+            assertEquals(2, x(shared(HOME)), "saved over, not twice");
+            as(bob);
+            assertEquals(2, x(shared(HOME)), "everyone's");
+            as(alice, SUPER);
+            WidgetTile greeting = tile("a", GREETING, 0), vast = tile("b", GREETING, 0);
+            vast.setTitle("x".repeat(64 * 1024));
+            for (WidgetTile bad : Arrays.asList(null, tile(null, GREETING, 0), tile("a", GREETING, 0), vast)) {
+                assertThrows(EruptWebApiRuntimeException.class, () -> save(HOME, Arrays.asList(greeting, bad)));
+            }
+            for (BoardVo.Layout bad : List.of(new BoardVo.Layout(null, 300), new BoardVo.Layout(layout(0), 1))) assertThrows(EruptWebApiRuntimeException.class, () -> eruptBoardService.save(HOME, bad));
+            assertEquals(2, x(shared(HOME)), "refused whole");
+            eruptBoardService.save(HOME, new BoardVo.Layout(layout(2), 0));
+            assertEquals(0, eruptBoardService.board(HOME).shared().refresh(), "the page's own pace");
+        } finally {
+            as(alice, SUPER);
+            save(HOME, null);
         }
-        for (BoardVo.Layout bad : List.of(new BoardVo.Layout(null, 300), new BoardVo.Layout(layout(0), 1))) assertThrows(EruptWebApiRuntimeException.class, () -> eruptBoardService.save(HOME, bad, false));
-        assertEquals(2, x(mine(HOME)), "refused whole");
-        eruptBoardService.save(HOME, new BoardVo.Layout(layout(2), 0), false);
-        assertEquals(0, eruptBoardService.board(HOME).mine().refresh(), "the page's own pace");
-        save(HOME, null, false);
-        assertNull(mine(HOME), "back to the default home page");
+        assertNull(shared(HOME), "back to the welcome page");
     }
 
     // one field changed in a form that opened empty would send that field alone, and be refused for the others
@@ -215,46 +223,39 @@ class WidgetTest extends EruptApplicationTests {
 
     @Test
     void aTileKeepsItsIconAndColor() {
-        as(alice);
+        as(alice, SUPER);
         WidgetTile tile = tile("a", GREETING, 0);
         tile.setIcon("fa fa-trophy");
         tile.setHue(WidgetTile.Hue.PINK);
-        save(HOME, List.of(tile), false);
-        WidgetTile kept = mine(HOME).get(0), copy = kept.with(new JsonObject());
+        save(HOME, List.of(tile));
+        WidgetTile kept = shared(HOME).get(0), copy = kept.with(new JsonObject());
+        save(HOME, null);
         assertEquals(List.of("fa fa-trophy", WidgetTile.Hue.PINK), List.of(kept.getIcon(), kept.getHue()));
         assertEquals(List.of(kept.getIcon(), kept.getHue()), List.of(copy.getIcon(), copy.getHue()), "sent without some of its settings too");
     }
 
-    // What a user saves holds only the widgets on their page. A widget they may not see stays in the layout
+    // What a keeper saves holds only the widgets on their page. A widget they may not see stays in the layout
     // as it was: taken out, it would be gone for those who may see it, and nobody would have been told
     @Test
     void aSaveKeepsTheWidgetsTheSaverMayNotSee() {
         String online = EruptOnline.class.getSimpleName();
-        List<WidgetTile> both = List.of(tile("a", GREETING, 0), tile("b", ONLINE, 9));
-        try {
+        workbench(code -> {
             as(alice, KEEPER, online);
-            save(HOME, both, true);
+            save(code, List.of(tile("a", GREETING, 0), tile("b", ONLINE, 9)));
             as(bob, KEEPER);
-            save(HOME, layout(3), true);
-            assertEquals(List.of(GREETING), shared(HOME).stream().map(WidgetTile::getCode).toList(), "a tile that is not theirs is not sent");
+            save(code, layout(3));
+            save(code, layout(4));
+            assertEquals(List.of(GREETING), shared(code).stream().map(WidgetTile::getCode).toList(), "a tile that is not theirs is not sent");
+            assertThrows(EruptWebApiRuntimeException.class, () -> eruptBoardService.data(ONLINE, "b", null), "nor answered by its id: that is for the home page");
             as(alice, KEEPER, online);
-            assertEquals(List.of(3, 9), shared(HOME).stream().map(WidgetTile::getX).toList(), "set for everyone by a keeper without the menu");
+            assertEquals(List.of(4, 9), shared(code).stream().map(WidgetTile::getX).toList(), "it stays, once");
+            save(code, layout(1));
+            assertEquals(1, shared(code).size(), "who may see a widget takes it out");
+            save(code, List.of(tile("c", "gone-" + mark, 0)));
             as(bob, KEEPER);
-            save(HOME, layout(5), false);
-            save(HOME, layout(6), false);
-            as(bob, KEEPER, online);
-            assertEquals(List.of(6, 9), mine(HOME).stream().map(WidgetTile::getX).toList(), "a layout of one's own starts from that of everyone and keeps it, once");
-            as(alice, KEEPER, online);
-            save(HOME, layout(1), true);
-            assertEquals(1, shared(HOME).size(), "who may see a widget takes it out");
-            save(HOME, List.of(tile("c", "gone-" + mark, 0)), true);
-            as(bob, KEEPER);
-            save(HOME, layout(2), true);
-            assertEquals(1, shared(HOME).size(), "what no module offers is nobody's to keep");
-        } finally {
-            as(alice, KEEPER);
-            save(HOME, null, true);
-        }
+            save(code, layout(2));
+            assertEquals(1, shared(code).size(), "what no module offers is nobody's to keep");
+        });
     }
 
     // A workbench opens to who holds a menu of it and to who looks after the workbenches, nobody else, not by
@@ -278,31 +279,28 @@ class WidgetTest extends EruptApplicationTests {
             assertNull(eruptBoardService.board(code), "no menu of it");
             assertEquals(List.of(HOME), eruptBoardService.boards().stream().map(BoardVo::code).toList());
             assertNull(eruptBoardService.board("nope-" + mark), "and a code nobody defined is answered the same");
-            assertThrows(EruptWebApiRuntimeException.class, () -> save(code, layout(0), false), "nor written to");
-            assertThrows(EruptWebApiRuntimeException.class, () -> save("nope-" + mark, layout(0), false), "a board is defined, never made by a save");
-            assertFalse(eruptBoardService.board(HOME).keeper(), "the home page is everyone's");
-            assertThrows(EruptWebApiRuntimeException.class, () -> save(HOME, layout(0), true), "what everyone starts from is the keeper's to set");
+            assertThrows(EruptWebApiRuntimeException.class, () -> save(code, layout(0)), "nor written to");
+            assertThrows(EruptWebApiRuntimeException.class, () -> save("nope-" + mark, layout(0)), "a board is defined, never made by a save");
             as(bob, code);
             assertNull(eruptBoardService.board(code), "a menu of another type that happens to carry the code opens nothing");
 
             board(bob, code);
-            assertEquals(Arrays.asList("Sales", null, null, false), Arrays.asList(eruptBoardService.board(code).name(), mine(code), shared(code), eruptBoardService.board(code).keeper()));
-            assertThrows(EruptWebApiRuntimeException.class, () -> save(code, layout(0), true));
+            assertEquals(Arrays.asList("Sales", null, false), Arrays.asList(eruptBoardService.board(code).name(), shared(code), eruptBoardService.board(code).keeper()));
+            assertThrows(EruptWebApiRuntimeException.class, () -> save(code, layout(0)));
             assertEquals(List.of(HOME, code), eruptBoardService.boards().stream().map(BoardVo::code).toList(), "those one may open, the home page first");
 
             as(alice, KEEPER);
             assertTrue(eruptBoardService.board(code).keeper(), "arranged before it has a menu");
-            save(code, layout(1), true);
+            save(code, layout(1));
             as(bob, EruptBoard.class.getSimpleName());
             assertNull(eruptBoardService.board(code), "the list of workbenches alone opens none");
             board(bob, code, EruptBoard.class.getSimpleName());
             assertEquals(1, x(shared(code)));
             assertFalse(eruptBoardService.board(code).keeper(), "seeing the list is not editing it");
-            assertThrows(EruptWebApiRuntimeException.class, () -> save(code, layout(5), false), "no layout of one's own");
-            assertThrows(EruptWebApiRuntimeException.class, () -> save(code, null, false));
+            assertThrows(EruptWebApiRuntimeException.class, () -> save(code, layout(5)));
+            assertThrows(EruptWebApiRuntimeException.class, () -> save(code, null));
             as(alice, KEEPER);
-            save(code, layout(3), false);
-            assertNull(mine(code), "a keeper has none either: it is everyone's");
+            save(code, layout(3));
             board(bob, code);
             assertEquals(3, x(shared(code)));
 
@@ -310,7 +308,7 @@ class WidgetTest extends EruptApplicationTests {
             as(alice, KEEPER);
             tenantSessions.runBound("board-" + mark, () -> {
                 assertNull(shared(code));
-                save(code, layout(7), true);
+                save(code, layout(7));
                 assertEquals(7, x(shared(code)));
             });
             board(bob, code);
@@ -343,7 +341,7 @@ class WidgetTest extends EruptApplicationTests {
         WidgetTile number = brought.stream().filter(it -> I18nTranslate.$translate(title).equals(it.getTitle())).findFirst().orElseThrow();
         assertNotEquals(title, number.getTitle(), "said in the reader's language");
         try {
-            save(code, List.of(number), true);
+            save(code, List.of(number));
             assertTrue(eruptDao.lambdaQuery(EruptBoardLayout.class).eq(EruptBoardLayout::getBoard, code).one().getConfig().contains(title), "kept in every one");
             eruptBoardService.seed();
             assertEquals(1, shared(code).size(), "arranged, it stays so");
@@ -354,7 +352,7 @@ class WidgetTest extends EruptApplicationTests {
             tenantSessions.runBound("brought-" + mark, () -> assertEquals(brought.size(), shared(code).size(), "each tenant starts from it"));
         } finally {
             as(alice, menus);
-            save(code, null, true);
+            save(code, null);
         }
         assertEquals(brought.size(), shared(code).size(), "given up, back to what the module brings");
         board(bob, code, logins);
@@ -585,32 +583,69 @@ class WidgetTest extends EruptApplicationTests {
     @Test
     void theSettingsOfATileAreKeptFromWhoMayNotSeeThem() {
         List<WidgetTile> layout = List.of(tile("a", orders(filter(AMOUNT, 10), filter(STAGE, "open"))), tile("b", orders()), tile("c", new DataConfig()));
-        try {
+        workbench(code -> {
             as(alice, KEEPER, ORDER);
-            save(HOME, layout, true);
-            assertEquals(json(config(layout.get(0))), json(config(shared(HOME).get(0))), "two tiles of one widget, each with settings of its own");
+            save(code, layout);
+            assertEquals(json(config(layout.get(0))), json(config(shared(code).get(0))), "two tiles of one widget, each with settings of its own");
             as(bob, KEEPER);
-            assertEquals(List.of("c"), shared(HOME).stream().map(WidgetTile::getId).toList(), "no menu of the table");
-            save(HOME, shared(HOME), true);
+            assertEquals(List.of("c"), shared(code).stream().map(WidgetTile::getId).toList(), "no menu of the table");
+            save(code, shared(code));
 
             as(bob, KEEPER, ORDER);
             rule(bob, Map.of(AMOUNT, Access.HIDDEN));
-            List<WidgetTile> seen = shared(HOME);
+            List<WidgetTile> seen = shared(code);
             assertEquals(Set.of("a", "b", "c"), seen.stream().map(WidgetTile::getId).collect(Collectors.toSet()));
             WidgetTile narrowed = seen.stream().filter(it -> "a".equals(it.getId())).findFirst().orElseThrow();
             Filter denied = config(narrowed).getFilters().get(0);
             assertEquals(Arrays.asList(AMOUNT, true, null), Arrays.asList(denied.getKey(), denied.isDenied(), denied.getValue()));
             assertThrows(EruptWebApiRuntimeException.class, () -> eruptWidgetService.data(DATA, narrowed.getConfig()));
             narrowed.setTitle("renamed");
-            save(HOME, seen, true);
+            save(code, seen);
 
             as(alice, KEEPER, ORDER);
-            WidgetTile kept = shared(HOME).stream().filter(it -> "a".equals(it.getId())).findFirst().orElseThrow();
+            WidgetTile kept = shared(code).stream().filter(it -> "a".equals(it.getId())).findFirst().orElseThrow();
             assertEquals("renamed", kept.getTitle());
             assertEquals(json(config(layout.get(0))), json(config(kept)));
+        });
+    }
+
+    // What the super administrator puts on the home page is everyone's to see: no menu is asked for. Only what stands
+    // there is answered, as it was saved, and only while it does
+    @Test
+    void theHomePageIsSeenByEveryone() {
+        String online = EruptOnline.class.getSimpleName();
+        WidgetTile users = tile("b", ONLINE, 9);
+        try {
+            as(alice, SUPER, ORDER, online);
+            save(HOME, List.of(tile("a", orders(filter(STAGE, "open"))), users, tile("c", GREETING, 0)));
+            assertTrue(shared(HOME).stream().noneMatch(WidgetTile::isGiven));
+
+            as(bob);
+            List<WidgetTile> seen = shared(HOME);
+            assertEquals(List.of("a", "b", "c"), seen.stream().map(WidgetTile::getId).toList());
+            assertEquals(List.of(true, true, false), seen.stream().map(WidgetTile::isGiven).toList());
+            assertEquals(json(new DataConfig()), json(config(seen.get(0))), "nothing of what it asks is sent");
+            assertFalse(eruptBoardService.board(HOME).blocked());
+            WidgetVo listed = eruptBoardService.widgets().stream().filter(it -> ONLINE.equals(it.code())).findFirst().orElseThrow();
+            assertTrue(listed.given() && !listed.preset(), "here to be drawn, not to be placed");
+            assertFalse(codes().contains(ONLINE));
+
+            assertNotNull(eruptBoardService.data(ONLINE, "b", null));
+            List<String> where = ((DataWidget.Answer) eruptBoardService.data(DATA, "a", null)).where();
+            assertEquals(1, where.size());
+            assertEquals(where, ((DataWidget.Answer) eruptBoardService.data(DATA, "a", json(orders()))).where(), "what the browser sends changes nothing");
+            assertThrows(EruptWidgetService.Refused.class, () -> ask(orders()), "the table is as closed as it was");
+            assertThrows(EruptWebApiRuntimeException.class, () -> eruptWidgetService.data(ONLINE, null));
+            assertThrows(EruptWebApiRuntimeException.class, () -> eruptBoardService.data(LOGIN_LOG, "b", null), "another widget under the id");
+            assertThrows(EruptWebApiRuntimeException.class, () -> eruptBoardService.data(DATA, "z", json(orders())));
+
+            as(alice, SUPER, ORDER, online);
+            save(HOME, List.of(users));
+            as(bob);
+            assertThrows(EruptWebApiRuntimeException.class, () -> eruptBoardService.data(DATA, "a", null), "taken off the page");
         } finally {
-            as(alice, KEEPER);
-            save(HOME, null, true);
+            as(alice, SUPER);
+            save(HOME, null);
         }
     }
 
@@ -619,12 +654,13 @@ class WidgetTest extends EruptApplicationTests {
     void aTableThatIsGoneLeavesATileThatSaysSo() {
         DataConfig gone = orders();
         gone.setErupt("Gone" + mark);
-        as(alice);
-        save(HOME, List.of(tile("a", gone)), false);
-        assertNull(config(mine(HOME).get(0)).getErupt());
+        as(alice, SUPER);
+        save(HOME, List.of(tile("a", gone)));
+        assertNull(config(shared(HOME).get(0)).getErupt());
         assertThrows(EruptWidgetService.Refused.class, () -> ask(gone));
-        save(HOME, List.of(), false);
-        assertEquals(List.of(), mine(HOME));
+        save(HOME, List.of());
+        assertEquals(List.of(), shared(HOME));
+        save(HOME, null);
     }
 
     // however many boards refresh at once, connections are left to sign in with
@@ -652,7 +688,7 @@ class WidgetTest extends EruptApplicationTests {
     // settings a module's own form takes are held to the rules of its fields
     @Test
     void aFormsRulesHoldForATile() {
-        as(alice, MonitorConstant.MENU_SERVER);
+        as(alice, SUPER, MonitorConstant.MENU_SERVER);
         WidgetVo server = eruptWidgetService.list().stream().filter(it -> SERVER.equals(it.code())).findFirst().orElseThrow();
         assertFalse(server.once());
         assertTrue(server.form().getEruptModel().getEruptFieldMap().containsKey(LambdaSee.field(ServerConfig::getShown)));
@@ -662,64 +698,73 @@ class WidgetTest extends EruptApplicationTests {
         assertEquals(List.of("JVM"), ((List<?>) eruptWidgetService.data(SERVER, json(config))).stream().map(it -> ((EruptWidget.Stat) it).label()).toList());
         config.setShown(Set.of());
         assertThrows(EruptWidgetService.Refused.class, () -> eruptWidgetService.data(SERVER, json(config)));
-        assertThrows(EruptWebApiRuntimeException.class, () -> save(HOME, List.of(tile("a", SERVER, 0).with(json(config))), false));
+        assertThrows(EruptWebApiRuntimeException.class, () -> save(HOME, List.of(tile("a", SERVER, 0).with(json(config)))));
     }
 
     private static DataConfig config(WidgetTile tile) {
         return GsonFactory.getGson().fromJson(tile.getConfig(), DataConfig.class);
     }
 
-    // two saves of a first layout arriving together: one row is kept, and the layout stays readable.
-    // So for the layout of everyone, which is a row under a user number like any other
+    // two saves of a first layout arriving together: one row is kept, and the layout stays readable
     @Test
     void aDoubleFirstSaveLeavesOneLayout() throws Exception {
-        for (boolean everyone : new boolean[]{false, true}) {
-            CountDownLatch go = new CountDownLatch(1);
-            ExecutorService pool = Executors.newFixedThreadPool(2);
-            List<Future<?>> saves = new ArrayList<>();
-            for (int i = 0; i < 2; i++) {
-                saves.add(pool.submit(() -> {
-                    as(alice, KEEPER);
-                    go.await();
-                    try {
-                        save(HOME, layout(0), everyone);
-                    } finally {
-                        MetaContext.remove();
-                        RequestContextHolder.resetRequestAttributes();
-                    }
-                    return null;
-                }));
-            }
-            go.countDown();
-            for (Future<?> save : saves) {
+        CountDownLatch go = new CountDownLatch(1);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        List<Future<?>> saves = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            saves.add(pool.submit(() -> {
+                as(alice, SUPER);
+                go.await();
                 try {
-                    save.get();
-                } catch (ExecutionException lostTheRace) {
-                    // the constraint refused the second row
+                    save(HOME, layout(0));
+                } finally {
+                    MetaContext.remove();
+                    RequestContextHolder.resetRequestAttributes();
                 }
-            }
-            pool.shutdown();
-            as(alice, KEEPER);
-            assertEquals(1, (everyone ? shared(HOME) : mine(HOME)).size());
-            save(HOME, null, everyone);
-            assertNull(everyone ? shared(HOME) : mine(HOME));
+                return null;
+            }));
         }
+        go.countDown();
+        for (Future<?> save : saves) {
+            try {
+                save.get();
+            } catch (ExecutionException lostTheRace) {
+                // the constraint refused the second row
+            }
+        }
+        pool.shutdown();
+        as(alice, SUPER);
+        assertEquals(1, shared(HOME).size());
+        save(HOME, null);
+        assertNull(shared(HOME));
     }
 
-    private void save(String board, List<WidgetTile> tiles, boolean everyone) {
-        eruptBoardService.save(board, null == tiles ? null : new BoardVo.Layout(tiles, 300), everyone);
-    }
-
-    private static List<WidgetTile> tiles(BoardVo.Layout layout) {
-        return null == layout ? null : layout.tiles();
-    }
-
-    private List<WidgetTile> mine(String board) {
-        return tiles(eruptBoardService.board(board).mine());
+    private void save(String board, List<WidgetTile> tiles) {
+        eruptBoardService.save(board, null == tiles ? null : new BoardVo.Layout(tiles, 300));
     }
 
     private List<WidgetTile> shared(String board) {
-        return tiles(eruptBoardService.board(board).shared());
+        BoardVo.Layout layout = eruptBoardService.board(board).shared();
+        return null == layout ? null : layout.tiles();
+    }
+
+    // a workbench for as long as it is tried
+    private void workbench(Consumer<String> trial) {
+        EruptBoard board = transactionTemplate.execute(tx -> {
+            EruptBoard it = new EruptBoard();
+            it.setCode("wb-" + mark);
+            it.setName("Sales");
+            eruptDao.persist(it);
+            return it;
+        });
+        try {
+            trial.accept(board.getCode());
+        } finally {
+            transactionTemplate.executeWithoutResult(tx -> {
+                eruptBoardService.afterDelete(board);
+                eruptDao.delete(eruptDao.getEntityManager().merge(board));
+            });
+        }
     }
 
     private List<WidgetTile> layout(int x) {
@@ -835,6 +880,7 @@ class WidgetTest extends EruptApplicationTests {
         info.setId(user.getId());
         info.setAccount(user.getAccount());
         info.setUsername(user.getName());
+        info.setSuperAdmin(List.of(menus).contains(SUPER));
         eruptSessionService.put(SessionKey.USER_INFO + token, GsonFactory.getGson().toJson(info), 10, TimeUnit.MINUTES);
         Map<String, Object> menuMap = new HashMap<>();
         for (String menu : menus) menuMap.put(menu.toLowerCase(), new EruptMenu());

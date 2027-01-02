@@ -22,7 +22,8 @@ import java.util.List;
  *
  * @order 17
  * @apiNote The widgets modules offer, and the boards they are placed on: the home page and the workbenches.
- * Every route needs a login; a widget bound to a menu is listed and answered only to users holding that menu.
+ * Every route needs a login; a widget bound to a menu is listed and answered only to users holding that menu,
+ * save for the tiles the super administrator put on the home page.
  *
  * @author YuePeng
  * date 2026/12/30
@@ -41,12 +42,12 @@ public class EruptWidgetController {
     private DataWidget dataWidget;
 
     /**
-     * Widgets the current user may place.
+     * Widgets the current user may place, and those standing on the home page (given: true).
      */
     @GetMapping
     @EruptRouter(verifyType = EruptRouter.VerifyType.LOGIN)
     public R<List<WidgetVo>> list() {
-        return R.ok(eruptWidgetService.list());
+        return R.ok(eruptBoardService.widgets());
     }
 
     /**
@@ -64,12 +65,13 @@ public class EruptWidgetController {
      * @apiNote A tile that cannot be answered says why in message, with success false: a board shows it in the tile and goes on. Status WARNING: its settings are at fault, asking again is no use.
      * @param code   Widget code
      * @param config What the tile is set up with, saved or not; null for a widget without settings
+     * @param tile   Id of a tile of the home page, answered as it was saved there whatever menus the user holds
      */
     @PostMapping("/data/{code}")
     @EruptRouter(verifyType = EruptRouter.VerifyType.LOGIN)
-    public R<Object> data(@PathVariable("code") String code, @RequestBody(required = false) JsonObject config) {
+    public R<Object> data(@PathVariable("code") String code, @RequestBody(required = false) JsonObject config, @RequestParam(value = "tile", required = false) String tile) {
         try {
-            return R.ok(eruptWidgetService.data(code, config));
+            return R.ok(null == tile ? eruptWidgetService.data(code, config) : eruptBoardService.data(code, tile, config));
         } catch (EruptWebApiRuntimeException | EruptApiErrorTip e) {
             R<Object> r = R.errorNotIntercept(e.getMessage(), null);
             if (e instanceof EruptWidgetService.Refused) r.setStatus(R.Status.WARNING);
@@ -87,7 +89,7 @@ public class EruptWidgetController {
     }
 
     /**
-     * A board as its page opens it: the layout the user made of it and the one everyone starts from.
+     * A board as its page opens it, with the layout everyone is given.
      * Null for a board that is not there, is switched off, or is not the user's to open.
      *
      * @param board "home", or the code of a workbench
@@ -99,23 +101,13 @@ public class EruptWidgetController {
     }
 
     /**
-     * Save the current user's own home page; a null body goes back to the one everyone starts from. A workbench
-     * has one layout for everyone: saved here it is that one, as with the shared endpoint.
+     * Set the layout of a board, the same for everyone: of the home page for the super administrator, of a workbench
+     * for who may edit the workbenches. A null body takes it away.
      */
     @PutMapping("/board/{board}")
     @EruptRouter(verifyType = EruptRouter.VerifyType.LOGIN)
     public R<Void> save(@PathVariable("board") String board, @RequestBody(required = false) BoardVo.Layout layout) {
-        eruptBoardService.save(board, layout, false);
-        return R.ok();
-    }
-
-    /**
-     * Set the layout everyone is given, for who may edit the workbenches; a null body takes it away.
-     */
-    @PutMapping("/board/{board}/shared")
-    @EruptRouter(verifyType = EruptRouter.VerifyType.LOGIN)
-    public R<Void> share(@PathVariable("board") String board, @RequestBody(required = false) BoardVo.Layout layout) {
-        eruptBoardService.save(board, layout, true);
+        eruptBoardService.save(board, layout);
         return R.ok();
     }
 

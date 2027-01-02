@@ -46,7 +46,7 @@ public interface EruptWidget<C> {
         return 100;
     }
 
-    // on the home page of a user who has not arranged one; the rest wait in the list to be picked
+    // on a home page nobody has arranged yet; the rest wait in the list to be picked
     default boolean preset() {
         return false;
     }
@@ -76,6 +76,23 @@ public interface EruptWidget<C> {
     // read by all its users: where settings name what a role hides, this keeps it back
     default C allowed(C config) {
         return config;
+    }
+
+    // What of a tile's settings is sent to a user who may not see it, where it stands on the home page: what the page
+    // needs to draw it, and nothing of what it asks
+    default C outline(C config) {
+        return config;
+    }
+
+    /**
+     * Data of a tile on the home page, for a user who may not see the widget: whoever put it there
+     * meant it for all. The menu is not asked for; what a role hides of rows and fields stays hidden.
+     *
+     * @param config the tile's settings as they were saved
+     * @param asked  what the browser sent, anything at all: null, or what a widget that is asked with more than its settings is to check
+     */
+    default Object given(C config, C asked) {
+        return this.data(config);
     }
 
     /**

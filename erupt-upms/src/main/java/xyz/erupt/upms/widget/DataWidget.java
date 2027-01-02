@@ -61,13 +61,14 @@ public class DataWidget implements EruptWidget<DataConfig> {
     private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern(DateUtil.ISO_8601);
 
     /**
+     * @param name   what the table is called, for a user without a menu of it
      * @param total  the column added up, null for a count
      * @param where  the conditions that read as words
      * @param days   how many days back the date condition reaches, null without one
      * @param value  the number, of a list how many records it is out of; null when the table cannot tell
      * @param before the number of as many days before those, null when there is nothing to compare
      */
-    public record Answer(String total, List<String> where, Integer days, Object value, Object before, List<Column> columns, List<List<Cell>> rows) {
+    public record Answer(String name, String total, List<String> where, Integer days, Object value, Object before, List<Column> columns, List<List<Cell>> rows) {
     }
 
     public record Column(String title, ViewType type) {
@@ -155,9 +156,21 @@ public class DataWidget implements EruptWidget<DataConfig> {
 
     @Override
     public Object data(DataConfig config) {
+        if (null != model(config.getErupt()) && null == eruptUserService.getEruptMenuByValue(config.getErupt())) throw refused("widget.table_denied");
+        return this.given(config, null);
+    }
+
+    @Override
+    public DataConfig outline(DataConfig config) {
+        DataConfig outline = new DataConfig();
+        outline.setShow(config.getShow());
+        return outline;
+    }
+
+    @Override
+    public Object given(DataConfig config, DataConfig asked) {
         EruptModel erupt = model(config.getErupt());
         if (null == erupt) throw refused("widget.table_gone");
-        if (null == eruptUserService.getEruptMenuByValue(config.getErupt())) throw refused("widget.table_denied");
         // the table becomes the current erupt, which is where the power and scope handlers read it from
         MetaContext.register(new MetaErupt(erupt.getEruptName(), erupt.getEruptName()));
         return eruptWidgetService.queued(() -> this.answer(erupt, config));
@@ -179,7 +192,7 @@ public class DataWidget implements EruptWidget<DataConfig> {
             page = this.page(erupt, config, 0, Math.max(1, Math.min(MAX_ROWS, config.getRows())));
             value = page.getTotal();
         } else value = this.number(erupt, config, 0);
-        return new Answer(list || null == total ? null : total.column().title(),
+        return new Answer(I18nTranslate.$translate(erupt.getErupt().name()), list || null == total ? null : total.column().title(),
                 config.getFilters().stream().map(it -> words(erupt, it)).filter(StringUtils::isNotBlank).toList(), days, value,
                 list || null == days ? null : this.number(erupt, config, days),
                 shown.stream().map(Shown::column).toList(), null == page || null == page.getList() ? List.of() : rows(erupt, shown, page, config.getRows()));
